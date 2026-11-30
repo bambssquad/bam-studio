@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dak Mezzanine Gudang AIWO</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#f3f1ea;--mut:#9a9890;--line:rgba(243,241,234,.16);--bg:#0c0d0f;--pan:rgba(14,15,17,.82);--f:"Helvetica Neue",Helvetica,Arial,sans-serif;--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.top{position:fixed;left:20px;top:16px;z-index:5;pointer-events:none;max-width:min(560px,70vw)}
+.kop{font:600 10px/1.2 var(--f);letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{font:700 clamp(26px,4.6vw,58px)/.92 var(--f);letter-spacing:-.035em;margin:8px 0 8px;text-transform:uppercase}
+h1 i{font-style:normal;color:transparent;-webkit-text-stroke:1px var(--ink)}
+.sub{font:500 11px/1.5 var(--m);color:var(--mut);letter-spacing:.02em}
+.acts{position:fixed;right:16px;top:16px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:52vw}
+.b{height:36px;padding:0 14px;border:1px solid var(--line);background:var(--pan);font:600 11px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background .2s,color .2s}
+.b:hover{border-color:var(--ink)} .b[aria-pressed=true]{background:var(--ink);color:#0c0d0f;border-color:var(--ink)}
+.seg{display:flex}.seg .b+.b{border-left:0}
+.legend{position:fixed;right:16px;top:50%;transform:translateY(-46%);z-index:5;display:flex;flex-direction:column;gap:2px;width:228px}
+.lg{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:9px 12px;background:var(--pan);border:1px solid transparent;border-left:1px solid var(--line);text-align:left;transition:.2s}
+.lg:hover,.lg.on{border-color:var(--ink)} .lg i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c);transition:box-shadow .3s}
+body.hl .lg i,.lg.on i{box-shadow:0 0 12px 2px var(--c)}
+.lg b{font:600 12px/1.15 var(--f)} .lg em{font:500 10px/1 var(--m);color:var(--mut);font-style:normal}
+.lgh{font:600 10px/1 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);padding:0 0 8px 12px}
+.nav{position:fixed;left:20px;bottom:18px;z-index:6;display:flex}
+.tl{position:fixed;left:392px;right:16px;bottom:18px;z-index:5;background:var(--pan);border:1px solid var(--line);padding:10px 12px}
+.tlr{display:flex;align-items:center;gap:10px}
+.play{width:34px;height:34px;border:1px solid var(--ink);display:grid;place-items:center;flex:none}
+.play svg{width:12px;height:12px;fill:var(--ink)}
+.tlt{font:600 11px/1.2 var(--f);letter-spacing:.1em;text-transform:uppercase;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlt span{color:var(--mut);font-family:var(--m);letter-spacing:0;margin-right:8px}
+.bar{position:relative;height:3px;background:var(--line);margin-top:10px;cursor:pointer}
+.bar u{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+.chips{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:600 10px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border:1px solid var(--line);color:var(--mut)}
+.chip.on{color:#0c0d0f;background:var(--c);border-color:var(--c)} .chip.done{color:var(--ink)}
+.card{position:fixed;left:20px;top:50%;transform:translateY(-40%);z-index:7;width:330px;background:var(--pan);border:1px solid var(--line);border-top:3px solid var(--c,#fff);padding:16px 16px 14px;display:none}
+.card.on{display:block}
+.card .x{position:absolute;right:8px;top:6px;width:32px;height:32px;font-size:18px;color:var(--mut)}
+.card .k{font:600 10px/1 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.card h2{font:700 30px/1 var(--f);letter-spacing:-.02em;margin:8px 0 4px;color:var(--c,#fff);text-shadow:0 0 18px color-mix(in srgb,var(--c,#fff) 55%,transparent)}
+.card .mat{font:500 12px/1.35 var(--f);margin-bottom:10px}
+.card dl{display:grid;grid-template-columns:104px 1fr;border-top:1px solid var(--line)}
+.card dt,.card dd{padding:7px 0;border-bottom:1px solid var(--line);font:500 11px/1.35 var(--m)} .card dt{color:var(--mut)}
+.card dd.na{color:#e9a23b}
+.card .src{font:500 10px/1.4 var(--m);color:var(--mut);margin-top:9px}
+.lbl{position:fixed;left:0;top:0;z-index:4;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-130%);white-space:nowrap;font:700 10px/1 var(--f);letter-spacing:.1em;text-transform:uppercase;padding:5px 7px 5px 18px;background:rgba(10,11,12,.86);border:1px solid var(--c);color:var(--ink);opacity:0;transition:opacity .25s;pointer-events:auto;cursor:pointer}
+.lb:before{content:"";position:absolute;left:6px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--c);box-shadow:0 0 9px 2px var(--c)}
+.lb:after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:var(--c)}
+.lb.on{opacity:1}
+.hint{position:fixed;left:20px;bottom:64px;z-index:5;font:500 10px/1.4 var(--m);color:var(--mut);max-width:300px}
+body.walk .top{opacity:0;transition:opacity .3s}
+.joy{position:fixed;left:26px;bottom:110px;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:rgba(14,15,17,.5);z-index:6;display:none;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--ink);opacity:.85}
+body.walk.touch .joy{display:block}
+.emo{position:fixed;left:392px;bottom:118px;z-index:6;display:none;gap:4px}
+body.third .emo{display:flex} .emo .b{padding:0 10px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(6,7,8,.94);display:none;flex-direction:column}
+.modal.on{display:flex}
+.mh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mh b{font:600 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;flex:1}
+.mb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;text-align:center}
+.mb img{background:#fff;width:100%;max-width:1100px;height:auto;transition:width .2s} .mb img.z{width:240%;max-width:none}
+.mb video{width:100%;max-width:1100px;max-height:78vh;background:#000}
+.notes{max-width:680px;margin:0 auto;text-align:left;font:500 13px/1.6 var(--f)} .notes h3{font:600 10px/1 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
+.notes li{margin:0 0 6px 18px} .notes .na{color:#e9a23b}
+/* intro SAP: monokrom editorial, logo meluncur dengan jejak, lalu lockup "selaras" + nama proyek */
+.ldr{position:fixed;inset:0;z-index:120;background:#0B0B0B;color:#F7F7F5;overflow:hidden;font-family:"Helvetica Neue",Helvetica,"Inter Tight",Inter,Arial,sans-serif;transition:opacity .55s}
+.ldr.done{opacity:0;pointer-events:none}
+.ldr-wipe{position:absolute;inset:0;background:#F7F7F5;transform-origin:0 50%;transform:scaleX(0)}
+.ldr-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none}
+.ldr-grid i{border-left:1px solid rgba(128,128,128,.2)}
+.ldr-mark,.ldr-trail i{position:absolute;left:50%;top:50%;width:min(46vw,620px);transform:translate(-50%,-50%);will-change:transform}
+.ldr-trail i{display:block}
+.ldr-svg{display:block;width:100%;height:auto}
+.ldr-final{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:flex-start;opacity:0;color:#0B0B0B;white-space:nowrap}
+.ldr-row{display:flex;align-items:center;gap:clamp(8px,1.3vw,18px)}
+.ldr-fm{width:clamp(96px,13vw,200px);display:block}
+.ldr-word{display:block;overflow:hidden;font-weight:700;font-size:clamp(34px,5vw,74px);letter-spacing:-.055em;line-height:1;padding-bottom:.1em}
+.ldr-word i,.ldr-pt i{display:block;font-style:normal;transform:translateY(110%)}
+.ldr-rule{display:block;width:100%;height:2px;background:#0B0B0B;transform-origin:0 50%;transform:scaleX(0);margin:clamp(10px,1.4vw,18px) 0 clamp(8px,1vw,12px)}
+.ldr-ng{font-size:clamp(64px,12.5vw,200px);letter-spacing:-.065em;line-height:.9}
+.ldr-pt{display:block;overflow:hidden;margin-top:6px;font-size:clamp(10px,1.05vw,14px);font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.ldr-top,.ldr-foot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 clamp(16px,3vw,32px);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;mix-blend-mode:difference;color:#fff}
+.ldr-top{top:18px}.ldr-foot{bottom:18px}
+.ldr-bar{flex:1;height:1px;background:rgba(255,255,255,.25);max-width:420px}
+.ldr-bar b{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+@media (max-width:700px){.ldr-mark,.ldr-trail i{width:72vw}.ldr-top span:last-child{display:none}}
+
+@media (max-width:860px){
+ .top{left:14px;top:12px;max-width:calc(100vw - 28px)} h1{font-size:30px;margin:6px 0 4px}.sub{font-size:10px}
+ .acts{left:0;right:0;top:auto;bottom:118px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 14px;scrollbar-width:none}.acts::-webkit-scrollbar{display:none}
+ .legend{left:0;right:0;top:auto;bottom:160px;transform:none;width:auto;flex-direction:row;overflow-x:auto;padding:0 14px;gap:4px;scrollbar-width:none}.legend::-webkit-scrollbar{display:none}
+ .lgh{display:none}.lg{flex:none;grid-template-columns:12px auto;border:1px solid var(--line);padding:8px 10px}.lg em{display:none}
+ .tl{left:14px;right:14px;bottom:56px;padding:8px 10px}.chips{display:none}
+ .nav{left:14px;right:14px;bottom:12px}.nav .b{flex:1;padding:0 6px}
+ .card{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:62vh;overflow:auto;z-index:15;padding-bottom:22px;background:rgba(12,13,15,.97)}
+ .hint{display:none}.joy{left:18px;bottom:210px}.emo{left:auto;right:14px;bottom:210px;flex-direction:column}
+ body.walk .legend,body.walk .acts{display:none}
+}
+
+/* tambahan AIWO: legenda analisa, rasio di kartu, layar pilih versi, tombol tautan */
+a.b{color:var(--ink)}
+.anleg{position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:5;display:none;flex-direction:column;gap:6px;padding:12px 14px;background:var(--pan);border:1px solid var(--line);font:500 11px/1.2 var(--f);max-width:250px}
+body.an .anleg{display:flex}.anleg span{display:flex;align-items:center;gap:8px}.anleg i{width:16px;height:8px;border-radius:2px;display:inline-block}
+.anleg p{font:500 10px/1.4 var(--m);color:var(--mut);margin-top:4px}
+.card .rat{font:600 13px/1.35 var(--f);margin:2px 0 10px}.card .rat span{font:500 11px/1.4 var(--m);color:var(--mut)}
+.pick{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(8,9,10,.72);backdrop-filter:blur(4px)}
+.pick.on{display:grid}.pk-in{max-width:760px;width:calc(100% - 32px);background:var(--pan);border:1px solid var(--line);padding:22px}
+.pk-in h2{font:700 clamp(24px,3.4vw,36px)/1 var(--f);letter-spacing:-.02em;margin:10px 0 16px}
+.pk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pk{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;border:1px solid var(--line);min-height:150px}
+.pk:hover,.pk:focus-visible{border-color:var(--ink)}.pk b{font:700 17px/1.1 var(--f)}.pk span{font:500 12px/1.45 var(--f);color:var(--mut)}.pk em{font:500 11px/1.4 var(--m);font-style:normal;margin-top:auto;color:var(--ink)}
+.pk[data-v=dwg] em{color:#ff6b6b}.pk[data-v=rek] em{color:#69db7c}
+@media (max-width:860px){.pk-row{grid-template-columns:1fr}.anleg{left:14px;right:14px;top:auto;bottom:210px;transform:none;max-width:none;flex-direction:row;flex-wrap:wrap}.anleg .lgh{display:none}.anleg p{width:100%}}
+.mh{flex-wrap:wrap}.mh .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}.mh .seg::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Model 3D gudang dan dak mezzanine"></canvas>
+<div class="lbl" id="lbl"></div>
+
+<div class="top">
+  <div class="kop">PT Selaras Adhi Perkasa · Gambar teknik dak</div>
+  <h1>Dak Mezzanine <i id="hGd">Gudang Depan</i></h1>
+  <div class="sub" id="hSub"></div>
+</div>
+
+<div class="acts">
+  <div class="seg" id="gd"><button class="b" data-v="depan">Depan · Dak 2</button><button class="b" data-v="belakang">Belakang · Dak 1</button></div>
+  <div class="seg" id="ver"><button class="b" data-v="dwg">V1 Gambar</button><button class="b" data-v="rek">V2 Rekomendasi</button></div>
+  <div class="seg" id="sc"><button class="b" data-v="L6">Ringan</button><button class="b" data-v="L12">Berat</button></div>
+  <div class="seg" id="state"><button class="b" data-s="0">Existing</button><button class="b" data-s="1" aria-pressed="true">+ Dak</button></div>
+  <button class="b" id="bHL" aria-pressed="false">Highlight</button>
+  <button class="b" id="bAN" aria-pressed="false">Analisa warna</button>
+  <button class="b" id="bGam">Gamtek</button>
+  <button class="b" id="bVid">Video</button>
+  <a class="b" id="bAna" href="analisa/index.html" style="display:inline-flex;align-items:center;text-decoration:none">Analisa struktur ↗</a>
+  <button class="b" id="bInfo">Catatan</button>
+  <button class="b" id="bFX" aria-pressed="true" title="Bloom">FX</button>
+</div>
+
+<div class="legend" id="legend"><div class="lgh">Legenda struktur</div></div>
+<div class="anleg" id="anleg"><div class="lgh">Kekuatan terpakai</div>
+  <span><i style="background:#9aa5b1"></i>&lt; 50% santai</span><span><i style="background:#1c9fb8"></i>50–70% aman</span><span><i style="background:#2f9e44"></i>70–90% aman</span><span><i style="background:#f08c00"></i>90–100% hampir batas</span><span><i style="background:#e03131"></i>&gt; 100% tidak kuat</span>
+  <p id="anv"></p></div>
+
+<div class="card" id="card" role="dialog" aria-label="Spesifikasi">
+  <button class="x" id="cardX" aria-label="Tutup">×</button>
+  <div class="k" id="cK"></div><h2 id="cP"></h2><div class="mat" id="cM"></div><div class="rat" id="cR"></div><dl id="cD"></dl><div class="src" id="cS"></div>
+</div>
+
+<div class="hint" id="hint">Seret untuk memutar · gulir/cubit untuk zoom · ketuk batang untuk spek.</div>
+<div class="nav seg" id="nav"><button class="b" data-n="orbit" aria-pressed="true">Orbit</button><button class="b" data-n="walk">Orang pertama</button><button class="b" data-n="third">Orang ketiga</button></div>
+<div class="joy" id="joy"><i id="knob"></i></div>
+<div class="emo" id="emo"><button class="b" data-e="wave">Lambai</button><button class="b" data-e="clap">Tepuk</button><button class="b" data-e="dance">Joget</button><button class="b" data-e="jump">Lompat</button><button class="b" data-e="salute">Hormat</button></div>
+
+<div class="tl" id="tl">
+  <div class="tlr"><button class="play" id="play" aria-label="Putar timelapse pemasangan dak"><svg viewBox="0 0 12 12"><path id="playI" d="M2 1l9 5-9 5z"/></svg></button>
+    <div class="tlt" id="tlt"><span>TIMELAPSE</span>Existing → pasang dak</div></div>
+  <div class="bar" id="bar"><u id="barU"></u></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="pick" id="pick"><div class="pk-in">
+  <div class="kop">Pilih versi desain</div>
+  <h2>Dua versi dak, satu gudang</h2>
+  <div class="pk-row">
+    <button class="pk" data-v="dwg"><b>V1 · Sesuai gambar</b><span>WF 250 / WF 200 / UNP 100 dari DWG, lantai diganti Mega Deck.</span><em id="pk1"></em></button>
+    <button class="pk" data-v="rek"><b>V2 · Rekomendasi</b><span>Ukuran baja hasil analisa struktur + kolom pendamping, pilih isi ringan atau berat.</span><em id="pk2"></em></button>
+  </div></div></div>
+
+<div class="modal" id="mGam"><div class="mh"><b>Gambar teknik</b><div class="seg" id="gTab"><button class="b" data-g="denah-depan" aria-pressed="true">Denah depan</button><button class="b" data-g="denah-belakang">Denah belakang</button><button class="b" data-g="potongan-aa-depan">A-A depan</button><button class="b" data-g="potongan-bb-depan">B-B depan</button><button class="b" data-g="potongan-aa-belakang">A-A belakang</button><button class="b" data-g="potongan-bb-belakang">B-B belakang</button></div><button class="b" id="gZoom">Zoom</button><button class="b" data-close>Tutup</button></div><div class="mb"><img id="gImg" alt="Gambar teknik dak mezzanine"></div></div>
+<div class="modal" id="mVid"><div class="mh"><b>Animasi Blender Cycles · pemasangan dak</b><button class="b" data-close>Tutup</button></div><div class="mb"><video id="vid" controls playsinline preload="none" poster="assets/poster.jpg"></video></div></div>
+<div class="modal" id="mInfo"><div class="mh"><b>Catatan sumber dan asumsi</b><button class="b" data-close>Tutup</button></div><div class="mb"><div class="notes">
+  <h3>Dari gambar teknik (DWG)</h3><ul>
+  <li>Pembangunan gudang PT AIWO Internasional Indonesia, Desa Purworejo, Kec. Pungging, Kab. Mojokerto (kop gambar). Lokasi peta: −7,5544, 112,5576.</li>
+  <li>Gudang Depan 23 × 88 m: portal 5 + 13 × 6 + 5 m, kolom melintang 3-6-5-6-3 m. Gudang Belakang 23 × 76 m: portal 5 + 11 × 6 + 5 m, kolom 6-6-6-5 m.</li>
+  <li>Dak elevasi +3.00 menumpang kolom gudang WF 250. V1: balok utama WF 250, balok anak WF 200, isian rangka UNP 100; alas multiplek 18 mm di gambar diganti Mega Deck. Skur di potongan dihapus (revisi 30-11): sambungan siku 90° atau sendi.</li>
+  <li>Void akses jalan Gudang Depan dari arsiran hitam "Renc. akses jalan dak mezzanine": jalur 5 m di antara as kolom 9 dan 14 dari x 0–71 m (terbuka ke dinding ujung x = 0) dan dua jalur melintang di portal 29–35 dan 65–71 m. Di void tidak ada lantai dan balok; jalur forklift di bawahnya setinggi penuh. Gudang Belakang tidak punya void.</li>
+  <li>Eave ±6,97 m, bubungan ±9,87 m, overstek ±0,9 m diukur dari Potongan A-A.</li></ul>
+  <h3>Dari analisa struktur</h3><ul>
+  <li>V2 = ukuran baja hasil analisa FEM 3D + cek SNI 1729:2020 untuk beban gudang ringan 6,00 atau berat 11,97 kN/m² (SNI 1727:2020). Rincian di halaman Analisa struktur dan PDF perhitungan.</li>
+  <li>Mega Deck (Mega Baja): panel baja interlock 1,2 mm, panjang 4 m, lebar efektif 20 cm, di atas rangka melintang jarak ±1 m. Tabel kekuatan pabrik belum ada.</li></ul>
+  <h3>Asumsi tampilan (tidak ada di gambar)</h3><ul>
+  <li class="na">Tangga baja ke dak di sudut portal pertama (lebar 1,2 m, 17 optrede) dan railing 1,1 m + toe board kuning di tepi void adalah usulan; DWG tidak menggambar keduanya.</li>
+  <li class="na">Kolom pendamping V2 digambar di samping kolom lama; posisi persisnya ditentukan saat detail sambungan.</li>
+  <li class="na">Dinding, pintu, skylight, lampu, isi gudang (palet, karton), forklift dan pekerja ilustratif. Kuda-kuda dan gording existing digambar mengikuti potongan; ukurannya tidak tercantum.</li></ul>
+  <h3>Render</h3><ul><li>Model three.js langsung dari data analisa (geometri dan profil sama persis dengan model hitungan). Tekstur PBR Poly Haven (CC0). Video: Blender Cycles.</li>
+  <li>Visualisasi dan analisa awal, bukan gambar kerja; wajib diperiksa ahli struktur bersertifikat sebelum fabrikasi.</li></ul></div></div></div>
+
+<div class="ldr" id="ldr">
+  <div class="ldr-wipe" id="ldrWipe"></div>
+  <div class="ldr-grid"><i></i><i></i><i></i><i></i></div>
+  <div class="ldr-trail" id="ldrTrail"></div>
+  <div class="ldr-mark" id="ldrMark"><svg class="ldr-svg" viewBox="18 21 692 165" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M18 186L172 186L228 145L228 186L362 186L414 145L414 186L554 186L554 150L661 150L710 113L710 21L554 21L494 69L494 21L345 21L283 69L283 21L102 21L18 81L18 126L128 126L128 138L18 138ZM403 124L332 124L371 82ZM128 89L128 77L273 77L228 113L228 89ZM554 73L640 73L640 102L554 102Z"/></svg></div>
+  <div class="ldr-final" id="ldrFinal">
+    <div class="ldr-row"><span class="ldr-fm"><svg class="ldr-svg" viewBox="18 21 692 165" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M18 186L172 186L228 145L228 186L362 186L414 145L414 186L554 186L554 150L661 150L710 113L710 21L554 21L494 69L494 21L345 21L283 69L283 21L102 21L18 81L18 126L128 126L128 138L18 138ZM403 124L332 124L371 82ZM128 89L128 77L273 77L228 113L228 89ZM554 73L640 73L640 102L554 102Z"/></svg></span><span class="ldr-word" id="ldrW1"><i>selaras</i></span></div>
+    <span class="ldr-rule" id="ldrRule"></span>
+    <span class="ldr-word ldr-ng" id="ldrW2"><i>AIWO</i></span>
+    <span class="ldr-pt" id="ldrPt"><i>Dak Mezzanine Gudang Trawas · PT Selaras Adhi Perkasa</i></span>
+  </div>
+  <div class="ldr-top"><span>Selaras Adhi Perkasa</span><span>Dak Mezzanine — Trawas AIWO</span></div>
+  <div class="ldr-foot"><span id="ldrPct">000</span><span class="ldr-bar"><b id="ldrBar"></b></span><span id="ldP">Memuat model 3D</span></div>
+</div>
+
+
+<script>/* sapSeek(t): intro SAP sebagai fungsi murni dari waktu (detik, 0..SAP_DUR), dipakai loader web dan intro MP4 */
+window.SAP_DUR = 2.5;
+window.sapSeek = function (t, prog) {
+  var g = function (i) { return document.getElementById(i); }, cl = function (v) { return Math.min(1, Math.max(0, v)); };
+  var eo = function (x) { x = cl(x); return 1 - Math.pow(1 - x, 4); }, eio = function (x) { x = cl(x); return x < .5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+  var tr = g('ldrTrail'), mk = g('ldrMark');
+  if (!tr.childElementCount) for (var i = 0; i < 6; i++) { var el = document.createElement('i'); el.innerHTML = mk.innerHTML; tr.appendChild(el); }
+  var pose = function (el, tt, op) { var a = eo(tt / .85), out = eio((t - 1.0) / .34); el.style.transform = 'translate(calc(-50% + ' + ((1 - a) * -118 + out * 6) + 'vw),-50%) skewX(' + ((1 - a) * -20) + 'deg) scale(' + (1 - out * .12) + ')'; el.style.opacity = op * (1 - out); };
+  pose(mk, t, 1);
+  for (var k = 0; k < tr.children.length; k++) { var lag = t - (k + 1) * .04, a = eo(lag / .85); pose(tr.children[k], lag, (1 - a) * .55 * (1 - k / 7)); }
+  g('ldrWipe').style.transform = 'scaleX(' + eio((t - .98) / .42) + ')';
+  g('ldrFinal').style.opacity = cl((t - 1.22) / .12);
+  g('ldrW1').firstElementChild.style.transform = 'translateY(' + (1 - eo((t - 1.24) / .5)) * 110 + '%)';
+  g('ldrRule').style.transform = 'scaleX(' + eo((t - 1.42) / .55) + ')';
+  g('ldrW2').firstElementChild.style.transform = 'translateY(' + (1 - eo((t - 1.5) / .6)) * 110 + '%)';
+  g('ldrPt').firstElementChild.style.transform = 'translateY(' + (1 - eo((t - 1.72) / .5)) * 110 + '%)';
+  var p = Math.min(prog === undefined ? 1 : prog, cl(t / (window.SAP_DUR - .2)));
+  g('ldrPct').textContent = ('00' + Math.round(p * 100)).slice(-3); g('ldrBar').style.transform = 'scaleX(' + p + ')';
+};
+</script>
+<script>(function(){var say=function(t){var p=document.getElementById('ldP');if(p){p.textContent=t;p.style.color='#e9a23b';}};
+window.addEventListener('error',function(e){var t=e.target,u=t&&t!==window&&t.getAttribute&&(t.getAttribute('src')||t.getAttribute('href'));if(t&&t!==window){if(u&&t.id!=='vid'&&t.id!=='gImg')say('Gagal memuat: '+u.split('/').slice(-2).join('/'));}else say('Error: '+(e.message||'skrip gagal'));},true);
+window.addEventListener('unhandledrejection',function(e){say('Error: '+((e.reason&&e.reason.message)||e.reason));});
+try{var c=document.createElement('canvas');if(!(c.getContext('webgl2')))say('Browser ini tidak mendukung WebGL2. Buka di Chrome/Safari terbaru.');}catch(_){say('WebGL2 tidak tersedia.');}})();</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => t * t * (3 - 2 * t);
+const QS = new URLSearchParams(location.search), HASH0 = location.hash;
+const TOUCH = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', TOUCH);
+const SMALL = innerWidth < 860;
+const fmt = (v, d = 0) => Number(v).toLocaleString('id-ID', {minimumFractionDigits: d, maximumFractionDigits: d});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let rng = 1; const rnd = () => (rng = (rng * 16807) % 2147483647) / 2147483647;
+
+/* ---------- konstanta proyek (dari DWG + analisa) ---------- */
+const GUD = {depan: {dak: 'dak2', nama: 'Gudang Depan', no: 2}, belakang: {dak: 'dak1', nama: 'Gudang Belakang', no: 1}};
+const ZD = 3.0, DECK_T = 0.03, TOS = ZD - DECK_T;
+const EAVE = 6.97, RIDGE = 9.87, OVER = 0.9;
+const STAIR = {x0: 0.45, x1: 1.65, yb: 5.4, yt: 0.8, open: 3.95, n: 17};
+const AISLE = {depan: [[0, 9, 71, 14], [29, 0, 35, 9], [65, 0, 71, 9]], belakang: [[0, 12.4, 76, 17.6], [29.4, 0, 34.5, 12.4]]};   // depan = void akses jalan DWG
+const DAKNPC = {depan: [[[6, 4.5], [27, 4.5]], [[40, 18.5], [80, 18.5]]], belakang: [[[8, 15], [55, 15]], [[32, 2], [32, 11]]]};
+const inV = (x, y, V, m = 0) => V.some(([a, b, c, d]) => x > a - m && x < c + m && y > b - m && y < d + m);
+function subRects(r, V) { let out = [r]; for (const [a, b, c, d] of V) { const nx = []; for (const [x0, y0, x1, y1] of out) { if (c <= x0 || a >= x1 || d <= y0 || b >= y1) { nx.push([x0, y0, x1, y1]); continue; }
+  if (a > x0) nx.push([x0, y0, a, y1]); if (c < x1) nx.push([c, y0, x1, y1]); const i0 = Math.max(x0, a), i1 = Math.min(x1, c); if (b > y0) nx.push([i0, y0, i1, b]); if (d < y1) nx.push([i0, d, i1, y1]); } out = nx; } return out; }
+const COL = {kolom_ex: '#b07cff', kolom_baru: '#ff4fd8', induk: '#ff2d55', anak: '#2e9bff', joist: '#ff8a1f', deck: '#e6dc3c', tangga: '#7dff3a'};
+const NAMA = {kolom_ex: 'Kolom gudang (existing)', kolom_baru: 'Kolom pendamping', induk: 'Balok induk', anak: 'Balok anak', joist: 'Rangka lantai', deck: 'Lantai Mega Deck', tangga: 'Tangga + railing'};
+const binCol = r => r > 1 ? '#e03131' : r > .9 ? '#f08c00' : r > .7 ? '#2f9e44' : r > .5 ? '#1c9fb8' : '#9aa5b1';
+const pct = r => r < 2 ? `${fmt(r * 100)}%` : `${fmt(r, 1)}× kapasitas`;
+
+/* ---------- renderer ---------- */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+const PR = () => Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 1.75);
+renderer.setPixelRatio(PR()); renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const SW = /swiftshader|llvmpipe|software/i.test((() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) { return ''; } })());
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0c0d0f');
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.08, 600);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 1.2; controls.maxDistance = 190; controls.zoomSpeed = .8;
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+let composer, bloom, FX = !SW && QS.get('fx') !== '0';
+{ const rt = new THREE.WebGLRenderTarget(innerWidth * PR(), innerHeight * PR(), {type: THREE.HalfFloatType, samples: SMALL ? 2 : 4});
+  composer = new EffectComposer(renderer, rt); composer.setPixelRatio(PR()); composer.setSize(innerWidth, innerHeight);
+  composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .55, .5, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass()); }
+addEventListener('resize', () => { renderer.setPixelRatio(PR()); renderer.setSize(innerWidth, innerHeight, false); composer.setPixelRatio(PR()); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+/* cahaya: siang lembut + matahari dari skylight (atap & dinding tidak memberi bayangan) */
+scene.add(new THREE.HemisphereLight(0xe6eef6, 0x6d6457, 1.05));
+const amb = new THREE.AmbientLight(0xfff3e2, .25); scene.add(amb);
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.6); sun.castShadow = true;
+sun.shadow.mapSize.set(SMALL || SW ? 2048 : 4096, SMALL || SW ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun, sun.target);
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({color: '#2a2b2d', roughness: 1})); g.rotation.x = -Math.PI / 2; g.position.y = -.05; g.receiveShadow = true; scene.add(g); }
+
+/* ---------- loading + intro SAP ---------- */
+let READY = false, LDP = 0;
+{ const t0 = performance.now(); const tick = () => { const el = $('#ldr'); if (!el) return; const t = (performance.now() - t0) / 1000; sapSeek(Math.min(t, SAP_DUR), READY ? 1 : LDP * .96);
+  if (READY && t > SAP_DUR + .25 && !el.classList.contains('done')) { el.classList.add('done'); setTimeout(() => { el.remove(); afterIntro(); }, 600); }
+  requestAnimationFrame(tick); }; if (QS.get('sap') === '0') { $('#ldr').remove(); } else requestAnimationFrame(tick); }
+const TLd = new THREE.TextureLoader(); const texs = [];
+const tex = (n, srgb = true) => { const t = TLd.load('assets/tex/' + n, () => { LDP += .12; }); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texs.push(t); return t; };
+const T = {con: tex('brushed_concrete_diff.jpg'), conN: tex('brushed_concrete_nor.jpg', false), wall: tex('beige_wall_001_diff.jpg'), roofN: tex('box_profile_metal_sheet_nor.jpg', false), shut: tex('painted_metal_shutter_diff.jpg')};
+const rep = (t, x, y) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
+
+/* Mega Deck: panel 200 mm interlock, permukaan anti-slip, grey doff (tekstur prosedural 1 m x 1 m) */
+function megaTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#8d9296'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const v = 120 + rnd() * 50 | 0; g.fillStyle = `rgba(${v},${v + 3},${v + 6},.18)`; g.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
+  for (let k = 0; k < 5; k++) { const y = k * 102.4; g.fillStyle = 'rgba(40,44,48,.75)'; g.fillRect(0, y, 512, 3); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y + 3, 512, 2);
+    for (let x = 6; x < 512; x += 13) for (let r = 0; r < 6; r++) { g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.arc(x + (r % 2) * 6, y + 14 + r * 14, 1.6, 0, 7); g.fill(); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const MEGA = megaTex();
+
+/* ---------- material ---------- */
+const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b);
+const MATS = {};
+const steelNew = () => new THREE.MeshStandardMaterial({color: lin(.20, .21, .225), roughness: .5, metalness: .3, envMapIntensity: .9});
+for (const g of ['kolom_baru', 'induk', 'anak', 'tangga']) MATS[g] = steelNew();
+MATS.joist = new THREE.MeshStandardMaterial({color: lin(.34, .35, .36), roughness: .5, metalness: .35, envMapIntensity: .9});
+MATS.kolom_ex = new THREE.MeshStandardMaterial({color: lin(.10, .22, .42), roughness: .45, metalness: .2, envMapIntensity: .6});
+MATS.deck = new THREE.MeshStandardMaterial({map: MEGA, roughness: .62, metalness: .45, envMapIntensity: .8, color: '#ffffff', transparent: true, opacity: 1});
+for (const k in MATS) MATS[k].userData.base = MATS[k].color.clone();
+const exSteel = new THREE.MeshStandardMaterial({color: lin(.10, .22, .42), roughness: .45, metalness: .2, transparent: true});
+const purlinM = new THREE.MeshStandardMaterial({color: lin(.55, .56, .55), roughness: .45, metalness: .5, transparent: true});
+const roofM = new THREE.MeshStandardMaterial({color: '#b9bec2', normalMap: T.roofN, roughness: .5, metalness: .35, side: THREE.BackSide});
+const skyM = new THREE.MeshBasicMaterial({color: lin(3.4, 3.6, 3.8), side: THREE.FrontSide});
+const wallM = new THREE.MeshStandardMaterial({color: lin(1, .95, .82), roughness: .9, side: THREE.FrontSide});
+const shutM = new THREE.MeshStandardMaterial({color: '#c8ccd0', roughness: .55, metalness: .4});
+const floorM = new THREE.MeshStandardMaterial({color: '#e9e9e7', roughness: .45, envMapIntensity: .8});
+const lineY = new THREE.MeshStandardMaterial({color: '#f2c200', roughness: .6, emissive: '#3a2c00'});
+const boxM = new THREE.MeshStandardMaterial({color: '#b08a5a', roughness: .85});
+const palM = new THREE.MeshStandardMaterial({color: '#8a6b45', roughness: .9});
+const lampM = new THREE.MeshBasicMaterial({color: lin(4, 3.8, 3.4), transparent: true});
+
+/* ---------- profil baja -> geometri ekstrusi (panjang 1 m, sumbu +X; atas baja di y=0) ---------- */
+const GEO = {};
+function shapeOf(s, centered) {
+  const {d, bf, tw, tf} = s, sh = new THREE.Shape(), y0 = centered ? d / 2 : 0, P = (x, y) => [x, y - y0];
+  let pts;
+  if (s.kind === 'I') pts = [P(-bf / 2, 0), P(bf / 2, 0), P(bf / 2, -tf), P(tw / 2, -tf), P(tw / 2, -d + tf), P(bf / 2, -d + tf), P(bf / 2, -d), P(-bf / 2, -d), P(-bf / 2, -d + tf), P(-tw / 2, -d + tf), P(-tw / 2, -tf), P(-bf / 2, -tf)];
+  else pts = [P(-bf / 2, 0), P(bf / 2, 0), P(bf / 2, -tf), P(-bf / 2 + tw, -tf), P(-bf / 2 + tw, -d + tf), P(bf / 2, -d + tf), P(bf / 2, -d), P(-bf / 2, -d)];
+  sh.moveTo(...pts[0]); for (const p of pts.slice(1)) sh.lineTo(...p); sh.closePath(); return sh;
+}
+function profGeo(name, col) {
+  const key = name + (col ? '|c' : ''); if (GEO[key]) return GEO[key];
+  const s = DATA.sections[name] || {kind: 'I', d: .25, bf: .125, tw: .006, tf: .009};
+  const g = new THREE.ExtrudeGeometry(shapeOf(s, col), {depth: 1, bevelEnabled: false});
+  if (col) g.rotateX(-Math.PI / 2); else g.rotateY(Math.PI / 2);
+  g.computeVertexNormals(); return GEO[key] = g;
+}
+
+/* ---------- state ---------- */
+let DATA, D, R, L = 88, W = 23;
+const S = {gd: 'depan', ver: 'rek', sc: 'L6', dak: 1, hl: false, an: false, focus: null, tl: false, tlT: 1e9, nav: 'orbit'};
+{ const h = location.hash.slice(1).split('-'); if (GUD[h[0]]) S.gd = h[0]; if (['dwg', 'rek'].includes(h[1])) S.ver = h[1]; if (['L6', 'L12'].includes(h[2])) S.sc = h[2]; }
+const PW = (x, y, h = 0) => new THREE.Vector3(x - L / 2, h, -(y - W / 2));
+const gEx = new THREE.Group(), gExC = new THREE.Group(), gDak = new THREE.Group(), gProp = new THREE.Group(); scene.add(gEx, gExC, gDak, gProp);
+const G = {};            // grup legenda: {meshes, items, n, len, count}
+let STAGES = [], TL_TOTAL = 1, OBST = {g: [], d: []}, COLS = [];
+
+function disposeGroup(gr) { gr.traverse(o => { if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); }); gr.clear(); }
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), sc3 = new THREE.Vector3();
+function memberMatrix(a, b, col) {     // a,b titik dunia; batang horizontal: sumbu +X ke arah b; kolom: +Y
+  const dir = v2.copy(b).sub(a), len = dir.length(); dir.normalize();
+  if (col) q.identity(); else q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(-dir.z, dir.x));
+  sc3.set(col ? 1 : len, col ? len : 1, 1); return new THREE.Matrix4().compose(a.clone(), q.clone(), sc3.clone());
+}
+function addGroup(k) { return G[k] = G[k] || {meshes: [], items: [], len: 0, count: 0}; }
+function instGroup(k, parts, parent) {    // parts: [{prof, col, a, b, key, span}]
+  const gr = addGroup(k), by = {};
+  for (const p of parts) (by[p.prof + (p.col ? '|c' : '')] ??= []).push(p);
+  for (const [pk, arr] of Object.entries(by)) {
+    const col = pk.endsWith('|c'), prof = pk.replace('|c', '');
+    arr.sort((u, w) => u.key - w.key);
+    const me = new THREE.InstancedMesh(profGeo(prof, col), MATS[k], arr.length); me.castShadow = me.receiveShadow = true; me.frustumCulled = false;
+    me.userData = {g: k, prof, items: arr}; me.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(arr.length * 3).fill(1), 3);
+    arr.forEach((p, i) => { p.mesh = me; p.i = i; p.base = memberMatrix(p.a, p.b, col); me.setMatrixAt(i, p.base); gr.len += p.a.distanceTo(p.b); });
+    gr.meshes.push(me); gr.items.push(...arr); parent.add(me);
+  }
+  gr.items.sort((u, w) => u.key - w.key); gr.count += parts.length; return gr;
+}
+function objGroup(k, objs) { const gr = addGroup(k); for (const o of objs) { o.castShadow = o.receiveShadow = true; gr.items.push({obj: o, key: o.userData.key ?? 0, base: o.position.clone()}); gr.meshes.push(o); gDak.add(o); } gr.items.sort((u, w) => u.key - w.key); return gr; }
+
+/* ---------- gudang existing ---------- */
+function buildExisting() {
+  disposeGroup(gEx);
+  const xs = D.geo.xs, yc = D.geo.ycol;
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(L, W), floorM.clone()); fl.material.map = rep(T.con, L / 3, W / 3); fl.material.normalMap = rep(T.conN, L / 3, W / 3); fl.material.normalScale = new THREE.Vector2(.45, .45);
+  fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; gEx.add(fl);
+  for (const [x0, y0, x1, y1] of AISLE[S.gd]) for (const [a, b, c, d2] of [[x0, y0, x1, y0], [x0, y1, x1, y1], [x0, y0, x0, y1], [x1, y0, x1, y1]]) {   // marka lantai jalur forklift
+    if ((a === c && (a <= 0.01 || a >= L - .01)) || (b === d2 && (b <= .01 || b >= W - .01))) continue;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.1, Math.abs(c - a)), Math.max(.1, Math.abs(d2 - b))), lineY); m.rotation.x = -Math.PI / 2; m.position.copy(PW((a + c) / 2, (b + d2) / 2, .004)); m.receiveShadow = true; gEx.add(m); }
+  // dinding: normal menghadap ke dalam, sisi luar tidak dirender (efek rumah boneka saat orbit dari luar)
+  const wall = (pts) => { const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v)))); const me = new THREE.Mesh(g, wallM.clone()); me.material.map = rep(T.wall, .4, .4); me.receiveShadow = true; return me; };
+  const rect = [[0, 0], [L, 0], [L, EAVE], [0, EAVE]], gab = [[0, 0], [W, 0], [W, EAVE], [W / 2, RIDGE], [0, EAVE]];
+  const wS = wall(rect); wS.rotation.y = Math.PI; wS.position.copy(PW(L, 0, 0)); gEx.add(wS);
+  const wN = wall(rect); wN.position.copy(PW(0, W, 0)); gEx.add(wN);
+  const wE = wall(gab); wE.rotation.y = -Math.PI / 2; wE.position.copy(PW(L, W, 0)); gEx.add(wE);
+  const wWst = wall(gab); wWst.rotation.y = Math.PI / 2; wWst.position.copy(PW(0, 0, 0)); gEx.add(wWst);
+  // pintu rolling (ilustratif): ujung x=L di jalur tengah, dan dinding y=0 di jalur melintang
+  const door = (cx, cy, w, rotY) => { const me = new THREE.Mesh(new THREE.PlaneGeometry(w, 4.5), shutM.clone()); me.material.map = rep(T.shut, w / 2, 2); me.rotation.y = rotY; me.position.copy(PW(cx, cy, 2.25)); gEx.add(me); };
+  const ai = AISLE[S.gd]; if (S.gd === 'depan') door(.03, (ai[0][1] + ai[0][3]) / 2, 4.6, Math.PI / 2); else door(L - .03, (ai[0][1] + ai[0][3]) / 2, 4.2, -Math.PI / 2); for (const a of ai.slice(1)) door((a[0] + a[2]) / 2, .03, 4.2, Math.PI);
+  // atap pelana: quad eksplisit, normal ke bawah (terlihat dari dalam); skylight tiap portal kedua
+  const ang = Math.atan2(RIDGE - EAVE, W / 2), zE = EAVE - OVER * Math.tan(ang) + .26, zR = RIDGE + .26;
+  const quad = (A, B, C, Dd, mat, uvS) => { const g = new THREE.BufferGeometry(); const P_ = [A, B, C, A, C, Dd]; g.setAttribute('position', new THREE.Float32BufferAttribute(P_.flatMap(v => [v.x, v.y, v.z]), 3));
+    const uv = [[0, 0], [uvS[0], 0], [uvS[0], uvS[1]], [0, 0], [uvS[0], uvS[1]], [0, uvS[1]]].flat(); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    if (g.attributes.normal.getY(0) > 0) { g.index = null; const pa = g.attributes.position.array; for (let i = 0; i < pa.length; i += 9) for (let j = 0; j < 3; j++) { const t_ = pa[i + 3 + j]; pa[i + 3 + j] = pa[i + 6 + j]; pa[i + 6 + j] = t_; } g.computeVertexNormals(); }
+    const me = new THREE.Mesh(g, mat); me.receiveShadow = true; gEx.add(me); return me; };
+  const sl = Math.hypot(W / 2 + OVER, zR - zE);
+  for (const [yE] of [[-OVER], [W + OVER]]) {
+    const m = roofM.clone(); m.side = THREE.FrontSide; m.normalMap = rep(T.roofN, 1, 1);
+    quad(PW(-.6, yE, zE), PW(L + .6, yE, zE), PW(L + .6, W / 2, zR), PW(-.6, W / 2, zR), m, [(L + 1.2) / 2, sl / 2]);
+    for (let i = 1; i < D.geo.xs.length - 1; i += 2) { const x0 = D.geo.xs[i] + 2.4, x1 = x0 + 1.2, f0 = .25, f1 = .8, yA = yE + (W / 2 - yE) * f0, yB = yE + (W / 2 - yE) * f1, zA = zE + (zR - zE) * f0 - .04, zB = zE + (zR - zE) * f1 - .04;
+      quad(PW(x0, yA, zA), PW(x1, yA, zA), PW(x1, yB, zB), PW(x0, yB, zB), skyM, [1, 1]); } }
+  const raf = profGeo('WF 250x125x6x9', false), pur = new THREE.BoxGeometry(1, .125, .05);
+  for (const x of xs) { for (const [y0, z0, y1, z1] of [[-OVER, EAVE - OVER * Math.tan(ang), W / 2, RIDGE], [W + OVER, EAVE - OVER * Math.tan(ang), W / 2, RIDGE]]) {
+      const a = PW(x, y0, z0), b = PW(x, y1, z1), dir = b.clone().sub(a), len = dir.length(); const me = new THREE.Mesh(raf, exSteel);
+      me.position.copy(a); me.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.normalize()); me.scale.set(len, 1, 1); me.castShadow = true; gEx.add(me); } }
+  const pg = new THREE.InstancedMesh(pur, purlinM, 2 * 12); let k = 0;
+  for (const s of [0, 1]) for (let i = 0; i < 12; i++) { const f = (i + .3) / 11.6, y = s ? W + OVER - f * (W / 2 + OVER) : -OVER + f * (W / 2 + OVER), z = EAVE - OVER * Math.tan(ang) + f * (RIDGE - EAVE + OVER * Math.tan(ang)) + .19;
+    m4.compose(PW(L / 2, y, z), new THREE.Quaternion(), new THREE.Vector3(L + 1, 1, 1)); pg.setMatrixAt(k++, m4); }
+  gEx.add(pg);
+  // lampu high-bay di bawah atap (ilustratif)
+  const lp = new THREE.InstancedMesh(new THREE.CylinderGeometry(.25, .35, .18, 16), lampM, (xs.length - 1) * 2); k = 0;
+  for (let i = 0; i < xs.length - 1; i++) for (const y of [W * .3, W * .7]) { m4.compose(PW((xs[i] + xs[i + 1]) / 2, y, RIDGE - 1.6 - Math.abs(y - W / 2) * Math.tan(ang)), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); lp.setMatrixAt(k++, m4); }
+  gEx.add(lp);
+  // matahari: bayangan menutup gedung
+  sun.position.copy(PW(L * .35, -W * .9, 60)); sun.target.position.copy(PW(L / 2, W / 2, 0));
+  const sc = sun.shadow.camera; const R_ = Math.hypot(L, W) / 2 + 4; sc.left = -R_; sc.right = R_; sc.top = R_; sc.bottom = -R_; sc.near = 1; sc.far = 160; sc.updateProjectionMatrix();
+}
+
+function buildExCols() {
+  disposeGroup(gExC); delete G.kolom_ex;
+  const spans = R.spans || D.spans, segs = R.segs || D.segs, ends = spanEnds(segs, spans);
+  const cols = []; COLS = [];
+  spans.forEach((sp, si) => { if (sp.g !== 'kolom') return; const [a, b] = ends[si]; const pa = D.nodes[a], pb = D.nodes[b];
+    cols.push({prof: R.prof.kolom, col: true, a: PW(pa[0], pa[1], pa[2]), b: PW(pb[0], pb[1], pb[2]), key: pa[0] + pa[2] * .01, span: si});
+    if (pa[2] < .1) COLS.push([pa[0], pa[1]]); });
+  instGroup('kolom_ex', cols, gExC);
+}
+
+function spanEnds(segs, spans) {
+  const e = spans.map(() => null);
+  segs.forEach(([i, j, s]) => { const N = D.nodes; for (const n of [i, j]) { const p = N[n]; const k = spans[s].k === 'col' ? p[2] : p[0] + p[1];
+      if (!e[s]) e[s] = [n, n, k, k]; else { if (k < e[s][2]) { e[s][0] = n; e[s][2] = k; } if (k > e[s][3]) { e[s][1] = n; e[s][3] = k; } } } });
+  return e;
+}
+
+/* ---------- dak (dari data analisa, versi aktif) ---------- */
+function buildDak() {
+  disposeGroup(gDak); for (const k of Object.keys(G)) if (k !== 'kolom_ex') delete G[k];
+  const spans = R.spans || D.spans, segs = R.segs || D.segs, ends = spanEnds(segs, spans), N = D.nodes, P = R.prof;
+  const parts = {kolom_baru: [], induk: [], anak: [], joist: []};
+  spans.forEach((sp, si) => { const g = sp.g; const [a, b] = ends[si]; const pa = N[a], pb = N[b];
+    if (g === 'kolom') return;
+    if (g === 'kolom_baru') { const dx = pa[0] < L / 2 ? .34 : -.34; parts.kolom_baru.push({prof: P.kolom_baru, col: true, a: PW(pa[0] + dx, pa[1], 0), b: PW(pa[0] + dx, pa[1], TOS - (DATA.sections[P.induk_y]?.d || .25)), key: pa[0], span: si}); return; }
+    const grp = g.startsWith('induk') ? 'induk' : g.startsWith('anak') ? 'anak' : 'joist';
+    if (grp === 'joist' && pa[0] > STAIR.x0 - .2 && pa[0] < STAIR.x1 + .2 && Math.min(pa[1], pb[1]) < STAIR.open && Math.max(pa[1], pb[1]) > STAIR.yt) return;
+    parts[grp].push({prof: P[g], a: PW(pa[0], pa[1], TOS), b: PW(pb[0], pb[1], TOS), key: Math.min(pa[0], pb[0]) + (g.endsWith('_y') ? .3 : 0), span: si}); });
+  if (parts.kolom_baru.length) instGroup('kolom_baru', parts.kolom_baru, gDak);
+  instGroup('induk', parts.induk, gDak); instGroup('anak', parts.anak, gDak); instGroup('joist', parts.joist, gDak);
+  // Mega Deck per bentang portal (bentang pertama berlubang untuk tangga)
+  const xs = D.geo.xs, dk = [];
+  const slab = (x0, y0, x1, y1, key) => { const g = new THREE.BoxGeometry(x1 - x0, DECK_T, y1 - y0); const uv = g.attributes.uv; // atas: u sepanjang x (m), v sepanjang y (m)
+    for (let i = 0; i < uv.count; i++) { const px = g.attributes.position.getX(i) + (x0 + x1) / 2, pz = -g.attributes.position.getZ(i) + (y0 + y1) / 2; uv.setXY(i, px, pz); }
+    const me = new THREE.Mesh(g, MATS.deck); me.position.copy(PW((x0 + x1) / 2, (y0 + y1) / 2, ZD - DECK_T / 2)); me.userData.key = key; dk.push(me); };
+  const VO = (D.voids || []).concat([[STAIR.x0, STAIR.yt, STAIR.x1, STAIR.open]]);
+  for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1]; subRects([a, 0, b, W], VO).forEach(([x0, y0, x1, y1], k) => slab(x0, y0, x1, y1, a + k * .01)); }
+  objGroup('deck', dk);
+  // tangga usulan + railing bukaan
+  const tg = [], st = STAIR, run = st.yb - st.yt, n = st.n, tr = new THREE.BoxGeometry(st.x1 - st.x0 - .1, .04, run / (n - 1) + .02);
+  for (let i = 0; i < n - 1; i++) { const y = st.yb - (i + .5) * run / (n - 1), z = (i + 1) * ZD / n; const me = new THREE.Mesh(tr, MATS.tangga); me.position.copy(PW((st.x0 + st.x1) / 2, y, z - .02)); me.userData.key = i * .01; tg.push(me); }
+  const bar = (A, B, th = .05, key = 1) => { const me = new THREE.Mesh(new THREE.BoxGeometry(1, th, th), MATS.tangga); const dir = B.clone().sub(A); me.position.copy(A).add(B).multiplyScalar(.5); me.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.clone().normalize()); me.scale.x = dir.length(); me.userData.key = key; tg.push(me); };
+  for (const x of [st.x0 + .02, st.x1 - .02]) { bar(PW(x, st.yb, 0), PW(x, st.yt, ZD), .15, .2); bar(PW(x, st.yb, 1.0), PW(x, st.yt, ZD + 1.0), .04, .3); }
+  for (const [a, b] of [[[st.x1, st.yt], [st.x1, st.open]], [[st.x0, st.open], [st.x1, st.open]]]) { bar(PW(a[0], a[1], ZD + 1.1), PW(b[0], b[1], ZD + 1.1), .045, .4); bar(PW(a[0], a[1], ZD + .55), PW(b[0], b[1], ZD + .55), .035, .4);
+    for (let t = 0; t <= 1.001; t += .5) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; bar(PW(x, y, ZD), PW(x, y, ZD + 1.1), .045, .4); } }
+  { const V = D.voids || [], runs = [];
+    for (const [a, b, c, d] of V) for (const [x0, y0, x1, y1, nx, ny] of [[a, b, c, b, 0, -1], [a, d, c, d, 0, 1], [a, b, a, d, -1, 0], [c, b, c, d, 1, 0]]) {
+      const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / .5)); let cur = null;
+      for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, mx = x0 + (x1 - x0) * (t0 + t1) / 2, my = y0 + (y1 - y0) * (t0 + t1) / 2, ox = mx + nx * .15, oy = my + ny * .15;
+        const ok = ox > .05 && ox < L - .05 && oy > .05 && oy < W - .05 && !inV(ox, oy, V);
+        if (ok) { if (!cur) cur = [x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0]; cur[2] = x0 + (x1 - x0) * t1; cur[3] = y0 + (y1 - y0) * t1; } else if (cur) { runs.push(cur); cur = null; } }
+      if (cur) runs.push(cur); }
+    const toe = new THREE.MeshStandardMaterial({color: '#f2c200', roughness: .6});
+    for (const [x0, y0, x1, y1] of runs) { const key = Math.min(x0, x1) + 2;
+      bar(PW(x0, y0, ZD + 1.1), PW(x1, y1, ZD + 1.1), .045, key); bar(PW(x0, y0, ZD + .55), PW(x1, y1, ZD + .55), .035, key);
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 1.5)); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; bar(PW(x, y, ZD), PW(x, y, ZD + 1.1), .045, key); }
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(Math.max(.02, Math.hypot(x1 - x0, y1 - y0)), .12, .015), toe); tb.position.copy(PW((x0 + x1) / 2, (y0 + y1) / 2, ZD + .06)); tb.rotation.y = Math.atan2(y1 - y0, x1 - x0); tb.userData.key = key; tg.push(tb); } }
+  objGroup('tangga', tg);
+  // tahapan timelapse
+  STAGES = [];
+  if (G.kolom_baru) STAGES.push({k: 'Kolom pendamping ' + P.kolom_baru.replace(/x.*/, ''), g: ['kolom_baru'], d: 3});
+  STAGES.push({k: 'Balok induk ' + [...new Set([P.induk_x, P.induk_y])].map(s => s.replace(/x.*/, '')).join(' / '), g: ['induk'], d: 4.4});
+  STAGES.push({k: 'Balok anak ' + [...new Set([P.anak_x, P.anak_y])].map(s => s.replace(/x.*/, '')).join(' / '), g: ['anak'], d: 4});
+  STAGES.push({k: 'Rangka lantai ' + P.joist.replace(/x.*/, ''), g: ['joist'], d: 5}, {k: 'Mega Deck 1,2 mm', g: ['deck'], d: 4.4}, {k: 'Tangga + railing tepi void', g: ['tangga'], d: 3.2});
+  let t = 1.2; for (const s of STAGES) { s.t0 = t; t += s.d; } TL_TOTAL = t + 1.5;
+  for (const k in G) { const gr = G[k]; gr.span = Math.max(1, gr.items.length * .12); }
+  buildChips(); buildLegend();
+  OBST.g = COLS.map(([x, y]) => [x - .2, y - .2, x + .2, y + .2]).concat((G.kolom_baru?.items || []).map(p => { const x = p.a.x + L / 2, y = W / 2 - p.a.z; return [x - .14, y - .14, x + .14, y + .14]; }));
+  OBST.d = COLS.map(([x, y]) => [x - .2, y - .2, x + .2, y + .2]).concat((D.voids || []).map(([a, b, c, d]) => [a - .05, b - .05, c + .05, d + .05]));
+  analysisColors();
+}
+
+/* ---------- isi gudang: palet karton, forklift, pekerja ---------- */
+function inRects(x, y, rs, m = 0) { return rs.some(([a, b, c, d2]) => x > a - m && x < c + m && y > b - m && y < d2 + m); }
+function buildProps() {
+  disposeGroup(gProp); rng = S.gd === 'depan' ? 7 : 11; const ai = AISLE[S.gd], lo = (D.voids || []).length ? D.voids : ai;
+  const spots = {g: [], d: []};
+  for (let x = 1.6; x < L - 1.2; x += 1.45) for (let y = 1.0; y < W - .8; y += 1.35) {
+    if (Math.hypot(x - 1, y - 3) < 4) continue;
+    const nearCol = COLS.some(([cx, cy]) => Math.abs(cx - x) < 1.0 && Math.abs(cy - y) < .9);
+    if (!nearCol && !inRects(x, y, ai, .7) && x > STAIR.x1 + 1.2 && rnd() < .62) spots.g.push([x, y, 1 + (rnd() * 3 | 0)]);
+    if (!nearCol && !inRects(x, y, lo, .7) && x > STAIR.x1 + 1.2 && rnd() < .5) spots.d.push([x, y, 1 + (rnd() * 3 | 0)]); }
+  const pal = new THREE.BoxGeometry(1.2, .14, 1.0), bx = new THREE.BoxGeometry(1.1, .55, .9);
+  const nP = spots.g.length + spots.d.length, nB = [...spots.g, ...spots.d].reduce((a, s) => a + s[2], 0);
+  const IP = new THREE.InstancedMesh(pal, palM, nP), IB = new THREE.InstancedMesh(bx, boxM, nB); IP.castShadow = IB.castShadow = IP.receiveShadow = IB.receiveShadow = true;
+  let ip = 0, ib = 0; const qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color();
+  IB.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(nB * 3), 3); IB.userData.dakStart = 0;
+  const put = (arr, z0, tag) => { for (const [x, y, h] of arr) { m4.compose(PW(x, y, z0 + .07), qq, one); IP.setMatrixAt(ip++, m4);
+      for (let k = 0; k < h; k++) { m4.compose(PW(x + (rnd() - .5) * .06, y + (rnd() - .5) * .06, z0 + .14 + .275 + k * .56), qq, one); IB.setMatrixAt(ib, m4); c.setHSL(.08 + rnd() * .03, .35 + rnd() * .15, .48 + rnd() * .12); IB.setColorAt(ib++, c); } } };
+  put(spots.g, 0); const gP = ip, gB = ib; put(spots.d, ZD);
+  IP.userData = {split: gP, total: nP}; IB.userData = {split: gB, total: nB};
+  gProp.add(IP, IB); PROPS = {IP, IB, spots};
+  OBST.g = OBST.g.concat(spots.g.map(([x, y]) => [x - .62, y - .52, x + .62, y + .52])); OBST.d = OBST.d.concat(spots.d.map(([x, y]) => [x - .62, y - .52, x + .62, y + .52]));
+  buildForklift();
+}
+let PROPS = null, FORK = null;
+function buildForklift() {
+  const f = new THREE.Group(), y = new THREE.MeshStandardMaterial({color: '#f2b705', roughness: .5}), k = new THREE.MeshStandardMaterial({color: '#202326', roughness: .6, metalness: .4});
+  const b = (w, h, d, m, x, yy, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, yy, z); me.castShadow = true; f.add(me); return me; };
+  b(1.1, .9, 1.9, y, 0, .75, 0); b(1.0, .08, 1.1, k, 0, 2.1, -.25); for (const x of [-.5, .5]) b(.06, 2.0, .06, k, x, 1.2, -.75); for (const x of [-.45, .45]) b(.06, 2.0, .06, k, x, 1.2, .2);
+  b(.9, 1.9, .1, k, 0, 1.1, -1.05); for (const x of [-.3, .3]) b(.12, .05, 1.1, k, x, .15, -1.6); const pl = b(1.2, .14, 1.0, palM, 0, .25, -1.6); const bx = b(1.1, .7, .9, boxM, 0, .65, -1.6);
+  for (const [x, z] of [[-.55, .6], [.55, .6], [-.55, -.6], [.55, -.6]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .22, 18), k); w.rotation.z = Math.PI / 2; w.position.set(x, .3, z); f.add(w); }
+  f.userData.dyn = true; gProp.add(f); const a = AISLE[S.gd][0]; FORK = {g: f, x: 6, dir: 1, wait: 0, y: (a[1] + a[3]) / 2 + .9, x0: 6, x1: L - 8};
+}
+
+/* ---------- avatar (template Gudang Ngoro / Makassar) ---------- */
+const M = o => new THREE.MeshStandardMaterial({envMapIntensity: 1.25, ...o});
+const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); return me; };
+function makeAvatar(C) {
+  const avatar = new THREE.Group(); const AV = {};
+{ const skin = M({color: 0xc99f7c, roughness: .72}, false), shirt = M({color: C.shirt, roughness: .88}, false), pants = M({color: 0x3a4148, roughness: .9}, false),
+    vest = M({color: C.vest, roughness: .55}, false), refl = M({color: 0xdfe3e6, metalness: .7, roughness: .22, emissive: 0x777777, emissiveIntensity: .2}, false),
+    boot0 = M({color: 0x1f1d1b, roughness: .65}, false), hatM = M({color: C.hat, roughness: .35}, false), eye = M({color: 0x161a1d}, false), belt = M({color: 0x1b1d20, roughness: .5}, false);
+  const lathe = (pts, m, sz = .68) => { const g2 = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 28); const me = new THREE.Mesh(g2, m); me.scale.z = sz; return me; };
+  const limb = (r0, r1, L, m) => new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, L, 14).translate(0, -L / 2, 0), m);
+  const ball = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m);
+  const body = new THREE.Group(); body.rotation.y = Math.PI; avatar.add(body); AV.body = body;
+  const pelvis = ball(.16, pants); pelvis.scale.set(1.08, .62, .74); pelvis.position.y = .95; body.add(pelvis);
+  const spine = new THREE.Group(); spine.position.y = .98; body.add(spine); AV.spine = spine;
+  const TP = [[.001, -.02], [.15, -.02], [.158, .06], [.162, .18], [.178, .3], [.195, .41], [.19, .47], [.15, .53], [.07, .565], [.001, .57]];
+  spine.add(lathe(TP, shirt));
+  const vestM = lathe([[.166, .02], [.172, .16], [.186, .29], [.202, .4], [.198, .46], [.17, .5]], vest); vestM.material = vest; vestM.geometry = new THREE.LatheGeometry([[.166, .02], [.172, .16], [.186, .29], [.202, .4], [.198, .46], [.17, .5]].map(([r, y]) => new THREE.Vector2(r, y)), 28); vestM.material.side = THREE.DoubleSide; spine.add(vestM);
+  for (const [y, r] of [[.14, .174], [.3, .19]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r + .004, r + .004, .028, 28, 1, true), refl); b.scale.z = .68; b.position.y = y; spine.add(b); }
+  const bl = new THREE.Mesh(new THREE.CylinderGeometry(.162, .162, .045, 24), belt); bl.scale.z = .7; bl.position.y = .0; spine.add(bl);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.048, .055, .1, 12), skin); neck.position.y = .6; spine.add(neck);
+  const headJ = new THREE.Group(); headJ.position.y = .64; spine.add(headJ); AV.head = headJ;
+  const head = ball(.103, skin); head.scale.set(.9, 1.1, 1); head.position.y = .1; headJ.add(head);
+  const jaw = ball(.07, skin); jaw.scale.set(1, .7, .9); jaw.position.set(0, .045, .025); headJ.add(jaw);
+  const nose = ball(.016, skin); nose.position.set(0, .09, .098); headJ.add(nose);
+  for (const x of [-.034, .034]) { const e = ball(.011, eye); e.position.set(x, .118, .088); headJ.add(e); }
+  for (const x of [-.096, .096]) { const ear = ball(.021, skin); ear.scale.set(.5, 1, .8); ear.position.set(x, .1, 0); headJ.add(ear); }
+  const hat = new THREE.Mesh(new THREE.SphereGeometry(.118, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), hatM); hat.position.y = .16; hat.scale.set(1, .86, 1.08); headJ.add(hat);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(.126, .134, .012, 24), hatM); brim.scale.z = 1.12; brim.position.set(0, .16, .03); headJ.add(brim);
+  headJ.add(box(.16, .012, .065, hatM, 0, .154, .145), box(.024, .026, .22, hatM, 0, .255, .01));
+  const joint = (parent, x, y, z = 0) => { const p = new THREE.Group(); p.position.set(x, y, z); parent.add(p); return p; };
+  for (const [s, k] of [[-1, 'l'], [1, 'r']]) {
+    // legs: hip ball, tapered thigh, knee ball, tapered shin, ankle, boot
+    const hip = joint(body, s * .088, .93); hip.add(ball(.082, pants), limb(.082, .062, .43, pants));
+    const knee = joint(hip, 0, -.43); knee.add(ball(.062, pants), limb(.062, .047, .41, pants));
+    const ank = joint(knee, 0, -.41); const boot = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .13, 4, 12), boot0); boot.rotation.x = Math.PI / 2; boot.scale.set(1.2, 1, .85); boot.position.set(0, -.03, .045); ank.add(boot, ball(.05, boot0));
+    AV['h' + k] = hip; AV['k' + k] = knee; AV['f' + k] = ank;
+    // arms: shoulder ball inside the torso, sleeve, elbow, forearm, mitten hand
+    const shJ = joint(spine, s * .178, .46); shJ.add(ball(.064, shirt), limb(.058, .05, .27, shirt));
+    const el = joint(shJ, 0, -.27); el.add(ball(.046, skin), limb(.045, .036, .25, skin));
+    const hand = joint(el, 0, -.26); const palm = new THREE.Mesh(new THREE.CapsuleGeometry(.03, .045, 4, 10), skin); palm.scale.set(1.15, 1, .62); palm.position.y = -.045; hand.add(palm); for (let i = 0; i < 4; i++) { const fg = new THREE.Mesh(new THREE.CapsuleGeometry(.0085, .045 - Math.abs(i - 1.5) * .006, 3, 6), skin); fg.position.set(-.024 + i * .016, -.105, .006); fg.rotation.x = .25; hand.add(fg); } const th = new THREE.Mesh(new THREE.CapsuleGeometry(.01, .03, 3, 6), skin); th.position.set(-s * .034, -.05, .016); th.rotation.set(.5, 0, s * .6); hand.add(th);
+    AV['s' + k] = shJ; AV['e' + k] = el;
+  }
+  AV.ll = AV.hl; AV.lr = AV.hr; AV.al = AV.sl; AV.ar = AV.sr;
+  avatar.traverse(m => { if (m.isMesh) m.castShadow = true; });
+}
+  avatar.userData.dyn = true;
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.34, 20), new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: .42, depthWrite: false})); sh.rotation.x = -Math.PI / 2; sh.position.y = .012; avatar.add(sh);
+  return {g: avatar, AV, EMO: {k: null, t: 0, w: 0}, phase: 0};
+}
+function poseAvatar(A, phase, spd, dt = .016) { const AV = A.AV, EMO = A.EMO;
+  const a = Math.sin(phase) * .55 * spd, b = -a, br = Math.sin(performance.now() / 900) * .02 * (1 - spd);
+  const P = {hl: [a, 0], hr: [b, 0], kl: [Math.max(0, -Math.cos(phase)) * 1.0 * spd + .05, 0], kr: [Math.max(0, Math.cos(phase)) * 1.0 * spd + .05, 0],
+    sl: [-a * .85, -.15], sr: [-b * .85, .15], el: [-.2 - spd * .45, 0], er: [-.2 - spd * .45, 0], fl: [-Math.max(0, Math.cos(phase)) * .3 * spd, 0], fr: [-Math.max(0, -Math.cos(phase)) * .3 * spd, 0]};
+  let by = Math.abs(Math.sin(phase)) * .03 * spd, sx = .04 * spd + br, sy = Math.sin(phase) * .12 * spd, hx = 0, hy = 0;
+  if (EMO.k && spd > .25) { EMO.k = null; document.querySelectorAll('.emo b').forEach(b => b.classList.remove('on')); }
+  EMO.w += ((EMO.k ? 1 : 0) - EMO.w) * Math.min(1, dt * 8);
+  if (EMO.k) { EMO.t += dt; const t = EMO.t, E = {};
+    if (EMO.k === 'wave') { E.sr = [-.2, 2.6 + Math.sin(t * 9) * .25]; E.er = [-.3 + Math.sin(t * 9) * .3, 0]; hy = Math.sin(t * 2) * .15; if (t > 2.4) EMO.k = null; }
+    if (EMO.k === 'clap') { const c = Math.abs(Math.sin(t * 7)); E.sl = [-1.15, -.55 + c * .35]; E.sr = [-1.15, .55 - c * .35]; E.el = [-.9, 0]; E.er = [-.9, 0]; if (t > 2.4) EMO.k = null; }
+    if (EMO.k === 'dance') { const w = Math.sin(t * 6); E.sl = [-.4, -1.9 - w * .5]; E.sr = [-.4, 1.9 - w * .5]; E.el = [-.8, 0]; E.er = [-.8, 0]; E.hl = [.15 + w * .25, 0]; E.hr = [.15 - w * .25, 0]; E.kl = [.35 + Math.max(0, w) * .5, 0]; E.kr = [.35 + Math.max(0, -w) * .5, 0]; by = -.06 + Math.abs(Math.sin(t * 6)) * .07; sy = w * .35; sx = .05; hx = Math.sin(t * 12) * .08; if (t > 4) EMO.k = null; }
+    if (EMO.k === 'jump') { const u = Math.min(1, t / .9), h = Math.sin(u * Math.PI); by = h * .55 - (u < .15 ? (1 - u / .15) * .1 : 0); E.kl = [h * 1.1, 0]; E.kr = [h * 1.1, 0]; E.hl = [-h * .6, 0]; E.hr = [-h * .6, 0]; E.sl = [-.3, -1.2 * h - .2]; E.sr = [-.3, 1.2 * h + .2]; if (t > 1.1) { EMO.t = 0; } if (t > 3.0) EMO.k = null; }
+    if (EMO.k === 'salute') { E.sr = [-1.2, 1.25]; E.er = [-2.1, 0]; sx = -.03; if (t > 2.6) EMO.k = null; }
+    for (const k in E) P[k] = [P[k][0] + (E[k][0] - P[k][0]) * EMO.w, P[k][1] + (E[k][1] - P[k][1]) * EMO.w];
+    if (!EMO.k) document.querySelectorAll('.emo b').forEach(b => b.classList.remove('on')); }
+  for (const k of ['hl', 'hr', 'kl', 'kr', 'fl', 'fr']) AV[k].rotation.x = P[k][0];
+  for (const k of ['sl', 'sr']) AV[k].rotation.set(P[k][0], 0, P[k][1]);
+  for (const k of ['el', 'er']) AV[k].rotation.x = P[k][0];
+  AV.body.position.y = by; AV.spine.rotation.set(sx, sy, 0); AV.head.rotation.set(hx - sx * .5, hy - sy * .6, 0);
+}
+
+const meA = makeAvatar({vest: 0xf4f4f1, hat: 0xf7f7f4, shirt: 0x2c3238}); meA.g.visible = false; scene.add(meA.g);
+function emote(k) { if (S.nav !== 'third') return; meA.EMO.k = k; meA.EMO.t = 0; }
+$$('#emo .b').forEach(b => b.onclick = () => emote(b.dataset.e));
+let NPC = [];
+function buildNPC() {
+  for (const n of NPC) scene.remove(n.A.g);
+  const a = AISLE[S.gd], ym = (a[0][1] + a[0][3]) / 2, xc = (a[1][0] + a[1][2]) / 2;
+  const defs = [
+    {c: {vest: 0xff7a1a, hat: 0xffd21f, shirt: 0x39424a}, path: [[4, ym - 1.2], [L - 6, ym - 1.2]], v: 1.25, h: 0},
+    {c: {vest: 0xd7ff3a, hat: 0xf7f7f4, shirt: 0x24303a}, path: [[xc - 1, 1.5], [xc - 1, ym - 1.6]], v: 1.05, h: 0},
+    {c: {vest: 0xff7a1a, hat: 0x2e7bff, shirt: 0x4a3a30}, path: [[L * .6, ym + 1.3], [L * .25, ym + 1.3]], v: 1.35, h: 0},
+    {c: {vest: 0xd7ff3a, hat: 0xffd21f, shirt: 0x2c3238}, path: DAKNPC[S.gd][0], v: 1.1, h: ZD, dak: true},
+    {c: {vest: 0xff7a1a, hat: 0xf7f7f4, shirt: 0x39424a}, path: DAKNPC[S.gd][1], v: .95, h: ZD, dak: true}];
+  NPC = defs.map((n, i) => { const A = makeAvatar(n.c); scene.add(A.g); n.A = A; n.len = []; let Lp = 0; for (let j = 1; j < n.path.length; j++) { const d = Math.hypot(n.path[j][0] - n.path[j - 1][0], n.path[j][1] - n.path[j - 1][1]); n.len.push(d); Lp += d; } n.L = Lp; n.s = Lp * (.15 + .2 * i); n.dir = 1; n.wait = 0; return n; });
+}
+function tickNPC(dt) {
+  for (const n of NPC) { const A = n.A; A.g.visible = n.dak ? (S.dak && S.tlT >= TL_TOTAL - 1.4) : true;
+    let spd = 1; if (n.wait > 0) { n.wait -= dt; spd = 0; } else { n.s += n.dir * n.v * dt; if (n.s > n.L) { n.s = n.L; n.dir = -1; n.wait = 1.6; } if (n.s < 0) { n.s = 0; n.dir = 1; n.wait = 1.6; } }
+    let s = n.s, j = 0; while (j < n.len.length - 1 && s > n.len[j]) { s -= n.len[j]; j++; }
+    const a = n.path[j], b = n.path[j + 1], f = clamp(s / n.len[j]); const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+    A.g.position.copy(PW(x, y, n.h)); const dx = (b[0] - a[0]) * n.dir, dy = (b[1] - a[1]) * n.dir; const yaw = Math.atan2(-dx, dy);
+    let d = yaw - A.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); A.g.rotation.y += d * Math.min(1, dt * 6);
+    n.sp = (n.sp ?? 0) + ((spd ? .62 : 0) - (n.sp ?? 0)) * Math.min(1, dt * 6); A.phase += dt * 6.2 * n.v * (spd ? 1 : 0); poseAvatar(A, A.phase, n.sp, dt); }
+  if (FORK) { const F = FORK; if (F.wait > 0) F.wait -= dt; else { F.x += F.dir * 2.2 * dt; if (F.x > F.x1 || F.x < F.x0) { F.dir *= -1; F.wait = 2; F.x = clamp(F.x, F.x0, F.x1); } }
+    F.g.position.copy(PW(F.x, F.y, 0)); F.g.rotation.y = F.dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
+}
+
+/* ---------- timelapse ---------- */
+function reveal(k, f) {
+  const gr = G[k]; if (!gr) return; const n = gr.items.length, prog = f >= 1 ? 1e9 : f <= 0 ? -1 : f * (n + gr.span), DROP = 2.6;
+  const cnt = new Map();
+  gr.items.forEach((it, i) => { const t = clamp((prog - i) / gr.span), e = 1 - t, dy = e * e * DROP;
+    if (it.mesh) { if (t > 0) { cnt.set(it.mesh, Math.max(cnt.get(it.mesh) || 0, it.i + 1)); if (t < 1) { m4.copy(it.base); m4.elements[13] += dy; it.mesh.setMatrixAt(it.i, m4); it.dirty = true; } else if (it.dirty) { it.mesh.setMatrixAt(it.i, it.base); it.dirty = false; } } }
+    else { it.obj.visible = t > 0; it.obj.position.set(it.base.x, it.base.y + dy, it.base.z); } });
+  for (const me of gr.meshes) if (me.isInstancedMesh) { me.count = cnt.get(me) || 0; me.instanceMatrix.needsUpdate = true; }
+}
+function applyTL(Tt) {
+  S.tlT = Tt;
+  for (const s of STAGES) { const f = clamp((Tt - s.t0) / s.d); for (const g of s.g) reveal(g, f); }
+  if (PROPS) { const on = Tt >= TL_TOTAL - 1.4; PROPS.IP.count = on ? PROPS.IP.userData.total : PROPS.IP.userData.split; PROPS.IB.count = on ? PROPS.IB.userData.total : PROPS.IB.userData.split; }
+  const st = STAGES.findLast(s => Tt >= s.t0); S.stage = Tt >= TL_TOTAL - 1.5 || !st || Tt > st.t0 + st.d + .01 ? null : st;
+  $('#barU').style.width = (clamp(Tt / TL_TOTAL) * 100) + '%';
+  $$('.chip').forEach((c, i) => { const s = STAGES[i]; c.classList.toggle('on', S.stage === s); c.classList.toggle('done', Tt >= s.t0 + s.d); });
+  $('#tlt').innerHTML = S.stage ? `<span>${String(STAGES.indexOf(S.stage) + 1).padStart(2, '0')}/${String(STAGES.length).padStart(2, '0')}</span>${esc(S.stage.k)}` : `<span>TIMELAPSE</span>${Tt <= 0 ? 'Existing → pasang dak' : Tt >= TL_TOTAL ? 'Dak terpasang' : 'Existing'}`;
+}
+function setDak(v) { S.tl = false; S.dak = v; applyTL(v ? TL_TOTAL : 0); $$('#state .b').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === v)); playIcon(); if (!v) { closeCard(); setHL(false); setAN(false); } }
+function playIcon() { $('#playI').setAttribute('d', S.tl ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M2 1l9 5-9 5z'); }
+function playTL(from) { if (S.tl) { S.tl = false; playIcon(); return; } closeCard(); setAN(false); S.tl = true; S.dak = 1; applyTL(from ?? (S.tlT >= TL_TOTAL - .05 ? 0 : S.tlT)); $$('#state .b').forEach(b => b.setAttribute('aria-pressed', 'false')); playIcon();
+  if (S.nav === 'orbit') flyTo(...HOME_TL()); }
+function setHL(v) { S.hl = v; document.body.classList.toggle('hl', v); $('#bHL').setAttribute('aria-pressed', v); if (!v) S.focus = null; }
+
+/* ---------- warna analisa (rasio kekuatan per batang dari data FEM) ---------- */
+function setAN(v) { S.an = v; $('#bAN').setAttribute('aria-pressed', v); document.body.classList.toggle('an', v); analysisColors(); }
+function analysisColors() {
+  const c = new THREE.Color();
+  for (const k of ['kolom_ex', 'kolom_baru', 'induk', 'anak', 'joist']) { const gr = G[k]; if (!gr) continue;
+    for (const it of gr.items) { if (S.an) c.set(binCol(R.span[it.span][0])); else c.setRGB(1, 1, 1); it.mesh.setColorAt(it.i, c); }
+    for (const me of gr.meshes) me.instanceColor.needsUpdate = true; }
+  MATS.deck.opacity = S.an ? .12 : 1; MATS.deck.depthWrite = !S.an; if (PROPS) { PROPS.IP.visible = PROPS.IB.visible = !S.an; }
+  
+  let fail = 0; R.span.forEach(s => { if (Math.max(s[0], s[1]) > 1) fail++; });
+  $('#anv').textContent = `${S.ver === 'dwg' ? 'V1 gambar' : 'V2 rekomendasi'} · ${S.sc === 'L6' ? 'gudang ringan 6' : 'gudang berat 12'} kN/m² · ${fail ? fmt(fail) + ' batang tidak kuat' : 'semua batang aman'}`;
+}
+
+/* ---------- UI: legenda, kartu, label ---------- */
+const LBL = {};
+function buildLegend() {
+  $$('#legend .lg').forEach(e => e.remove()); $('#lbl').innerHTML = '';
+  for (const k of Object.keys(COL)) { if (!G[k]) continue; const c = COL[k];
+    const b = document.createElement('button'); b.className = 'lg'; b.style.setProperty('--c', c); b.dataset.g = k; b.innerHTML = `<i></i><b>${esc(profLabel(k))}</b><em>${esc(NAMA[k])}</em>`; b.onclick = () => openCard(k, true); $('#legend').append(b);
+    const l = document.createElement('div'); l.className = 'lb'; l.style.setProperty('--c', c); l.textContent = profLabel(k); l.onclick = () => openCard(k, true); $('#lbl').append(l); LBL[k] = l; }
+}
+function profLabel(k) { const P = R.prof; return k === 'kolom_ex' ? 'WF 250 lama' : k === 'kolom_baru' ? P.kolom_baru.replace(/x(\d+)x.*/, '×$1') : k === 'induk' ? short(P.induk_x, P.induk_y) : k === 'anak' ? short(P.anak_x, P.anak_y) : k === 'joist' ? P.joist.replace(/x(\d+)x.*/, '×$1') : k === 'deck' ? 'Mega Deck 1,2' : 'Tangga + railing'; }
+function short(a, b) { const f = s => s.replace(/x(\d+)x.*/, ''); return a === b ? f(a) : `${f(a)} / ${f(b)}`; }
+function buildChips() { $('#chips').innerHTML = ''; STAGES.forEach(s => { const c = document.createElement('button'); c.className = 'chip'; c.style.setProperty('--c', COL[s.g[0]]); c.textContent = s.k; c.onclick = () => { S.tl = false; playIcon(); S.dak = 1; applyTL(s.t0 + s.d * .999); }; $('#chips').append(c); }); }
+function groupStat(gs) { let r = 0, dr = 0, d = 0; for (const g of gs) { const s = R.stats[g]; if (s) { r = Math.max(r, s.r); dr = Math.max(dr, s.dr); d = Math.max(d, s.dmax || 0); } } return {r, dr, d}; }
+function specRows(k) {
+  const P = R.prof, NA = 'tidak tercantum di gamtek', gr = G[k], v = S.ver === 'dwg' ? 'V1 gambar' : 'V2 rekomendasi';
+  const xs = D.geo.xs, yc = D.geo.ycol;
+  const r = {
+    kolom_ex: {p: 'WF 250×125×6×9', mat: 'Kolom gudang lama, baja WF (dicat), naik sampai atap', stat: ['kolom', 'kolom_atas'],
+      rows: [['Jumlah', `${xs.length * yc.length} kolom (${xs.length} portal × ${yc.length})`], ['Tinggi', `tepi ${fmt(EAVE, 2)} m, tengah sampai ${fmt(Math.max(...Object.values(D.Hcol)), 2)} m`], ['Peran', 'menumpu dak di +3.00 (numpang kolom existing)'], ['Pondasi existing', NA]], src: 'Pot. A-A, B-B · keputusan desain'},
+    kolom_baru: {p: P.kolom_baru?.replace(/x/g, '×'), mat: 'Kolom baja H baru di samping kolom lama, 0 – 3 m', stat: ['kolom_baru'],
+      rows: [['Jumlah', `${gr?.count || 0} kolom`], ['Fungsi', 'berbagi beban dak dengan kolom lama'], ['Pondasi', 'telapak baru (perlu desain)'], ['Asal', 'hasil analisa V2, tidak ada di DWG']], src: 'Analisa struktur V2'},
+    induk: {p: short(P.induk_x, P.induk_y).replace(/WF /g, 'WF '), mat: 'Baja profil WF, BJ37 (asumsi)', stat: ['induk_x', 'induk_y'],
+      rows: [['Memanjang', P.induk_x.replace(/x/g, '×')], ['Melintang', P.induk_y.replace(/x/g, '×')], ['Posisi', 'di setiap as kolom, dua arah'], ['Sambungan ke kolom', R.sendi ? 'sendi: pelat geser + baut, tanpa skur' : 'kaku siku 90°, tanpa skur (revisi 30-11)'], ['Elevasi', 'atas dak +3.00']], src: S.ver === 'dwg' ? 'Renc. dak · keterangan WF 250' : 'Analisa struktur V2'},
+    anak: {p: short(P.anak_x, P.anak_y), mat: 'Baja profil WF, BJ37 (asumsi)', stat: ['anak_x', 'anak_y'],
+      rows: [['Memanjang', `${P.anak_x.replace(/x/g, '×')} di tengah bentang ≥ 5 m`], ['Melintang', `${P.anak_y.replace(/x/g, '×')} di tengah tiap portal`], ['Tumpuan', 'sendi di balok induk']], src: S.ver === 'dwg' ? 'Renc. dak · keterangan WF 200' : 'Analisa struktur V2'},
+    joist: {p: P.joist.replace(/x/g, '×'), mat: 'Baja kanal UNP, penumpu Mega Deck', stat: ['joist'],
+      rows: [['Jarak', '± 1,0 m melintang (0,83 m di bentang ujung)'], ['Bentang', '2,5 – 3,0 m antar balok memanjang'], ['Pengganti', 'grid isian UNP 100 + multiplek 18 mm di DWG']], src: S.ver === 'dwg' ? 'Renc. dak · keterangan UNP 100' : 'Analisa struktur V2'},
+    deck: {p: 'Mega Deck 1,2 mm', mat: 'Panel lantai baja interlock tanpa cor, grey doff (Mega Baja)', stat: [],
+      rows: [['Ukuran panel', '4,00 × 0,20 m efektif, 0,8 m²/lembar'], ['Luas dak', `${fmt(dakArea())} m² ≈ ${fmt(Math.ceil(dakArea() / .8 * 1.05))} lembar (+5%)`], ['Kebutuhan kuat', `Mu ${fmt(R.megadeck.Mu, 2)} kNm/m pada jarak ${fmt(R.megadeck.s, 1)} m`], ['Tabel pabrik', 'belum tersedia, minta ke Mega Baja'], ['Void akses jalan', (D.voids || []).length ? `${D.voids.length} void sesuai DWG, ${fmt(L * W - dakArea())} m² tanpa lantai` : 'tidak ada di DWG']], src: 'megabaja.co.id · Renc. akses jalan'},
+    tangga: {p: 'Tangga + railing', mat: 'Tangga lurus + railing bukaan dan tepi void, tinggi 1,1 m (usulan)', stat: [],
+      rows: [['Lebar', '1,20 m'], ['Optrede', `${STAIR.n} × ${fmt(ZD / STAIR.n * 1000)} mm`], ['Panjang datar', `${fmt(STAIR.yb - STAIR.yt, 1)} m`], ['Asal', 'usulan, tidak ada di DWG']], src: 'Asumsi tampilan'},
+  }[k];
+  return r;
+}
+function dakArea() { return subRects([0, 0, L, W], D.voids || []).reduce((a, [x0, y0, x1, y1]) => a + (x1 - x0) * (y1 - y0), 0); }
+function openCard(k, fly) {
+  const s = specRows(k); if (!s) return; if (!S.dak || S.tlT < TL_TOTAL - .01) setDak(1); setHL(true); S.focus = k;
+  const c = $('#card'); c.style.setProperty('--c', COL[k]); c.classList.add('on'); $('#cK').textContent = NAMA[k]; $('#cP').textContent = s.p; $('#cM').textContent = 'Material: ' + s.mat;
+  const rows = [...s.rows]; const gr = G[k]; if (gr && gr.len && k !== 'deck' && k !== 'tangga') rows.splice(1, 0, ['Panjang total', `${fmt(gr.len, 0)} m · ±${fmt(gr.items.reduce((a, it) => a + (it.mesh ? (DATA.sections[it.mesh.userData.prof]?.kg || 0) * it.a.distanceTo(it.b) : 0), 0) / 1000, 1)} t`]);
+  const st = groupStat(s.stat);
+  if (s.stat.length) { const w = Math.max(st.r, st.dr), ok = w <= 1, col = st.r > 1 ? '#e03131' : st.r > .9 ? '#f08c00' : '#2f9e44';
+    $('#cR').innerHTML = `<b style="color:${col}">Terpakai ${pct(st.r)}</b> ${st.d ? `· lendutan ${fmt(st.d, 1)} mm` : ''}<br><span>${ok ? 'Aman' : 'Belum kuat'} untuk ${S.sc === 'L6' ? 'gudang ringan 6' : 'gudang berat 12'} kN/m² (${S.ver === 'dwg' ? 'V1' : 'V2'}) · lihat Analisa struktur</span>`; }
+  else $('#cR').innerHTML = '';
+  $('#cD').innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd${/tidak tercantum|asumsi|usulan|belum/.test(b) ? ' class="na"' : ''}>${esc(b)}</dd>`).join('');
+  $('#cS').textContent = 'Sumber: ' + s.src; $$('.lg').forEach(b => b.classList.toggle('on', b.dataset.g === k));
+  if (fly && S.nav === 'orbit') { const it = gr.items[Math.floor(gr.items.length * .42)]; const p = it.mesh ? it.a.clone().lerp(it.b, .5) : it.obj.position.clone(); flyTo(p.clone().add(new THREE.Vector3(-7, 4.5, 9)), p, 1.3); }
+}
+function closeCard() { $('#card').classList.remove('on'); S.focus = null; $$('.lg').forEach(b => b.classList.remove('on')); }
+$('#cardX').onclick = closeCard;
+
+/* ---------- ganti gudang / versi / beban ---------- */
+function HOME() { const d = Math.hypot(L, W); return SMALL ? [PW(-d * .18, -d * .62, d * .62), PW(L * .52, W / 2, 1)] : [PW(-d * .1, -d * .45, d * .38), PW(L * .5, W / 2, 1.5)]; }
+function HOME_TL() { const d = Math.hypot(L, W); return [PW(L * .08, -d * .32, d * .26), PW(L * .42, W * .5, 2.4), 1.6]; }
+function header() {
+  const P = R.prof; $('#hGd').textContent = GUD[S.gd].nama;
+  const inf = S.ver === 'dwg' ? 'V1 sesuai gambar: WF 250 / WF 200 / UNP 100' : `V2 rekomendasi ${S.sc === 'L6' ? 'gudang ringan' : 'gudang berat'}: ${short(P.induk_x, P.induk_y)} / ${short(P.anak_x, P.anak_y).replace(/WF /g, 'WF ')} / ${P.joist.replace(/x.*/, '')}${P.kolom_baru ? ' / kolom ' + P.kolom_baru.replace(/x.*/, '') : ''}`;
+  $('#hSub').textContent = `PT AIWO Internasional Indonesia · Dak ${GUD[S.gd].no} · ${fmt(W)} × ${fmt(L)} m · elev. +3.00 · ${inf} · Mega Deck 1,2 mm`;
+  $$('#gd .b').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.gd)); $$('#ver .b').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.ver)); $$('#sc .b').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.sc));
+  try { history.replaceState(null, '', `#${S.gd}-${S.ver}-${S.sc}`); } catch (e) {}
+}
+function rebuild(full, keepT) {
+  D = DATA.dak[GUD[S.gd].dak]; R = D.runs[`${S.sc}_${S.ver}`]; L = D.L; W = D.W;
+  if (full) { buildExisting(); }
+  buildExCols(); buildDak(); if (full) { buildProps(); buildNPC(); }
+  else { OBST.g = OBST.g.concat(PROPS.spots.g.map(([x, y]) => [x - .62, y - .52, x + .62, y + .52])); OBST.d = OBST.d.concat(PROPS.spots.d.map(([x, y]) => [x - .62, y - .52, x + .62, y + .52])); }
+  header(); closeCard(); applyTL(keepT ?? (S.dak ? TL_TOTAL : 0));
+  if (full) { const [p, t] = HOME(); camera.position.copy(p); controls.target.copy(t); }
+}
+$$('#gd .b').forEach(b => b.onclick = () => { if (S.gd === b.dataset.v) return; S.gd = b.dataset.v; if (S.nav !== 'orbit') setNav('orbit'); rebuild(true); playTL(0); });
+$$('#ver .b').forEach(b => b.onclick = () => { S.ver = b.dataset.v; rebuild(false); if (S.an) analysisColors(); });
+$$('#sc .b').forEach(b => b.onclick = () => { S.sc = b.dataset.v; rebuild(false); if (S.an) analysisColors(); });
+$$('#state .b').forEach(b => b.onclick = () => setDak(+b.dataset.s));
+$('#bHL').onclick = () => { if (!S.dak || S.tlT < TL_TOTAL - .01) setDak(1); setHL(!S.hl); if (!S.hl) closeCard(); };
+$('#bAN').onclick = () => { if (!S.dak || S.tlT < TL_TOTAL - .01) setDak(1); setAN(!S.an); };
+$('#play').onclick = () => playTL();
+$('#bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); S.tl = false; playIcon(); S.dak = 1; applyTL(clamp((e.clientX - r.left) / r.width) * TL_TOTAL); };
+$('#bFX').onclick = () => { FX = !FX; $('#bFX').setAttribute('aria-pressed', FX); };
+$('#bFX').setAttribute('aria-pressed', FX);
+const modal = (id, on) => $(id).classList.toggle('on', on);
+$('#bGam').onclick = () => { const t = $(`#gTab [data-g="denah-${S.gd}"]`); $$('#gTab .b').forEach(x => x.setAttribute('aria-pressed', x === t)); $('#gImg').src = 'assets/sheets/' + t.dataset.g + '.jpg'; modal('#mGam', true); };
+$$('#gTab .b').forEach(b => b.onclick = () => { $$('#gTab .b').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#gImg').src = 'assets/sheets/' + b.dataset.g + '.jpg'; });
+$('#gZoom').onclick = () => $('#gImg').classList.toggle('z');
+$('#bVid').onclick = () => { const v = $('#vid'); if (!v.src) v.src = 'assets/dak-aiwo.mp4'; modal('#mVid', true); };
+$('#bInfo').onclick = () => modal('#mInfo', true);
+$$('[data-close]').forEach(b => b.onclick = () => { $$('.modal').forEach(m => m.classList.remove('on')); $('#vid').pause(); });
+$$('#pick .pk').forEach(b => b.onclick = () => { S.ver = b.dataset.v; $('#pick').classList.remove('on'); rebuild(false, 0); playTL(0); });
+
+/* ---------- kamera terbang ---------- */
+let fly = null;
+function flyTo(p, t, d = 1.2) { fly = {p0: camera.position.clone(), t0: controls.target.clone(), p1: p.clone(), t1: t.clone(), d, k: 0}; }
+
+/* ---------- orang pertama / ketiga ---------- */
+const keys = {f: 0, b: 0, l: 0, r: 0, run: 0}, joy = {x: 0, y: 0};
+let yaw = 0, pitch = 0, camYaw = 0, camPitch = .28, camDist = 4.4;
+const me = {x: 8, y: 11.5, h: 0, foot: 0, head: 0, phase: 0, speed: 0};
+const dakOn = () => S.dak && S.tlT >= TL_TOTAL - 1.4;
+function inStair(x, y) { return x > STAIR.x0 && x < STAIR.x1 && y > STAIR.yt && y < STAIR.yb + .05; }
+function solve(o) {
+  const r = .3, on = dakOn(), up = o.h > 1.5, Wl = [], B = up ? OBST.d : OBST.g;
+  if (on) { if (up) Wl.push([STAIR.x0, 0, STAIR.x0, STAIR.open], [STAIR.x1, STAIR.yt, STAIR.x1, STAIR.open], [STAIR.x0, STAIR.open, STAIR.x1, STAIR.open]);
+    else Wl.push([STAIR.x1, STAIR.yt, STAIR.x1, STAIR.yb], [STAIR.x0, STAIR.yt, STAIR.x0, STAIR.yb]); }
+  for (let it = 0; it < 2; it++) {
+    for (const [a, b, c, d] of Wl) { const vx = c - a, vy = d - b, L2 = vx * vx + vy * vy, t = clamp(((o.x - a) * vx + (o.y - b) * vy) / L2), qx = a + vx * t, qy = b + vy * t, dx = o.x - qx, dy = o.y - qy, dd = Math.hypot(dx, dy); if (dd < r && dd > 1e-6) { o.x = qx + dx / dd * r; o.y = qy + dy / dd * r; } }
+    if (!inStair(o.x, o.y)) for (const [x0, y0, x1, y1] of B) { const qx = clamp(o.x, x0, x1), qy = clamp(o.y, y0, y1), dx = o.x - qx, dy = o.y - qy, dd = Math.hypot(dx, dy);
+      if (dd < r) { if (dd > 1e-6) { o.x = qx + dx / dd * r; o.y = qy + dy / dd * r; } else { const e = [o.x - x0, x1 - o.x, o.y - y0, y1 - o.y], m = Math.min(...e); if (m === e[0]) o.x = x0 - r; else if (m === e[1]) o.x = x1 + r; else if (m === e[2]) o.y = y0 - r; else o.y = y1 + r; } } }
+  }
+  o.x = clamp(o.x, .45, L - .45); o.y = clamp(o.y, .45, W - .45);
+  if (on && inStair(o.x, o.y) && (o.h > .05 || o.y > STAIR.yb - .6)) o.h = clamp(ZD * (STAIR.yb - o.y) / (STAIR.yb - STAIR.yt), 0, ZD);
+  else o.h = on && up ? ZD : 0;
+}
+function setNav(k) {
+  const prev = S.nav; S.nav = k; document.body.classList.toggle('walk', k !== 'orbit'); document.body.classList.toggle('third', k === 'third');
+  $$('#nav .b').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === k)); controls.enabled = k === 'orbit'; fly = null;
+  if (k === 'orbit') { meA.g.visible = false; if (prev !== 'orbit') { camera.fov = 42; camera.updateProjectionMatrix(); const [p, t] = HOME(); flyTo(p, t, 1.2); }
+    $('#hint').textContent = 'Seret untuk memutar · gulir/cubit untuk zoom · ketuk batang untuk spek.'; return; }
+  if (prev === 'orbit') { me.x = 7.5; me.y = (AISLE[S.gd][0][1] + AISLE[S.gd][0][3]) / 2; me.h = 0; me.foot = 0; yaw = -Math.PI / 2; pitch = 0; camYaw = yaw; me.head = yaw; closeCard(); setAN(false); }
+  camera.fov = k === 'walk' ? 68 : 55; camera.updateProjectionMatrix(); meA.g.visible = k === 'third';
+  $('#hint').textContent = 'WASD / joystick berjalan · seret melihat · Shift berlari · tangga di sudut portal pertama menuju dak.';
+}
+$$('#nav .b').forEach(b => b.onclick = () => setNav(b.dataset.n));
+const KM = {KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run'};
+addEventListener('keydown', e => { if (KM[e.code]) { keys[KM[e.code]] = 1; if (S.nav !== 'orbit') e.preventDefault(); } if (e.code === 'Escape') { $$('.modal').forEach(m => m.classList.remove('on')); closeCard(); } });
+addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = 0; });
+{ let moved = 0; const pts = new Map(); let pinch = 0;
+  canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (S.nav !== 'orbit') canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    if (S.nav === 'orbit') return;
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) camDist = clamp(camDist * pinch / d, 1.8, 9); pinch = d; return; }
+    if (S.nav === 'walk') { yaw -= dx * .0046; pitch = clamp(pitch - dy * .004, -1.2, 1.2); } else { camYaw -= dx * .0052; camPitch = clamp(camPitch + dy * .004, -.15, 1.25); } });
+  const up = e => { pts.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && moved < 6 && S.nav === 'orbit') pick(e); };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e => { if (S.nav === 'third') { camDist = clamp(camDist * (1 + Math.sign(e.deltaY) * .1), 1.8, 9); e.preventDefault(); } }, {passive: false});
+  const J = $('#joy'), K = $('#knob'); let jid = null;
+  const jm = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; K.style.transform = `translate(${x * 33}px,${y * 33}px)`; };
+  J.addEventListener('pointerdown', e => { jid = e.pointerId; J.setPointerCapture(jid); jm(e); });
+  J.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
+  const je = () => { jid = null; joy.x = joy.y = 0; K.style.transform = ''; }; J.addEventListener('pointerup', je); J.addEventListener('pointercancel', je);
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e) { if (S.tlT < TL_TOTAL - .01 || !S.dak) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const objs = []; for (const k in G) for (const m of G[k].meshes) if (!(k === 'deck' && S.an)) objs.push(m);
+  const hit = ray.intersectObjects(objs, false)[0]; if (!hit) { if (S.focus) closeCard(); return; }
+  const k = Object.keys(G).find(g => G[g].meshes.includes(hit.object)); if (k) openCard(k, false); }
+function tickWalk(dt) {
+  let mx = keys.r - keys.l + joy.x, my = keys.f - keys.b - joy.y; const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
+  const ref = S.nav === 'third' ? camYaw : yaw, sp = (keys.run ? 4.3 : 1.95) * Math.min(1, ml);
+  const fx = -Math.sin(ref), fz = -Math.cos(ref), rx = Math.cos(ref), rz = -Math.sin(ref);
+  const wx = (fx * my + rx * mx), wz = (fz * my + rz * mx);
+  const o = {x: me.x + wx * sp * dt, y: me.y - wz * sp * dt, h: me.h}; solve(o); me.x = o.x; me.y = o.y; me.h = o.h;
+  me.foot += (me.h - me.foot) * Math.min(1, dt * 12);
+  me.speed += ((ml > .05 ? (keys.run ? 1 : .62) : 0) - me.speed) * Math.min(1, dt * 8); me.phase += dt * (keys.run ? 11 : 7.2) * Math.min(1, ml);
+  const p = PW(me.x, me.y, me.foot);
+  if (S.nav === 'walk') { camera.position.set(p.x, p.y + 1.62 + Math.abs(Math.sin(me.phase)) * .025 * me.speed, p.z); camera.rotation.order = 'YXZ'; camera.rotation.set(pitch, yaw, 0); }
+  else { if (ml > .05) { const t = Math.atan2(-wx, -wz); let d = t - me.head; d = Math.atan2(Math.sin(d), Math.cos(d)); me.head += d * Math.min(1, dt * 10); }
+    meA.g.position.copy(p); meA.g.rotation.y = me.head; poseAvatar(meA, me.phase, me.speed, dt);
+    const tg = new THREE.Vector3(p.x, p.y + 1.45, p.z), cp = Math.cos(camPitch); const c = new THREE.Vector3(tg.x + Math.sin(camYaw) * cp * camDist, tg.y + Math.sin(camPitch) * camDist, tg.z + Math.cos(camYaw) * cp * camDist);
+    c.x = clamp(c.x, -L / 2 + .35, L / 2 - .35); c.z = clamp(c.z, -W / 2 + .35, W / 2 - .35);
+    const cy = W / 2 - c.z, roof = EAVE + (RIDGE - EAVE) * (1 - Math.abs(cy - W / 2) / (W / 2)) - .4;
+    c.y = clamp(c.y, me.foot + .35, me.foot < 1.5 && dakOn() && !inV(L / 2 + c.x, cy, D.voids || []) ? 2.7 : roof); camera.position.copy(c); camera.lookAt(tg); }
+}
+
+/* ---------- frame ---------- */
+const v3 = new THREE.Vector3(); let last = performance.now(), frames = 0;
+const HLV = {}, DIMV = {};
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.08, (now - last) / 1000); last = now; if (!READY || !R) return;
+  if (S.tl) { applyTL(Math.min(TL_TOTAL, S.tlT + dt)); if (S.tlT >= TL_TOTAL) { S.tl = false; playIcon(); $$('#state .b').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === 1)); } }
+  for (const k of Object.keys(COL)) { const m = MATS[k]; if (!m) continue; const act = S.stage && S.stage.g.includes(k);
+    const t = S.an ? 0 : act ? 1 : S.hl ? (S.focus && S.focus !== k ? .08 : 1) : 0; HLV[k] = (HLV[k] ?? 0) + (t - (HLV[k] ?? 0)) * Math.min(1, dt * 5);
+    const dm = S.hl && S.focus && S.focus !== k ? 1 : 0; DIMV[k] = (DIMV[k] ?? 0) + (dm - (DIMV[k] ?? 0)) * Math.min(1, dt * 5);
+    const c = new THREE.Color(COL[k]); const base = S.an && !['deck', 'tangga'].includes(k) ? new THREE.Color(1, 1, 1) : m.userData.base;
+    m.color.copy(base).lerp(c, HLV[k] * .85).multiplyScalar(1 - DIMV[k] * .7); m.emissive.copy(c).multiplyScalar(HLV[k] * (k === 'deck' ? .35 : 1.4)); }
+  if (S.nav === 'orbit') { if (fly) { fly.k = Math.min(1, fly.k + dt / fly.d); const e = ease(fly.k); camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.k >= 1) fly = null; }
+    else if (S.tl) { const a = dt * .03; const o = camera.position.clone().sub(controls.target); o.applyAxisAngle(THREE.Object3D.DEFAULT_UP, a); camera.position.copy(controls.target).add(o); }
+    controls.update(); } else tickWalk(dt);
+  { const cp = camera.position, out = Math.abs(cp.x) > L / 2 || Math.abs(cp.z) > W / 2 || cp.y > RIDGE + .5, o = out ? .16 : 1;   // rangka atap memudar saat dilihat dari luar
+    for (const m of [exSteel, purlinM, lampM]) { m.opacity += (o - m.opacity) * Math.min(1, dt * 6); m.depthWrite = m.opacity > .9; } }
+  tickNPC(dt);
+  const showL = (S.hl || S.stage) && S.nav !== 'walk' && !S.an;
+  for (const k in LBL) { const el = LBL[k], gr = G[k]; const on = showL && gr && (S.stage ? S.stage.g.includes(k) : (!S.focus || S.focus === k));
+    if (on) { const it = gr.items[Math.floor(gr.items.length * .5)]; v3.copy(it.mesh ? it.a.clone().lerp(it.b, .5) : it.obj.position).project(camera); const vis = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05; el.classList.toggle('on', vis); if (vis) el.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-130%)`; } else el.classList.remove('on'); }
+  if (FX) composer.render(dt); else renderer.render(scene, camera);
+  frames++;
+}
+function afterIntro() {
+  if (QS.get('pick') === '0' || HASH0.length > 2) { if (QS.get('auto') !== '0') playTL(0); return; }
+  $('#pick').classList.add('on');
+}
+
+/* ---------- mulai ---------- */
+fetch('hasil.json').then(r => { if (!r.ok) throw new Error('hasil.json ' + r.status); return r.json(); }).then(J => {
+  DATA = J; LDP = Math.max(LDP, .6);
+  const v1 = DATA.dak.dak2.runs.L6_dwg, v2a = DATA.dak.dak2.runs.L6_rek, v2b = DATA.dak.dak2.runs.L12_rek;
+  const nf = r => r.span.filter(s => Math.max(s[0], s[1]) > 1).length;
+  $('#pk1').textContent = `Hasil analisa: belum kuat (${fmt(nf(v1))} batang gagal di gudang ringan)`;
+  $('#pk2').textContent = `Hasil analisa: aman · ±${fmt(v2a.weight / 1000)} t (ringan) / ±${fmt(v2b.weight / 1000)} t (berat), Gudang Depan`;
+  rebuild(true);
+  READY = true; requestAnimationFrame(frame);
+  if (QS.get('sap') === '0') afterIntro();
+}).catch(e => { const p = $('#ldP'); if (p) { p.textContent = 'Gagal memuat data: ' + e.message; p.style.color = '#e9a23b'; } });
+window.__app = {S, G, setDak, setHL, setAN, playTL, applyTL, setNav, openCard, closeCard, flyTo, me, MATS, camera, controls, get TL_TOTAL() { return TL_TOTAL; }, get STAGES() { return STAGES; }, get frames() { return frames; }, rebuild, set(k, v) { if (k === 'yaw') yaw = v; if (k === 'pitch') pitch = v; if (k === 'camYaw') camYaw = v; if (k === 'fx') FX = v; }, PW, get L() { return L; }, get W() { return W; }};
+
+</script>
+</body>
+</html>

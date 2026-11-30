@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analisa Struktur Dak AIWO</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lembar hitungan insinyur yang dijelaskan ke pemilik gudang — tenang, jujur, langsung ke vonis.
+   IDEA: layar SAP2000 terbelah dua: kiri rasio kekuatan, kanan lendutan beranimasi.
+   PICTURE: dua viewport 3D dak di dalam rangka gudang existing, bisa diputar dan diketuk.
+   COLOUR and TYPE: kertas putih, tinta hitam; warna hanya milik data (abu-cyan-hijau-oranye-merah, pelangi lendutan). Inter Tight + Inter.
+   LAYOUT: vonis di atas, kontrol, dua viewport besar, angka kunci, tabel per bagian, cara membaca, Mega Deck, asumsi. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111418,#e9ecef);--mute:light-dark(#5b636d,#9aa3ad);--line:light-dark(#e3e6ea,#262a31);--soft:light-dark(#f4f6f8,#171a20);--red:#e03131;--org:#f08c00;--grn:#2f9e44;--cyn:#1c9fb8;--gry:#9aa5b1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4.2vw,44px)}h2{font-size:clamp(22px,2.8vw,30px);margin-bottom:12px}h3{font-size:17px}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+.kick{color:var(--mute);font-size:14px;margin-bottom:10px}.lead{font-size:17px;max-width:70ch;margin:12px 0 0;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg span{font-size:13px;color:var(--mute);padding:0 10px;align-self:center}
+.seg button{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--cyn);outline-offset:2px}
+.verdict{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter;padding:5px 12px;border-radius:99px;color:#fff;margin-bottom:12px}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:22px}
+.view{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:light-dark(#fff,#0b0d10)}
+.vh{display:flex;justify-content:space-between;gap:10px;padding:12px 14px 8px;flex-wrap:wrap}
+.vh p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
+.fig{position:relative;height:clamp(300px,42vw,520px);touch-action:none}.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 14px 12px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.grad{flex:1 1 220px;display:flex;align-items:center;gap:8px}.grad b{flex:1;height:10px;border-radius:3px;background:linear-gradient(90deg,#2b59ff,#00c2ff,#2bd94a,#ffd60a,#ff7a00,#e8132e)}
+.amp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.amp input{width:110px;accent-color:var(--ink)}
+.pick{position:absolute;left:10px;bottom:10px;max-width:min(340px,calc(100% - 20px));background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;box-shadow:0 6px 24px #0002;display:none}
+.pick b{font-family:"Inter Tight";font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--ink);margin-top:22px}
+.kpi div{padding:14px 14px 4px 0}.kpi div+div{padding-left:14px;border-left:1px solid var(--line)}
+.kpi small{display:block;color:var(--mute);font-size:13px}.kpi strong{font:700 clamp(22px,3vw,32px) "Inter Tight";white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 8px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:top}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--soft);position:relative;min-width:90px;margin-top:6px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.bar::after{content:"";position:absolute;left:calc(100%/1.5);top:-2px;bottom:-2px;width:1px;background:var(--ink)}
+.tag{font:600 12.5px Inter;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.cards p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.note{background:var(--soft);border-radius:12px;padding:16px 18px;font-size:15px}
+.chg{list-style:none;padding:0;margin:8px 0 0}.chg li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.chg s{color:var(--mute)}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}details li{margin:6px 0;color:var(--mute);font-size:14.5px}
+.foot{font-size:13px;color:var(--mute)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;font:600 15px Inter}
+@media(max-width:900px){.views{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi div:nth-child(3){padding-left:0;border-left:0}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.amp{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="load">Memuat hasil analisa…</div>
+<header class="band"><div class="wrap">
+  <div class="kick"><a href="../index.html" style="color:inherit">← Model 3D dak</a> · Analisa struktur dak mezzanine · Gudang PT AIWO Internasional Indonesia, Trawas · lantai Mega Deck</div>
+  <div id="vbadge" class="verdict"></div>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="ctrl">
+    <div class="seg" id="c-dak"><span>Dak</span><button data-v="dak1">1 · Belakang 23×76</button><button data-v="dak2">2 · Depan 23×88</button></div>
+    <div class="seg" id="c-sc"><span>Isi gudang</span><button data-v="L6">Barang ringan 6 kN/m²</button><button data-v="L12">Barang berat 12 kN/m²</button></div>
+    <div class="seg" id="c-mode"><span>Profil baja</span><button data-v="dwg">Sesuai gambar</button><button data-v="rek">Rekomendasi</button></div>
+  </div>
+  <div class="views">
+    <section class="view"><div class="vh"><div><h3>1 · Seberapa berat bebannya</h3><p>Warna = persen kekuatan yang terpakai. Ketuk batang untuk detail.</p></div></div>
+      <div class="fig" id="fA"><div class="pick" id="pA"></div></div>
+      <div class="leg"><span><i style="background:var(--gry)"></i>di bawah 50% · santai</span><span><i style="background:var(--cyn)"></i>50–70% · aman</span><span><i style="background:var(--grn)"></i>70–90% · aman, terpakai banyak</span><span><i style="background:var(--org)"></i>90–100% · hampir batas</span><span><i style="background:var(--red)"></i>di atas 100% · tidak kuat</span></div></section>
+    <section class="view"><div class="vh"><div><h3>2 · Seberapa lantai melendut</h3><p>Lantai saat penuh barang. Gerakan diperbesar supaya terlihat.</p></div><label class="amp">Perbesar <input id="amp" type="range" min="0.2" max="2" step="0.1" value="1"> <output id="ampv"></output></label></div>
+      <div class="fig" id="fB"><div class="pick" id="pB"></div></div>
+      <div class="leg"><div class="grad"><span>0 mm</span><b></b><span id="dmax"></span></div></div></section>
+  </div>
+  <div class="kpi" id="kpi"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Per bagian struktur</h2>
+  <table class="stack"><thead><tr><th>Bagian</th><th>Profil baja</th><th>Kekuatan terpakai</th><th>Lendutan terbesar</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
+  <div id="chg"></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>Cara membaca</h2>
+  <div class="cards">
+    <div><h3>Persen terpakai</h3><p>Seperti tas berkapasitas 10 kg: diisi 8 kg berarti terpakai 80%. Kekuatan di sini sudah dipotong faktor keamanan SNI, dan beban sudah dikali 1,2 (berat sendiri) dan 1,6 (barang). Di bawah 100% berarti aman; di atas 100% berarti profil itu harus diperbesar.</p></div>
+    <div><h3>Lendutan</h3><p>Lantai baja selalu sedikit melengkung saat dibebani, wajar asal kecil. Batas yang dipakai: L/360 untuk beban barang (bentang 3 m boleh turun 8 mm, bentang 6 m 17 mm) dan L/240 untuk total beban.</p></div>
+    <div><h3>Dari mana angkanya</h3><p>Model komputer 3D seluruh rangka dak, kolom gudang lama dan beban atap; tiap batang dicek kuat lentur, geser dan tekan menurut SNI 1729:2020. Beban gudang dari SNI 1727:2020: ringan 6,00 kN/m², berat 11,97 kN/m².</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Lantai Mega Deck</h2>
+  <div class="note" id="mega"></div>
+  <details><summary>Asumsi dan batasan analisa</summary><ul id="asm"></ul></details>
+  <p class="foot" id="vnote"></p>
+  <p class="foot">Sumber: DWG GUDANG 23x88 23x76 Trawas AIWOO (rencana dak, potongan A-A dan B-B); spesifikasi Mega Deck dari megabaja.co.id (28 Nov 2026); SNI 1727:2020, SNI 1729:2020. Ini analisa awal untuk keputusan desain, bukan gambar kerja; wajib diperiksa ahli struktur bersertifikat sebelum fabrikasi.</p>
+</div></section>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DATA=await fetch('../hasil.json').then(r=>r.json());
+const NAME={joist:'Rangka lantai (penyangga Mega Deck)',anak_y:'Balok anak melintang',anak_x:'Balok anak memanjang',induk_x:'Balok induk memanjang',induk_y:'Balok induk melintang',kolom:'Kolom gudang lama · bawah (0–3 m)',kolom_atas:'Kolom gudang lama · atas (3 m–atap)',kolom_baru:'Kolom pendamping baru (0–3 m)'};
+const ORDER=['joist','anak_y','anak_x','induk_x','induk_y','kolom','kolom_atas','kolom_baru'];
+const S={dak:'dak2',sc:'L12',mode:'dwg',amp:1};
+const fmt=(v,d=0)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const binCol=r=>r>1?'#e03131':r>0.9?'#f08c00':r>0.7?'#2f9e44':r>0.5?'#1c9fb8':'#9aa5b1';
+const rainbow=t=>{const c=new THREE.Color();c.setHSL(0.66*(1-Math.min(1,Math.max(0,t))),0.95,0.5);return c};
+const pct=r=>r<2?`${fmt(r*100)}%`:`${fmt(r,1)}× kapasitas`;
+const inVoid=(x,y,V)=>V.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d);
+function subRects(r,V){let out=[r];for(const [a,b,c,d] of V){const nx=[];for(const [x0,y0,x1,y1] of out){if(c<=x0||a>=x1||d<=y0||b>=y1){nx.push([x0,y0,x1,y1]);continue}
+  if(a>x0)nx.push([x0,y0,a,y1]);if(c<x1)nx.push([c,y0,x1,y1]);const ix0=Math.max(x0,a),ix1=Math.min(x1,c);if(b>y0)nx.push([ix0,y0,ix1,b]);if(d<y1)nx.push([ix0,d,ix1,y1])}out=nx}return out}
+const statusOf=(r,dr)=>{const w=Math.max(r,dr);return w>1?['Tidak kuat','#e03131']:w>0.9?['Hampir batas','#f08c00']:['Aman','#2f9e44']};
+
+// ---------- 3D
+const cam=new THREE.PerspectiveCamera(38,1.4,0.5,800);
+function makeView(el){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));el.prepend(r.domElement);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8899aa,2.2));
+  const c=new OrbitControls(cam,r.domElement);c.target.set(0,3,0);c.enableDamping=false;c.addEventListener('change',()=>need=true);
+  const v={el,r,sc,c,mats:[],grp:new THREE.Group()};sc.add(v.grp);
+  new ResizeObserver(()=>{r.setSize(el.clientWidth,el.clientHeight,false);v.mats.forEach(m=>m.resolution.set(el.clientWidth,el.clientHeight));need=true}).observe(el);
+  return v;
+}
+const A=makeView($('fA')),B=makeView($('fB'));let need=true;
+const clear=v=>{v.grp.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});v.grp.clear();v.mats=[]};
+function fat(v,pos,col,w){const g=new LineSegmentsGeometry();g.setPositions(pos);g.setColors(col);const m=new LineMaterial({vertexColors:true,linewidth:w});m.resolution.set(v.el.clientWidth,v.el.clientHeight);v.mats.push(m);const l=new LineSegments2(g,m);v.grp.add(l);return l}
+function thin(v,pos,color,op){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));v.grp.add(l)}
+
+let cur,geo={},anim={};
+function context(v,D,X){
+  const p=[],{L,W}=D,o=D.roof.over,e=D.roof.eave,rg=D.roof.ridge,xs=D.geo.xs;
+  const P=(x,y,z)=>{const q=X(x,y,z);p.push(q.x,q.y,q.z)};
+  xs.forEach(x=>{P(x,-o,e);P(x,W/2,rg);P(x,W/2,rg);P(x,W+o,e)});
+  [[-o,e],[W/2,rg],[W+o,e]].forEach(([y,z])=>{P(0,y,z);P(L,y,z)});
+  [[0,0],[0,W],[L,W],[L,0],[0,0]].reduce((a,b)=>{P(a[0],a[1],0);P(b[0],b[1],0);return b});
+  thin(v,p,0x7d8792,0.45);
+}
+function build(){
+  const D=DATA.dak[S.dak],R=D.runs[`${S.sc}_${S.mode}`];cur={D,R};
+  const segs=R.segs||D.segs,spans=R.spans||D.spans,N=D.nodes,L=D.L,W=D.W;
+  const X=(x,y,z)=>new THREE.Vector3(x-L/2,z,-(y-W/2));
+  [A,B].forEach(clear);[A,B].forEach(v=>context(v,D,X));
+  // kiri: rasio
+  const pa=[],ca=[],mid=[];
+  segs.forEach(([i,j,s],k)=>{const off=spans[s].g==='kolom_baru'?0.35:0,a=X(N[i][0]+off,N[i][1],N[i][2]),b=X(N[j][0]+off,N[j][1],N[j][2]);pa.push(a.x,a.y,a.z,b.x,b.y,b.z);const c=new THREE.Color(binCol(R.seg_r[k]));ca.push(c.r,c.g,c.b,c.r,c.g,c.b);mid.push(a.clone().add(b).multiplyScalar(.5))});
+  fat(A,pa,ca,2.6);
+  const flm=new THREE.MeshBasicMaterial({color:0xb9c2cc,transparent:true,opacity:.18,side:2,depthWrite:false});
+  for(const [x0,y0,x1,y1] of subRects([0,0,L,W],D.voids||[])){const fl=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,y1-y0),flm);fl.rotation.x=-Math.PI/2;const c=X((x0+x1)/2,(y0+y1)/2,D.zd-.03);fl.position.copy(c);A.grp.add(fl)}
+  // kanan: lendutan
+  let mx=0;R.seg_w.forEach((w,k)=>{if(spans[segs[k][2]].k==='beam')w.forEach(v=>mx=Math.max(mx,Math.abs(v)))});R.deck.z.forEach(v=>mx=Math.max(mx,Math.abs(v)));
+  const pb=[],cb=[],base=[],dz=[],pc=[];
+  segs.forEach(([i,j,s],k)=>{const a=N[i],b=N[j];if(spans[s].k!=='beam'){const A_=X(...a),B_=X(...b);pc.push(A_.x,A_.y,A_.z,B_.x,B_.y,B_.z);return}
+    const w=R.seg_w[k];for(let q=0;q<4;q++){const t0=q/4,t1=(q+1)/4;[[t0,w[q]],[t1,w[q+1]]].forEach(([t,wv])=>{const P=X(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]);base.push(P.x,P.y,P.z);dz.push(wv/1000);const c=rainbow(Math.abs(wv)/mx);cb.push(c.r,c.g,c.b)})}});
+  thin(B,pc,0x8a949e,.8);
+  const lb=fat(B,base,cb,2.2);lb.frustumCulled=false;
+  const {nx,ny,step,z}=R.deck,dp=[],dc=[],di=[],dd=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const P=X(i*step,j*step,D.zd-.05);dp.push(P.x,P.y,P.z);const wv=z[j*nx+i];dd.push(wv/1000);const c=rainbow(Math.abs(wv)/mx);dc.push(c.r,c.g,c.b)}
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const cx=(i+.5)*step,cy=(j+.5)*step;if(inVoid(cx,cy,D.voids||[]))continue;const a=j*nx+i;di.push(a,a+1,a+nx,a+1,a+nx+1,a+nx)}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));dg.setAttribute('color',new THREE.Float32BufferAttribute(dc,3));dg.setIndex(di);
+  const dm=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({vertexColors:true,side:2,transparent:true,opacity:.92,polygonOffset:true,polygonOffsetFactor:1}));B.grp.add(dm);
+  const k0=0.9/(mx/1000||1);
+  anim={lb,base:Float32Array.from(base),dz:Float32Array.from(dz),dg,dbase:Float32Array.from(dp),dd:Float32Array.from(dd),k0};
+  geo={segs,spans,mid};$('dmax').textContent=`${fmt(mx,1)} mm`;
+  if(!S.camSet){const Rb=Math.hypot(L,W)/2,dist=Rb/Math.sin(THREE.MathUtils.degToRad(cam.fov/2))*0.78;cam.position.copy(new THREE.Vector3(-0.5,0.42,0.76).normalize().multiplyScalar(dist)).add(new THREE.Vector3(0,3,0));[A,B].forEach(v=>{v.c.target.set(0,3,0);v.c.update()});S.camSet=1}
+  ui();need=true;
+}
+function deform(s){
+  const {lb,base,dz,dg,dbase,dd,k0}=anim,f=s*k0*S.amp;
+  const ib=lb.geometry.attributes.instanceStart.data,arr=ib.array;
+  for(let n=0;n<dz.length;n++){arr[n*3]=base[n*3];arr[n*3+1]=base[n*3+1]+dz[n]*f;arr[n*3+2]=base[n*3+2]}
+  ib.needsUpdate=true;
+  const pa=dg.attributes.position.array;for(let n=0;n<dd.length;n++)pa[n*3+1]=dbase[n*3+1]+dd[n]*f;dg.attributes.position.needsUpdate=true;
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(t){requestAnimationFrame(loop);const s=reduce?1:(0.5-0.5*Math.cos(t/900));deform(s);for(const v of [A,B]){cam.aspect=v.el.clientWidth/Math.max(1,v.el.clientHeight);cam.updateProjectionMatrix();v.r.render(v.sc,cam)}}
+
+// ketuk batang
+function pickAt(v,ev,box){
+  const rc=v.r.domElement.getBoundingClientRect(),x=ev.clientX-rc.left,y=ev.clientY-rc.top;let best=-1,bd=22;
+  cam.aspect=rc.width/rc.height;cam.updateProjectionMatrix();
+  geo.mid.forEach((m,k)=>{const p=m.clone().project(cam);if(p.z>1)return;const sx=(p.x+1)/2*rc.width,sy=(1-p.y)/2*rc.height,d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=k}});
+  if(best<0){box.style.display='none';return}
+  const {R}=cur,si=geo.segs[best][2],sp=geo.spans[si],[r,dr,dDL]=R.span[si],inf=R.info[si]||{};
+  let g=sp.g;if(g==='kolom'&&geo.segs[best][0]!==undefined&&cur.D.nodes[geo.segs[best][0]][2]>0.1)g='kolom_atas';
+  const prof=R.prof[g==='kolom_atas'?'kolom':g];const [st,c]=statusOf(r,dr);
+  const why=inf.gov==='geser'?'gaya geser di ujung':inf.gov==='tekan+lentur'?'gabungan tekan dan lentur':'lentur (momen) di tengah bentang';
+  box.innerHTML=`<b>${esc(NAME[g]||g)}</b><br>${esc(prof)} · bentang ${fmt(sp.L,2)} m<br>Terpakai <b style="color:${c}">${pct(r)}</b> · ${esc(st)}${sp.k==='beam'?` · turun ${fmt(dDL,1)} mm`:''}<br><span style="color:var(--mute)">Paling berat karena ${why}${inf.Mu!==undefined?`: momen ${fmt(inf.Mu,1)} dari kapasitas ${fmt(inf.Mc,1)} kNm`:''}${inf.Pu>1?`, tekan ${fmt(inf.Pu)} dari ${fmt(inf.Pc)} kN`:''}.</span>`;
+  box.style.display='block';
+}
+[[A,$('pA')],[B,$('pB')]].forEach(([v,box])=>{let d0;v.r.domElement.addEventListener('pointerdown',e=>d0=[e.clientX,e.clientY]);v.r.domElement.addEventListener('pointerup',e=>{if(d0&&Math.hypot(e.clientX-d0[0],e.clientY-d0[1])<5)pickAt(v,e,box)})});
+
+// ---------- UI teks
+function ui(){
+  const {D,R}=cur,st=R.stats,dw=D.runs[`${S.sc}_dwg`],rk=D.runs[`${S.sc}_rek`],scn=DATA.scen[S.sc];
+  const spans=R.spans||D.spans;let fail=0;R.span.forEach(s=>{if(Math.max(s[0],s[1])>1)fail++});
+  const crit=ORDER.filter(g=>st[g]).sort((a,b)=>st[b].r-st[a].r)[0];
+  const cs=st[crit],cw=cs.r;const ok=fail===0;
+  const dak=D.nama.split(' — ')[0];
+  $('vbadge').textContent=ok?'Aman':'Belum kuat';$('vbadge').style.background=ok?'#2f9e44':'#e03131';
+  $('title').textContent=ok?`${dak} aman untuk ${scn.nama.toLowerCase()} dengan profil ${S.mode==='dwg'?'sesuai gambar':'rekomendasi'}`:`${dak} dengan profil ${S.mode==='dwg'?'sesuai gambar':'rekomendasi'} belum kuat untuk ${scn.nama.toLowerCase()}`;
+  let dm=0,lim=0;R.span.forEach((s,i)=>{if(spans[i].k==='beam'&&s[2]>dm){dm=s[2];lim=spans[i].L*1000/240}});
+  $('lead').textContent=ok?`Bagian paling sibuk (${NAME[crit].toLowerCase()}) memikul ${pct(cw)} dari kekuatannya, dan lantai turun paling banyak ${fmt(dm,1)} mm. ${R.sendi?(R.prof.kolom_baru?'Sambungan balok induk ke kolom lama dibuat sendi (baut pelat geser), dan kolom pendamping baru menahan sebagian berat dak, supaya kolom gudang lama tidak kelebihan beban.':'Sambungan balok induk ke kolom lama dibuat sendi (baut pelat geser) supaya kolom gudang lama tidak ikut menahan momen; kolom pendamping tidak diperlukan.'):(R.prof.kolom_baru?'Kolom pendamping baru menahan sebagian berat dak supaya kolom gudang lama tidak kelebihan beban.':'')}`
+    :`${fmt(fail)} dari ${fmt(R.span.length)} batang kelebihan beban atau melendut melebihi batas. Paling parah: ${NAME[crit].toLowerCase()}, memikul ${pct(cw)} dari kekuatannya; lantai bisa turun ${fmt(dm,1)} mm (batas ${fmt(lim,1)} mm). Pilih "Rekomendasi" untuk ukuran baja yang cukup.`;
+  $('kpi').innerHTML=[
+    ['Bagian paling sibuk',pct(cw),esc(NAME[crit])],
+    ['Lendutan terbesar',`${fmt(dm,1)} mm`,`batas ${fmt(lim,1)} mm (L/240)`],
+    ['Batang tidak kuat',`${fmt(fail)}`,`dari ${fmt(R.span.length)} batang`],
+    ['Berat baja dak',`${fmt(R.weight/1000,1)} t`,S.mode==='rek'?`gambar: ${fmt(dw.weight/1000,1)} t`:`rekomendasi: ${fmt(rk.weight/1000,1)} t`]
+  ].map(([a,b,c])=>`<div><small>${a}</small><strong>${b}</strong><br><span>${c}</span></div>`).join('');
+  $('tb').innerHTML=ORDER.filter(g=>st[g]).map(g=>{const s=st[g],w=Math.max(s.r,s.dr),[t,c]=statusOf(s.r,s.dr),pf=R.prof[g==='kolom_atas'?'kolom':g];
+    return `<tr><td>${esc(NAME[g])}<br><span class="foot">${fmt(s.n)} batang${s.fail?` · ${fmt(s.fail)} tidak kuat`:''}</span></td><td>${esc(pf)}</td><td class="n">${pct(s.r)}<div class="bar"><i style="width:${Math.min(100,s.r/1.5*100)}%;background:${binCol(s.r)}"></i></div></td><td class="n">${s.dmax?fmt(s.dmax,1)+' mm':'—'}${s.dr?`<br><span class="foot">${s.dr<2?fmt(s.dr*100)+'% dari batas':fmt(s.dr,1)+'× batas'}</span>`:''}</td><td><span class="tag" style="background:${c}">${t}</span></td></tr>`}).join('');
+  const ch=Object.keys(rk.prof).filter(g=>rk.prof[g]!==dw.prof[g]);
+  $('chg').innerHTML=`<h3 style="margin-top:26px">Yang perlu diubah dari gambar untuk ${esc(scn.nama.toLowerCase())}</h3><ul class="chg">${ch.map(g=>`<li><b>${esc(NAME[g]||g)}</b>: ${dw.prof[g]?`<s>${esc(dw.prof[g])}</s> → `:'tambah '}${esc(rk.prof[g])}</li>`).join('')}${rk.sendi?'<li><b>Sambungan balok induk ke kolom lama</b>: dari kaku siku 90° menjadi sendi (pelat geser + baut), supaya kolom lama tidak ikut menahan momen</li>':''}<li><b>Lantai</b>: <s>multiplek 18 mm</s> → Mega Deck 1,2 mm di atas rangka melintang jarak ±1 m</li></ul>`;
+  $('vnote').textContent=(D.voids||[]).length?'Gudang Depan: void akses jalan (arsiran hitam DWG) tidak berlantai dan tidak dibebani; balok di tepi void tetap ada. Sambungan kaku = siku 90° tanpa skur.':'Sambungan kaku = siku 90° tanpa skur.';
+  const mg=R.megadeck;
+  $('mega').innerHTML=`Mega Deck (Mega Baja) adalah panel baja kering yang saling mengunci: tebal 1,2 mm, panjang 4 m, lebar efektif 20 cm, tanpa cor. Di atas rangka berjarak ${fmt(mg.s,1)} m, setiap meter lebar panel harus menahan momen <b>${fmt(mg.Mu,2)} kNm</b> (beban terfaktor ${fmt(mg.wu,1)} kN/m²) dan turun tidak lebih dari <b>${fmt(mg.defl_lim_mm,1)} mm</b>. Pabrik belum menerbitkan tabel kekuatan Mega Deck, jadi bagian ini belum bisa dinyatakan aman: minta tabel uji resmi ke Mega Baja sebelum dipesan. Bila kapasitasnya kurang, rapatkan jarak rangka.`;
+  for(const [id,k] of [['c-dak','dak'],['c-sc','sc'],['c-mode','mode']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k]));
+  $('ampv').textContent=`×${fmt(anim.k0*S.amp,0)}`;
+}
+$('asm').innerHTML=DATA.asumsi.map(a=>`<li>${esc(a)}</li>`).join('');
+for(const [id,k] of [['c-dak','dak'],['c-sc','sc'],['c-mode','mode']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;if(k==='dak')S.camSet=0;$('pA').style.display=$('pB').style.display='none';build()});
+$('amp').addEventListener('input',e=>{S.amp=+e.target.value;$('ampv').textContent=`×${fmt(anim.k0*S.amp,0)}`});
+const hs=location.hash.slice(1).split('-');if(hs.length===3&&DATA.dak[hs[0]]){[S.dak,S.sc,S.mode]=hs}
+build();requestAnimationFrame(loop);$('load').remove();
+}
+</script>
+</body>
+</html>
