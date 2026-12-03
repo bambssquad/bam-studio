@@ -1447,7 +1447,7 @@ const P = {
   doorsA: [-9, 3, 15, 33, 45], doorsK: [-15, -3, 9, 21, 33, 45], doorsW: [21, 9, -3, -15],
   office: {x0: -54, x1: -18, z0: -30, z1: 0, lv: 6.0},
   kantor: {x0: 13.6, x1: 17.4, z0: -58.6, z1: -55.2, h: 3.0},
-  annex: {x0: 54.3, x1: 58.6, z0: -33, z1: -21}, kiosk: {x0: -42.9, x1: -38.0, z0: -33.2, z1: -30.3},
+  annex: {x0: 54.3, x1: 58.6, z0: -33, z1: -21}, kiosk: {x0: -42.0, x1: -39.0, z0: -33.05, z1: -30.3},
   wb: {x0: -52.8, x1: -24.9, z0: -38.45, z1: -33.97},
   t2: {x0: -36, x1: 48, z0: 50, z1: 74, eave: 9.5, ridge: 11.9, ffl: .5, mz: {x0: -12, x1: 6, z0: 62, z1: 74, lv: 6.5}},
   site: {x0: -100, x1: 65.04, z0: -59.3, z1: 81.7}, gate: {x0: 22.2, x1: 34.0},
@@ -1773,17 +1773,17 @@ const WI = .4, WO = WI - T_W / 2 - .01; // as dinding dari garis grid; muka luar
 const FX0 = -54 + WO, FX1 = 54 - WO, KX1 = 48 - WO, zF = -30 + WI, zK = 30 - WI, xW = -54 + WI, xE = 54 - WI, xE2 = 48 - WI;
 const FZO = zF - T_W / 2, KZO = zK + T_W / 2, WXO = xW - T_W / 2; // muka luar dinding depan / belakang / gable barat
 // jendela lt.2 (Tampak 1-1): satu jendela 3 daun per bay grid 2–7; bay 3–4 & 4–5 + jendela sempit mengapit grid 4
-const LT2W = []; for (let b = 0; b < 6; b++) { const x0 = -54 + b * 6; if (b === 2) LT2W.push([x0 + .7, 2.4, 3], [x0 + 4.6, .9, 1]); else if (b === 3) LT2W.push([x0 + .5, .9, 1], [x0 + 3.0, 2.3, 3]); else LT2W.push([x0 + 1.75, 2.5, 3]); }
+const LT2W = [], LT2Y = 6.89, LT2H = 1.63; for (let b = 0; b < 6; b++) { const x0 = -54 + b * 6; if (b === 2) LT2W.push([x0 + .79, 2.44, 3], [x0 + 4.49, .99, 1]); else if (b === 3) LT2W.push([x0 + .47, .98, 1], [x0 + 2.96, 2.45, 3]); else LT2W.push([x0 + 1.79, 2.43, 3]); }
 { const holes = P.doorsA.map(x => [x - P.door.w / 2 - FX0, 0, P.door.w, P.door.h]);
-  for (const [x, w] of LT2W) holes.push([x - FX0, 7.0, w, 1.5]);
-  holes.push([-53.6 - FX0, 1.2, 5.2, 3.7]); // curtain wall lobby bay 2–1
+  for (const [x, w] of LT2W) holes.push([x - FX0, LT2Y, w, LT2H]);
+  holes.push([-53.66 - FX0, 1.04, 5.33, 3.75]); // curtain wall lobby bay 2–1 (Tampak 1-1: +1.04 … +4.79)
   addWall(vwall(FX0, zF, FX1, zF, [[0, 0], [FX1 - FX0, 0], [FX1 - FX0, P.eave], [0, P.eave]], holes), 'g1', .3); }
 { const holes = P.doorsK.map(x => [x - P.door.w / 2 - FX0, 0, P.door.w, P.door.h]);
   addWall(vwall(FX0, zK, KX1, zK, [[0, 0], [KX1 - FX0, 0], [KX1 - FX0, P.eave], [0, P.eave]], holes), 'g2', .32); }
 // gable / partition walls along z (profile to the roof)
 const zwall = (x, zA, zB, k, d, holes = []) => { const w = vwall(x, zA, x, zB, gableProfile(zA, zB), holes); return addWall(w, k, d); };
 // gable barat grid 2 (Tampak 1-3): rolling door bay J–I, H–G, F–E, D–C + curtain wall lobby bay B–A + jendela lt.2
-zwall(xW, zF, zK, 'g1', .34, [...P.doorsW.map(z => [z - P.door.w / 2 - zF, 0, P.door.w, P.door.h]), [.35, 0, 5.3, 4.6], [1.4, 6.9, 2.3, 1.5]]);
+zwall(xW, zF, zK, 'g1', .34, [...P.doorsW.map(z => [z - P.door.w / 2 - zF, 0, P.door.w, P.door.h]), [.05, 0, 5.1, 4.51], [1.39, 6.92, 2.39, 1.49]]); // lobby B–A (Tampak 1-3)
 zwall(xE, zF, 0, 'g1', .36); zwall(xE2, 0, zK, 'g2', .36);
 zwall(-18, zF, zK, 'g1', .4); zwall(6, 0, zK, 'g2', .42); zwall(30, 0, zK, 'g2', .42); zwall(18, zF, 0, 'g1', .42);
 // garis F (z=0) dari grid 7 ke 19: dinding penuh setinggi talang lembah
@@ -1811,14 +1811,24 @@ function rollDoor(x, z, side, bay, axis = 'x') {
 }
 P.doorsA.forEach(x => rollDoor(x, FZO, -1, 0)); P.doorsK.forEach(x => rollDoor(x, KZO, 1, 1)); P.doorsW.forEach(z => rollDoor(WXO, z, -1, 0, 'z'));
 // fasad kantor (Tampak 1-1, 3D View 3): kanopi bay 4–7, kanopi lobby gable, list WF300 +6.00 + deretan AC outdoor, kap jendela lt.2
-{ const HF = holder(0, FZO, 0); for (const x of [-33, -27, -21]) canopy(HF, x);
-  const HW = holder(WXO, 0, Math.PI / 2); canopy(HW, -(-26.95), 6.2, 4.9, 5.25); // lobby gable (bay B–A), lokal x = −z
-  mat.acu = M({color: 0xe9ebe8, roughness: .5}); const fan = new THREE.CircleGeometry(.24, 18);
-  const led = box(36.3, .15, 1.2, mat.slab, -36.1, 5.88, FZO - .6); led.castShadow = true; G.door.add(led); reg(led, 4, .8, 'pop');
-  const wf = box(36.3, .32, .16, mat.steel, -36.1, 5.7, FZO - 1.18); G.door.add(wf); reg(wf, 4, .8, 'pop');
-  for (let b = 0; b < 6; b++) for (const dx of [1.1, 3.0, 4.9]) { const x = -54 + b * 6 + dx; const u = box(.82, .6, .3, mat.acu, x, 6.03, FZO - .45); const f = new THREE.Mesh(fan, mat.dark); f.position.set(x + .1, 6.33, FZO - .61); f.rotation.y = Math.PI; u.add(f); f.position.sub(u.position); G.door.add(u); reg(u, 4, .82, 'pop'); }
-  for (const [x, w] of LT2W) { const hd = box(w + .4, .08, .55, mat.white || mat.office, x + w / 2, 8.62, FZO - .27); G.door.add(hd); reg(hd, 4, .8, 'pop'); }
-  { const hd = box(.55, .08, 2.7, mat.office, WXO - .27, 8.52, -27.05); G.door.add(hd); reg(hd, 4, .8, 'pop'); }
+{ const HF = holder(0, FZO, 0); for (const x of [-33, -21]) canopy(HF, x, 5.65, 2.9, 4.9); // Tampak 1-1 + denah: kanopi hanya bay 4–5 & 6–7
+  // kanopi lobby gable bay B–A (Tampak 1-3 / 3D.00.03): pelat tebal miring, tonjol 5.0 m, +5.25 di dinding → +4.70 di ujung, lis kisi vertikal
+  { const cg = new THREE.Group(), s = new THREE.Group(), D = 5.0, W = 6.0; s.rotation.z = Math.atan2(.55, D); cg.position.set(WXO, 5.25, -27);
+    s.add(box(D, .25, W, mat.roofSmall, -D / 2, -.25, 0), box(.06, .42, W + .04, mat.dark, -D - .03, -.42, 0), box(D, .05, W, mat.office, -D / 2, -.3, 0));
+    for (let z = -W / 2 + .1; z < W / 2; z += .15) s.add(box(.04, .36, .04, mat.office, -D - .08, -.39, z));
+    cg.add(s); for (const dz of [-W / 2 + .25, W / 2 - .25]) { const A = V(-.02, 1.6, dz), B = V(-D * .92, -.3 - .55 * .92, dz); cg.add(member(new THREE.CylinderGeometry(.016, .016, A.distanceTo(B), 6).rotateX(Math.PI / 2).translate(0, 0, A.distanceTo(B) / 2), mat.dark, A, B)); }
+    shadow(cg); info(cg, 'canopy'); G.door.add(cg); reg(cg, 4, .85, 'drop'); }
+  // teras lobby gable ±0.00 (halaman −0.20): 3.0 × 6.0 m
+  { const t = box(3.0, .35, 6.0, mat.slab, WXO - 1.5, -.2, -27); G.door.add(t); reg(t, 4, .5, 'pop'); }
+  // AC outdoor (3D.00.03): muka hitam + kipas, 3 unit/bay, tepi kiri 0.53 / 2.56 / 4.58 dari grid, 0.87 × 0.68 × 0.30
+  mat.acu = M({color: 0x2a2c30, roughness: .55}); mat.acs = M({color: 0xe9ebe8, roughness: .5}); const fan = new THREE.CircleGeometry(.25, 18);
+  for (let b = 0; b < 6; b++) {
+    const x0 = -54 + b * 6, led = box(5.43, .15, .7, mat.office, x0 + .27 + 2.715, 5.9, FZO - .35); led.castShadow = true; G.door.add(led); reg(led, 4, .8, 'pop'); // ledge per bay di antara kolom
+    for (const dx of [.53, 2.56, 4.58]) { const x = x0 + dx + .435; const u = box(.87, .68, .3, mat.acu, x, 6.05, FZO - .4); u.add(box(.16, .68, .305, mat.acs, .355, 0, 0));
+      const f = new THREE.Mesh(fan, mat.steel); f.position.set(-.08, .34, -.153); f.rotation.y = Math.PI; u.add(f); G.door.add(u); reg(u, 4, .82, 'pop'); } }
+  const wf = box(36.3, .32, .16, mat.steel, -36.1, 5.53, FZO - .08); G.door.add(wf); reg(wf, 4, .8, 'pop'); // balok mezanin WF300×150 terekspos +5.53…5.85
+  for (const [x, w] of LT2W) { const hd = box(w + .24, .08, .55, mat.office, x + w / 2, LT2Y + LT2H, FZO - .27); G.door.add(hd); reg(hd, 4, .8, 'pop'); }
+  { const hd = box(.55, .08, 2.63, mat.office, WXO - .27, 8.41, -27.0); G.door.add(hd); reg(hd, 4, .8, 'pop'); }
   const gb = box(.16, .3, 29.4, mat.steel, WXO - .1, 5.75, -14.85); G.door.add(gb); reg(gb, 4, .8, 'pop'); }
 // high-bay lamps
 mat.lampB = P.bays.map(() => mat.lamp.clone());
@@ -1930,18 +1940,26 @@ mat.tile = M({color: 0xe7e5df, roughness: .35, map: noiseTex});
   wc(officeLt2, -53.2, -19.4, L2, Math.PI / 2); wc(officeLt2, -51.8, -19.4, L2, Math.PI / 2);
   for (const [x, z] of [[-45, -26], [-36, -27], [-29, -26], [-23, -26], [-40, -20], [-28, -20]]) ceilLamp(officeLt2, x, z, L2 + HM2 - .04);
   for (const [x, z] of [[-48, -24], [-39, -27], [-27, -24], [-45, -20]]) ceilLamp(officeLt1, x, z, L1 + HM1 - .3);
-  // kaca + kusen merah (3D View 3): jendela lt.2, curtain wall lobby bay 2–1, curtain wall + pintu lobby gable barat
-  mat.frameR = M({color: 0x8f1d22, metalness: .3, roughness: .45});
-  const glaze = (par, ax, az, ux, uz, u, y, w, h, nc, nr) => { const g = new THREE.Group(); g.position.set(ax + ux * u, y, az + uz * u); g.rotation.y = -Math.atan2(uz, ux);
-    const gl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat.glass); gl.position.set(w / 2, h / 2, 0); GLASS.push(gl); g.add(gl); const fm = mat.frameR, t = .07;
+  // kaca + kusen (3D.00.03, Tampak 1-1 / 1-3): kusen aluminium hitam, garis bukaan merah "Λ" di jendela lt.2
+  mat.frameR = M({color: 0x8f1d22, metalness: .3, roughness: .45}); mat.frameK = M({color: 0x1d1e21, metalness: .35, roughness: .5}); mat.openR = M({color: 0xd2232a, roughness: .6});
+  const glaze = (par, ax, az, ux, uz, u, y, w, h, nc, nr, t = .07, op = false) => { const g = new THREE.Group(); g.position.set(ax + ux * u, y, az + uz * u); g.rotation.y = -Math.atan2(uz, ux);
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat.glass); gl.position.set(w / 2, h / 2, 0); GLASS.push(gl); g.add(gl); const fm = mat.frameK;
     g.add(box(w, t, .12, fm, w / 2, 0, 0), box(w, t, .12, fm, w / 2, h - t, 0), box(t, h, .12, fm, t / 2, 0, 0), box(t, h, .12, fm, w - t / 2, 0, 0));
-    for (let i = 1; i < nc; i++) g.add(box(.05, h, .1, fm, i * w / nc, 0, 0)); for (let j = 1; j < nr; j++) g.add(box(w, .05, .1, fm, w / 2, j * h / nr, 0)); par.add(g); return g; };
-  for (const [x, w, n] of LT2W) glaze(officeLt2, x, zF, 1, 0, 0, 7.0, w, 1.5, n, 1);
-  glaze(officeLt1, -53.6, zF, 1, 0, 0, 1.2, 5.2, 3.7, 3, 4);
-  glaze(officeLt2, xW, zF, 0, 1, 1.4, 6.9, 2.3, 1.5, 3, 1);
-  glaze(officeLt1, xW, zF, 0, 1, .35, 0, 1.65, 4.6, 2, 4); glaze(officeLt1, xW, zF, 0, 1, 3.9, 0, 1.75, 4.6, 2, 4); glaze(officeLt1, xW, zF, 0, 1, 2.0, 2.3, 1.9, 2.3, 2, 2);
+    for (let i = 1; i < nc; i++) g.add(box(.05, h, .1, fm, i * w / nc, 0, 0)); for (let j = 1; j < nr; j++) g.add(box(w, .05, .1, fm, w / 2, j * h / nr, 0));
+    if (op) { const pw = w / nc, L = Math.hypot(pw / 2 - .06, h - .14), an = Math.atan2(pw / 2 - .06, h - .14); for (let i = 0; i < nc; i++) for (const sg of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.018, L, .01).translate(0, L / 2, 0), mat.openR); m.position.set(i * pw + pw / 2 + sg * (pw / 2 - .06), .07, -.065); m.rotation.z = sg * an; g.add(m); } }
+    par.add(g); return g; };
+  for (const [x, w, n] of LT2W) glaze(officeLt2, x, zF, 1, 0, 0, LT2Y, w, LT2H, n, 1, .08, true); // jendela lt.2: 6 × 3 daun + 2 × 1 daun
+  glaze(officeLt1, -53.66, zF, 1, 0, 0, 1.04, 5.33, 3.75, 4, 3, .1); // curtain wall lobby depan bay 2–1: 4 × 3 panel, +1.04 … +4.79
+  glaze(officeLt2, xW, zF, 0, 1, 1.39, 6.92, 2.39, 1.49, 3, 1, .08, true); // jendela gable B–A
+  // curtain wall gable B–A (Tampak 1-3): u .05 … 5.15 dari as dinding, atas +4.51; pintu kaca ganda 2.00 × 2.35 di tengah bay (pusat 3.0 m dari A)
+  for (const u0 of [.05, 3.6]) { glaze(officeLt1, xW, zF, 0, 1, u0, 1.08, 1.55, 3.43, 2, 3, .08); officeLt1.add(box(.08, 1.08, 1.55, mat.dark, xW, 0, zF + u0 + .775)); }
+  glaze(officeLt1, xW, zF, 0, 1, 1.6, 2.37, 2.0, 2.14, 2, 2, .08);
+  officeLt1.add(box(.12, 2.37, .1, mat.frameK, xW, 0, zF + 1.6), box(.12, 2.37, .1, mat.frameK, xW, 0, zF + 3.6));
 }
-const DOFF = smallDoor(officeLt1, xW, -25.7, 1.9, 'z', 1.4, 'pintu lobby');
+const DOFF = smallDoor(officeLt1, xW, -26.0, 2.0, 'z', 1.4, 'pintu lobby'); // pintu kaca ganda lobby gable, pusat z −27.0
+DOFF.piv.scale.y = 2.35 / 2.12; DOFF.piv.traverse(m => { if (m.isMesh && m.material === mat.wood) m.material = mat.glass; });
+for (const dz of [-.04, -.98, -1.02, -1.96]) DOFF.piv.add(box(.07, 2.12, .05, mat.frameK, 0, 0, dz)); for (const y of [0, 2.06]) DOFF.piv.add(box(.07, .06, 2.0, mat.frameK, 0, y, -1.0));
+for (const dz of [-.85, -1.15]) DOFF.piv.add(box(.12, .7, .03, mat.dark, 0, .7, dz));
 for (const [g, d] of [[officeLt1, .1], [officeLt2, .2]]) { g.traverse(m => { if (m.isMesh && m.material !== mat.glass) { m.castShadow = true; m.receiveShadow = true; } }); info(g, 'office'); reg(g, 5, d, 'rise'); }
 G.office.add(officeLt1); G.officeUp.add(officeLt2); G.officeRoof.add(officeRoof);
 // mushalla + KM (annex timur, satu lantai, pelana) and pos jaga + rumah panel by the gate
@@ -1959,7 +1977,11 @@ function shed(g, x0, z0, x1, z1, h, wins, door) { const W = x1 - x0, D = z1 - z0
   const r = box(W + 1.4, .22, D + 1.4, mat.roofSmall, 0, h + .25, 0); r.rotation.z = -Math.atan2(.45, W); hg.add(r); hg.add(box(W + 1.44, .3, .06, mat.dark, 0, h + .12, -D / 2 - .72));
   hg.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); g.add(hg); return hg; }
 { const A = P.annex; const h = shed(officeRoof, A.x0, A.z0, A.x1, A.z1, 3.6, [[.7, 1.2], [2.6, 1.2]], 0); info(h, 'pos'); prayer(officeRoof, (A.x0 + A.x1) / 2, -25.5, .16); prayer(officeRoof, (A.x0 + A.x1) / 2 - 1.2, -25.5, .16); }
-{ const K = P.kiosk; const h = shed(G.office, K.x0, K.z0, K.x1, K.z1, 3.0, [[2.6, 1.3]], .8); info(h, 'pos'); reg(h, 5, .28, 'rise'); }
+{ const K = P.kiosk; const h = shed(G.office, K.x0, K.z0, K.x1, K.z1, 3.07, [[.6, 1.8]], 0); info(h, 'pos'); reg(h, 5, .28, 'rise'); // pos QC luar bay 3–4: 3.0 × 2.9 m (denah + Tampak 1-1)
+  for (const m of [...h.children]) if (m.material === mat.roofSmall || (m.material === mat.dark && m.position.y > 3)) h.remove(m);
+  const c = new THREE.Group(), s = new THREE.Group(), D = 3.6, W = 4.86; s.rotation.x = -Math.atan2(.6, D); c.position.set(-42.92 + W / 2, 4.0, FZO); // kanopi +4.00 lebar 4.86 (−0.92 … +3.94 dari grid 3)
+  s.add(box(W, .22, D, mat.roofSmall, 0, -.22, -D / 2), box(W + .04, .5, .06, mat.dark, 0, -.5, -D - .03)); for (let x = -W / 2 + .1; x < W / 2; x += .15) s.add(box(.04, .42, .04, mat.office, x, -.46, -D - .08));
+  c.add(s); shadow(c); info(c, 'canopy'); G.office.add(c); reg(c, 5, .3, 'rise'); }
 { const K = P.kantor; const h = hut(G.office, K.x0, K.z0, K.x1, K.z1, 2.8, -P.front, -1); info(h, 'pos'); reg(h, 5, .3, 'rise'); desk(h, .6, .4, .15, Math.PI, 1.2); chair(h, .6, -.3, .15, 0); window.__DPOS = smallDoor(h, -.45, -1.85, .9, 'x', 1.4, 'pintu pos'); }
 { const h = hut(G.office, 58.3, -50.3, 63.6, -43.2, 3.0, -P.front, -1); info(h, 'pos'); reg(h, 5, .32, 'rise'); }
 info(officeRoof, 'pos'); reg(officeRoof, 5, .3, 'rise');
@@ -2599,7 +2621,7 @@ const WALLS = [];
   // wall line with door gaps: gaps = [[x, w, bayIndex]] along x
   const WX = (x0, x1, z, gaps) => { let c = x0; for (const [gx, gw, bi] of gaps.sort((p, q) => p[0] - q[0])) { W(c, z, gx - gw / 2, z); W(gx - gw / 2, z, gx + gw / 2, z, bi === 2 ? () => DOFF.t > .5 : () => doorO[bi] > .7); c = gx + gw / 2; } W(c, z, x1, z); };
   WX(-54, 54, -29.7, P.doorsA.map(x => [x, P.door.w, 0])); WX(-54, 48, 29.7, P.doorsK.map(x => [x, P.door.w, 1]));
-  { let c = -29.7; for (const [gz, gw, bi] of [...P.doorsW.map(z => [z, P.door.w, 0]), [-26.65, 1.9, 2]].sort((p, q) => p[0] - q[0])) { W(-53.7, c, -53.7, gz - gw / 2); W(-53.7, gz - gw / 2, -53.7, gz + gw / 2, bi === 2 ? () => DOFF.t > .5 : () => doorO[bi] > .7); c = gz + gw / 2; } W(-53.7, c, -53.7, 29.7); }
+  { let c = -29.7; for (const [gz, gw, bi] of [...P.doorsW.map(z => [z, P.door.w, 0]), [-27.0, 2.0, 2]].sort((p, q) => p[0] - q[0])) { W(-53.7, c, -53.7, gz - gw / 2); W(-53.7, gz - gw / 2, -53.7, gz + gw / 2, bi === 2 ? () => DOFF.t > .5 : () => doorO[bi] > .7); c = gz + gw / 2; } W(-53.7, c, -53.7, 29.7); }
   W(53.7, -30, 53.7, 0); W(47.7, 0, 47.7, 30); W(48, 0, 54, 0);
   W(-18, -30, -18, 30); W(6, 0, 6, 30); W(30, 0, 30, 30); W(18, -30, 18, 0); W(-18, 0, 54, 0);
   for (let i = 0; i < P.bnd.length; i++) { const [a, b] = P.bnd[i], [c, d] = P.bnd[(i + 1) % P.bnd.length]; if (i === 12) { W(a, b, P.gate.x0, frontZ(P.gate.x0)); W(P.gate.x1, frontZ(P.gate.x1), c, d); W(P.gate.x0, frontZ(P.gate.x0), P.gate.x1, frontZ(P.gate.x1), () => gateOpen > .7); } else W(a, b, c, d); }
