@@ -344,7 +344,7 @@ const lampM = new THREE.MeshBasicMaterial({color: lin(4, 3.8, 3.4), transparent:
 /* ---------- profil baja -> geometri ekstrusi (panjang 1 m, sumbu +X; atas baja di y=0) ---------- */
 const GEO = {};
 function shapeOf(s, centered) {
-  const {d, bf, tw, tf} = s, sh = new THREE.Shape(), y0 = centered ? d / 2 : 0, P = (x, y) => [x, y - y0];
+  const {d, bf, tw, tf} = s, sh = new THREE.Shape(), y0 = centered ? d / 2 : 0, P = (x, y) => [x, y + y0];
   let pts;
   if (s.kind === 'R') { const w = s.bf / 2, t = s.t; sh.moveTo(-w, -y0); sh.lineTo(w, -y0); sh.lineTo(w, -s.d - y0); sh.lineTo(-w, -s.d - y0); sh.closePath();
     const h = new THREE.Path(); h.moveTo(-w + t, -t - y0); h.lineTo(-w + t, -s.d + t - y0); h.lineTo(w - t, -s.d + t - y0); h.lineTo(w - t, -t - y0); h.closePath(); sh.holes.push(h); return sh; }
