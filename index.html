@@ -455,12 +455,15 @@ function buildDak() {
   // ---- sambungan LOD 400: kolom lama WF 250 (tinggi profil searah denah-y: flens di y = ±0,125, web di x = ±0,003)
   const onCol = (x, y) => D.xcol.some(c => Math.abs(c - x) < .02) && D.ycol.some(c => Math.abs(c - y) < .02);
   const onInduk = (x, y) => D.induk.some(([a, b, c, d]) => (a === c ? Math.abs(x - a) < .02 && y >= Math.min(b, d) - .01 && y <= Math.max(b, d) + .01 : Math.abs(y - b) < .02 && x >= Math.min(a, c) - .01 && x <= Math.max(a, c) + .01));
+  const anakInt = (x, y) => D.anak.some(([a, b, c, d]) => (a === c ? Math.abs(x - a) < .02 && y > Math.min(b, d) + .02 && y < Math.max(b, d) - .02 : Math.abs(y - b) < .02 && x > Math.min(a, c) + .02 && x < Math.max(a, c) - .02));
   const colFace = (ux, uy) => Math.abs(uy) > .5 ? .125 : .003;            // balok searah y -> muka flens, searah x -> web
   const ENDS = [];   // {px,py,ux,uy,type:'ep12'|'ep10'|'fin', face}
   const trim = (seg, big) => { const [x0, y0, x1, y1] = seg, ux = Math.sign(x1 - x0), uy = Math.sign(y1 - y0), o = [x0, y0, x1, y1];
     for (const [k, px, py, sx, sy] of [[0, x0, y0, ux, uy], [2, x1, y1, -ux, -uy]]) { let d = 0;
       if (onCol(px, py)) { const f = colFace(sx, sy), t = big ? .012 : .010; d = f + t; ENDS.push({px, py, ux: sx, uy: sy, type: big ? 'ep12' : 'ep10', face: f}); }
       else if (!big && onInduk(px, py)) { d = .0725; ENDS.push({px, py, ux: sx, uy: sy, type: 'fin', face: .003}); }
+      else if (!big && (anakInt(px, py) || sy !== 0)) { d = .0725; ENDS.push({px, py, ux: sx, uy: sy, type: 'fin', face: .003}); }      // rangka ke web balok anak menerus
+      else if (!big) { d = .005; ENDS.push({px, py, ux: sx, uy: sy, type: 'spl', face: 0}); }                                           // sambungan lurus balok anak (pelat web 2 sisi)
       o[k] = px + sx * d; o[k + 1] = py + sy * d; }
     return o; };
   // balok utama WF 250 dan balok anak WF 200: atas baja rata +3,00, ujung berhenti di muka kolom / web induk
@@ -479,8 +482,9 @@ function buildDak() {
   const box = (e, u, h, w, su, sh, sw, k) => plates.push({m: LM(e.px, e.py, e.ux, e.uy).multiply(new THREE.Matrix4().compose(new THREE.Vector3(u, h, w), new THREE.Quaternion(), new THREE.Vector3(su, sh, sw))), key: k ?? e.px});
   const bolt = (e, u, h, w, ax, len, k) => bolts.push({m: LM(e.px, e.py, e.ux, e.uy).multiply(new THREE.Matrix4().compose(new THREE.Vector3(u, h, w), QB[ax], new THREE.Vector3(.0095, len, .0095))), key: k ?? e.px});
   for (const e of ENDS) {
-    if (e.type === 'ep12') { const u = e.face + .006; box(e, u, BT - .125, 0, .012, .29, .15); for (const dh of [-.09, 0, .09]) for (const dw of [-.045, .045]) bolt(e, u, BT - .125 + dh, dw, 'u', .05); }
-    else if (e.type === 'ep10') { const u = e.face + .005; box(e, u, BT - .1, 0, .010, .24, .12); for (const dh of [-.065, .065]) for (const dw of [-.035, .035]) bolt(e, u, BT - .1 + dh, dw, 'u', .045); }
+    if (e.type === 'ep12') { const u = e.face + .006; box(e, u, BT - .135, 0, .012, .27, .15); for (const dh of [-.09, 0, .09]) for (const dw of [-.045, .045]) bolt(e, u, BT - .135 + dh, dw, 'u', .05); }
+    else if (e.type === 'ep10') { const u = e.face + .005; box(e, u, BT - .11, 0, .010, .22, .12); for (const dh of [-.065, .065]) for (const dw of [-.035, .035]) bolt(e, u, BT - .11 + dh, dw, 'u', .045); }
+    else if (e.type === 'spl') { for (const sw of [-1, 1]) box(e, .05, BT - .1, sw * (.00275 + .004), .1, .14, .008); for (const dh of [-.04, .04]) bolt(e, .05, BT - .1 + dh, 0, 'w', .035); }
     else { const wv = .00275 + .004; box(e, .068, BT - .1, wv, .13, .15, .008); for (const dh of [-.04, .04]) bolt(e, .105, BT - .1 + dh, .0, 'w', .035); } }
   // ---- skur WF 150x75x5x7: bawah dipotong vertikal di muka kolom, atas horizontal di soffit balok utama (Potongan A-A/B-B: 0,25 m di bawah soffit, 0,54 m dari as)
   const SOF = BT - .25, ZA = SOF - .25, UB = .54, TP = .010, SK = DATA.sections['WF 150x75x5x7'], skG = {}, skInfo = {};
@@ -756,7 +760,7 @@ function specRows(k) {
     deck: {p: 'Mega Deck 1,2 mm', mat: 'Panel lantai baja interlock (clip-lock), grey doff, di atas rangka hollo', rows: [['Luas', `${fmt(dakArea())} m² (dari kode, dikurangi void)`], ['Arah panel', 'melintang hollo (sambungan tiap 20 cm)'], ['Lantai jadi', `±+${fmt(ZD, 2)} (asumsi tebal panel ${fmt(DECK_T * 1000)} mm)`], ['Void akses jalan', `${D.voids.length} void · ${fmt(L * W - dakArea())} m² tanpa lantai`]], src: 'Renc. akses jalan · "ALAS MEGADECK 1,2mm (ATAS RANGKA HOLLO 6x12)"'},
     skur: {p: 'WF 150×75×5×7', mat: 'Skur di kepala kolom, dua arah; profil dipilih Bam (PDF tidak mencantumkan profil)', rows: [['Jumlah', `${fmt(gr?.count || 0)} skur`], ['Bentuk', 'dipotong miring: vertikal di muka kolom (0,25 m di bawah soffit), horizontal di soffit balok 0,54 m dari as kolom'], ['Sambungan', 'pelat ujung 10 mm + 2×2 M16 di tiap ujung'], ['Profil', 'asumsi WF 150 (pilihan Bam)'], ['Tampil', 'bisa dimatikan (tombol Skur)']], src: 'Potongan A-A / B-B ALT 3.1'},
     tepi: {p: 'WF 200×100×5,5×8', mat: 'Balok tepi usulan di garis dinding y 0 dan 23 m', rows: [['Jumlah', `${fmt(gr?.count || 0)} segmen`], ['Alasan', 'di PDF balok anak melintang menjorok 3 m tanpa balok tepi'], ['Asal', 'usulan, tidak ada di PDF']], src: 'Keputusan Bam (usulan)'},
-    sambung: {p: 'Pelat sambung + baut', mat: 'End plate 12 mm (6 M16) balok utama ke kolom · end plate 10 mm (4 M16) balok anak/tepi ke kolom · fin plate 8 mm (2 M16) dilas ke web balok utama · skur: pelat ujung 10 mm (2×2 M16) atas & bawah + pengaku web 10 mm', rows: [['Pelat', `${fmt(gr?.count || 0)} buah`], ['Baut', `${fmt(gr?.nb || 0)} buah`], ['Ukuran baut', 'asumsi M16, tidak tercantum di PDF']], src: 'Asumsi detail (usulan)'},
+    sambung: {p: 'Pelat sambung + baut', mat: 'End plate 270×150×12 mm (6 M16) balok utama ke kolom · end plate 220×120×10 mm (4 M16) balok anak/tepi ke kolom · fin plate 8 mm (2 M16) dilas ke web balok utama · skur: pelat ujung 10 mm (2×2 M16) atas & bawah + pengaku web 10 mm', rows: [['Pelat', `${fmt(gr?.count || 0)} buah`], ['Baut', `${fmt(gr?.nb || 0)} buah`], ['Ukuran baut', 'asumsi M16, tidak tercantum di PDF']], src: 'Asumsi detail (usulan)'},
     tangga: {p: 'Tangga baja + bordes', mat: `${STS.length} tangga lurus di dalam void, menempel tepi platform; bordes 1,3 × 1,2 m, railing 1,1 m`, rows: [['Jumlah', `${STS.length} tangga: ` + STS.map(st => st.nama).join(' · ')], ['Lebar', '1,20 m'], ['Optrede / antrede', `${ST.n} × ${fmt(ZD / ST.n * 1000)} mm / ${fmt((ST.b - ST.top) / (ST.n - 1) * 1000)} mm`], ['Panjang datar', `${fmt(Math.abs(ST.b - ST.top), 1)} m + bordes 1,3 m`], ['Jarak dari tepi platform', '20 cm (bebas sayap kolom WF 250), bordes menyambung ke tepi'], ['Sisa lebar void samping', '±4,6 m (dari 6 m)'], ['Asal', 'usulan, tidak ada di PDF']], src: 'Keputusan Bam (usulan)'},
     rail: {p: 'Railing 1,1 m + toe board', mat: 'Pipa baja 2 baris + tiang @1,5 m + toe board kuning 12 cm', rows: [['Panjang', `${fmt((G.rail?.runs || []).reduce((a, [x0, y0, x1, y1]) => a + Math.hypot(x1 - x0, y1 - y0), 0))} m di tepi void`], ['Asal', 'usulan keselamatan, tidak ada di PDF'], ['Tampil', 'bisa dimatikan (tombol Railing)']], src: 'Asumsi tampilan'},
   }[k];
