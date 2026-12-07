@@ -452,38 +452,64 @@ function buildDak() {
   disposeGroup(gDak); for (const k of Object.keys(G)) if (k !== 'kolom_ex') delete G[k];
   const V = D.voids, W2 = 'WF 200x100x5.5x8', W25 = 'WF 250x125x6x9', key = (x0, x1, o = 0) => Math.min(x0, x1) + o;
   STS = STAIR_DEF[S.gd].map(d => mkS(...d)); ST = STS[0];
-  // balok utama WF 250 dan balok anak WF 200: atas baja rata +3,00 (posisi = vektor PDF)
-  instGroup('induk', D.induk.map(([x0, y0, x1, y1]) => ({prof: W25, a: PW(x0, y0, BT), b: PW(x1, y1, BT), key: key(x0, x1, y0 === y1 ? 0 : .3)})), gDak);
-  instGroup('anak', D.anak.map(([x0, y0, x1, y1]) => ({prof: W2, a: PW(x0, y0, BT), b: PW(x1, y1, BT), key: key(x0, x1, y0 === y1 ? .1 : .4)})), gDak);
+  // ---- sambungan LOD 400: kolom lama WF 250 (tinggi profil searah denah-y: flens di y = ±0,125, web di x = ±0,003)
+  const onCol = (x, y) => D.xcol.some(c => Math.abs(c - x) < .02) && D.ycol.some(c => Math.abs(c - y) < .02);
+  const onInduk = (x, y) => D.induk.some(([a, b, c, d]) => (a === c ? Math.abs(x - a) < .02 && y >= Math.min(b, d) - .01 && y <= Math.max(b, d) + .01 : Math.abs(y - b) < .02 && x >= Math.min(a, c) - .01 && x <= Math.max(a, c) + .01));
+  const colFace = (ux, uy) => Math.abs(uy) > .5 ? .125 : .003;            // balok searah y -> muka flens, searah x -> web
+  const ENDS = [];   // {px,py,ux,uy,type:'ep12'|'ep10'|'fin', face}
+  const trim = (seg, big) => { const [x0, y0, x1, y1] = seg, ux = Math.sign(x1 - x0), uy = Math.sign(y1 - y0), o = [x0, y0, x1, y1];
+    for (const [k, px, py, sx, sy] of [[0, x0, y0, ux, uy], [2, x1, y1, -ux, -uy]]) { let d = 0;
+      if (onCol(px, py)) { const f = colFace(sx, sy), t = big ? .012 : .010; d = f + t; ENDS.push({px, py, ux: sx, uy: sy, type: big ? 'ep12' : 'ep10', face: f}); }
+      else if (!big && onInduk(px, py)) { d = .0725; ENDS.push({px, py, ux: sx, uy: sy, type: 'fin', face: .003}); }
+      o[k] = px + sx * d; o[k + 1] = py + sy * d; }
+    return o; };
+  // balok utama WF 250 dan balok anak WF 200: atas baja rata +3,00, ujung berhenti di muka kolom / web induk
+  instGroup('induk', D.induk.map(sg => { const [x0, y0, x1, y1] = trim(sg, true); return {prof: W25, a: PW(x0, y0, BT), b: PW(x1, y1, BT), key: key(sg[0], sg[2], sg[1] === sg[3] ? 0 : .3)}; }), gDak);
+  instGroup('anak', D.anak.map(sg => { const [x0, y0, x1, y1] = trim(sg, false); return {prof: W2, a: PW(x0, y0, BT), b: PW(x1, y1, BT), key: key(sg[0], sg[2], sg[1] === sg[3] ? .1 : .4)}; }), gDak);
   // isian rangka hollo 6x12 @ ±60 cm, berdiri di atas balok
   instGroup('hollo', D.hol.map(([x0, y0, x1, y1]) => ({prof: 'HOLLO 60x120', a: PW(x0, y0, BT + HOL), b: PW(x1, y1, BT + HOL), key: key(x0, x1, .5)})), gDak);
-  // balok tepi usulan WF 200 di garis dinding y = 0 dan y = W (PDF tanpa balok tepi)
+  // balok tepi usulan WF 200 di garis dinding (ujung di web kolom, end plate 10 mm)
   const tp = [];
   for (const y of [0, W]) for (let i = 0; i < D.xcol.length - 1; i++) { const x0 = D.xcol[i], x1 = D.xcol[i + 1], yy = y ? W - .1 : .1;
-    if (inV((x0 + x1) / 2, yy, V)) continue; const o = y ? -.06 : .06; tp.push({prof: W2, a: PW(x0, y + o, BT), b: PW(x1, y + o, BT), key: x0 + .6}); }
+    if (inV((x0 + x1) / 2, yy, V)) continue; const o = y ? -.06 : .06; const [a0, , a1] = trim([x0, y, x1, y], false); tp.push({prof: W2, a: PW(a0, y + o, BT), b: PW(a1, y + o, BT), key: x0 + .6}); }
   instGroup('tepi', tp, gDak);
-  // skur WF 150 (bentuk Potongan A-A/B-B): dari muka kolom 0,25 m di bawah soffit balok ke soffit 0,54 m dari as kolom
-  const sk = [], dB = .25, up = new THREE.Vector3(1, 0, 0), qq = new THREE.Quaternion();
-  const onCol = (x, y) => D.xcol.some(c => Math.abs(c - x) < .02) && D.ycol.some(c => Math.abs(c - y) < .02);
-  for (const [x0, y0, x1, y1] of D.induk) for (const [px, py, qx, qy] of [[x0, y0, x1, y1], [x1, y1, x0, y0]]) { if (!onCol(px, py)) continue;
-    const ux = Math.sign(qx - px), uy = Math.sign(qy - py), A = PW(px + ux * .13, py + uy * .13, BT - dB - .25), B = PW(px + ux * .54, py + uy * .54, BT - dB), dir = B.clone().sub(A), len = dir.length();
-    qq.setFromUnitVectors(up, dir.clone().normalize()); sk.push({prof: 'WF 150x75x5x7', a: A, b: B, m: new THREE.Matrix4().compose(A, qq.clone(), new THREE.Vector3(len, 1, 1)), key: px + .2}); }
+  // ---- lokal (u sepanjang balok dari as kolom, h tinggi absolut, w lateral) -> dunia
+  const RY = new THREE.Vector3(0, 1, 0), LM = (px, py, ux, uy) => new THREE.Matrix4().compose(PW(px, py, 0), new THREE.Quaternion().setFromAxisAngle(RY, Math.atan2(uy, ux)), new THREE.Vector3(1, 1, 1));
+  const plates = [], bolts = [], QB = {u: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2), w: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2), h: new THREE.Quaternion()};
+  const box = (e, u, h, w, su, sh, sw, k) => plates.push({m: LM(e.px, e.py, e.ux, e.uy).multiply(new THREE.Matrix4().compose(new THREE.Vector3(u, h, w), new THREE.Quaternion(), new THREE.Vector3(su, sh, sw))), key: k ?? e.px});
+  const bolt = (e, u, h, w, ax, len, k) => bolts.push({m: LM(e.px, e.py, e.ux, e.uy).multiply(new THREE.Matrix4().compose(new THREE.Vector3(u, h, w), QB[ax], new THREE.Vector3(.0095, len, .0095))), key: k ?? e.px});
+  for (const e of ENDS) {
+    if (e.type === 'ep12') { const u = e.face + .006; box(e, u, BT - .125, 0, .012, .29, .15); for (const dh of [-.09, 0, .09]) for (const dw of [-.045, .045]) bolt(e, u, BT - .125 + dh, dw, 'u', .05); }
+    else if (e.type === 'ep10') { const u = e.face + .005; box(e, u, BT - .1, 0, .010, .24, .12); for (const dh of [-.065, .065]) for (const dw of [-.035, .035]) bolt(e, u, BT - .1 + dh, dw, 'u', .045); }
+    else { const wv = .00275 + .004; box(e, .068, BT - .1, wv, .13, .15, .008); for (const dh of [-.04, .04]) bolt(e, .105, BT - .1 + dh, .0, 'w', .035); } }
+  // ---- skur WF 150x75x5x7: bawah dipotong vertikal di muka kolom, atas horizontal di soffit balok utama (Potongan A-A/B-B: 0,25 m di bawah soffit, 0,54 m dari as)
+  const SOF = BT - .25, ZA = SOF - .25, UB = .54, TP = .010, SK = DATA.sections['WF 150x75x5x7'], skG = {}, skInfo = {};
+  const skurGeo = face => { if (skG[face]) return skG[face];
+    const {d, bf, tw, tf} = SK, PA = [face + TP, ZA], PB = [UB, SOF - TP], L_ = Math.hypot(PB[0] - PA[0], PB[1] - PA[1]), dr = [(PB[0] - PA[0]) / L_, (PB[1] - PA[1]) / L_], nr = [-dr[1], dr[0]];
+    const sec = [[d / 2, -bf / 2], [d / 2, bf / 2], [d / 2 - tf, bf / 2], [d / 2 - tf, tw / 2], [-d / 2 + tf, tw / 2], [-d / 2 + tf, bf / 2], [-d / 2, bf / 2], [-d / 2, -bf / 2], [-d / 2 + tf, -bf / 2], [-d / 2 + tf, -tw / 2], [d / 2 - tf, -tw / 2], [d / 2 - tf, -bf / 2]];
+    const lo = [], hi = [];
+    for (const [sv, wv] of sec) { const bu = PA[0] + sv * nr[0], bh = PA[1] + sv * nr[1], t0 = (face + TP - bu) / dr[0], t1 = (SOF - TP - bh) / dr[1];
+      lo.push(new THREE.Vector3(bu + t0 * dr[0], bh + t0 * dr[1], wv)); hi.push(new THREE.Vector3(bu + t1 * dr[0], bh + t1 * dr[1], wv)); }
+    const pos = [], tri = (A, B, C) => pos.push(A.x, A.y, A.z, B.x, B.y, B.z, C.x, C.y, C.z), n = sec.length;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(lo[i], lo[j], hi[j]); tri(lo[i], hi[j], hi[i]); }
+    for (const f of THREE.ShapeUtils.triangulateShape(sec.map(([a, c]) => new THREE.Vector2(a, c)), [])) { tri(lo[f[0]], lo[f[2]], lo[f[1]]); tri(hi[f[0]], hi[f[1]], hi[f[2]]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const hs = lo.map(v => v.y), us = hi.map(v => v.x);
+    skInfo[face] = {h0: Math.min(...hs), h1: Math.max(...hs), u0: Math.min(...us), u1: Math.max(...us), A: PA, B: PB}; return skG[face] = g; };
+  MATS.skur.side = THREE.DoubleSide;
+  const sk = [];
+  for (const e of ENDS.filter(e => e.type === 'ep12')) { const g = skurGeo(e.face), I = skInfo[e.face], nm = 'SKUR|' + e.face; GEO[nm] = g; DATA.sections[nm] = SK;
+    const M = LM(e.px, e.py, e.ux, e.uy); sk.push({prof: nm, m: M, a: new THREE.Vector3(...I.A, 0).applyMatrix4(M), b: new THREE.Vector3(...I.B, 0).applyMatrix4(M), key: e.px + .2});
+    const hc = (I.h0 + I.h1) / 2, hsp = I.h1 - I.h0, uc = (I.u0 + I.u1) / 2, usp = I.u1 - I.u0, k = e.px + .2;
+    box(e, e.face + TP / 2, hc, 0, TP, hsp + .07, .13, k);                         // pelat ujung bawah (ke kolom)
+    for (const dh of [-1, 1]) for (const dw of [-.045, .045]) bolt(e, e.face + TP / 2, hc + dh * (hsp / 2 + .018), dw, 'u', .045, k);
+    box(e, uc, SOF - TP / 2, 0, usp + .07, TP, .13, k);                            // pelat ujung atas (ke flens bawah balok)
+    for (const du of [-1, 1]) for (const dw of [-.045, .045]) bolt(e, uc + du * (usp / 2 + .018), SOF + .002, dw, 'h', .04, k);
+    for (const sw of [-1, 1]) box(e, uc, BT - .125, sw * (.003 + .03), .010, .232, .058, k); }   // pengaku web balok di atas skur
   instGroup('skur', sk, gDak);
-  // pelat sambung + baut: balok anak ke balok utama (fin plate 2 baut), balok utama ke kolom (end plate 4 baut)
-  { const isOnInduk = (x, y) => D.induk.some(([a, b, c, d]) => (a === c ? Math.abs(x - a) < .02 && y >= Math.min(b, d) - .01 && y <= Math.max(b, d) + .01 : Math.abs(y - b) < .02 && x >= Math.min(a, c) - .01 && x <= Math.max(a, c) + .01));
-    const plates = [], bolts = [], pG = new THREE.BoxGeometry(1, 1, 1), bG = new THREE.CylinderGeometry(.009, .009, 1, 8);
-    const add = (cx, cy, cz, ux, uy, w, h, t, nb, gap) => { const yaw = Math.atan2(uy, ux), qq2 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
-      plates.push({p: PW(cx, cy, cz), q: qq2, s: new THREE.Vector3(t, h, w), key: cx});
-      for (let i = 0; i < nb; i++) { const zz = cz + (i - (nb - 1) / 2) * gap; for (const side of (w > .1 ? [-1, 1] : [0])) { const ox = -uy * side * w * .3, oy = ux * side * w * .3;
-        bolts.push({p: PW(cx + ox, cy + oy, zz), q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).normalize(), 0).multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ux, 0, -uy).normalize())), s: new THREE.Vector3(1, .05, 1), key: cx}); } } };
-    for (const [x0, y0, x1, y1] of D.anak.concat(tp.map(p => [...PV(p.a), ...PV(p.b)]))) for (const [px, py, qx, qy] of [[x0, y0, x1, y1], [x1, y1, x0, y0]]) {
-      if (!isOnInduk(px, py) && !onCol(px, py)) continue; const ux = Math.sign(qx - px), uy = Math.sign(qy - py);
-      add(px + ux * .1, py + uy * .1, BT - .1, ux, uy, .1, .14, .008, 2, .07); }
-    for (const [x0, y0, x1, y1] of D.induk) for (const [px, py, qx, qy] of [[x0, y0, x1, y1], [x1, y1, x0, y0]]) { if (!onCol(px, py)) continue; const ux = Math.sign(qx - px), uy = Math.sign(qy - py);
-      add(px + ux * .075, py + uy * .075, BT - .125, ux, uy, .15, .29, .012, 3, .09); }
-    const mk = (geo, arr) => { const me = new THREE.InstancedMesh(geo, MATS.sambung, arr.length); me.castShadow = true; me.frustumCulled = false; me.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(arr.length * 3).fill(1), 3);
-      arr.sort((u, w) => u.key - w.key); arr.forEach((it, i) => { it.mesh = me; it.i = i; it.base = new THREE.Matrix4().compose(it.p, it.q, it.s); me.setMatrixAt(i, it.base); it.a = it.p; it.b = it.p; }); gDak.add(me); return me; };
-    const gr = addGroup('sambung'); gr.meshes.push(mk(pG, plates), mk(bG, bolts)); gr.items.push(...plates, ...bolts); gr.items.sort((u, w) => u.key - w.key); gr.count = plates.length; gr.nb = bolts.length; }
+  { const mk = (geo, arr) => { const me = new THREE.InstancedMesh(geo, MATS.sambung, arr.length); me.castShadow = true; me.frustumCulled = false; me.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(arr.length * 3).fill(1), 3);
+      arr.sort((u, w) => u.key - w.key); arr.forEach((it, i) => { it.mesh = me; it.i = i; it.base = it.m; me.setMatrixAt(i, it.m); it.p = new THREE.Vector3().setFromMatrixPosition(it.m); it.a = it.p; it.b = it.p; }); gDak.add(me); return me; };
+    const gr = addGroup('sambung'); gr.meshes.push(mk(new THREE.BoxGeometry(1, 1, 1), plates), mk(new THREE.CylinderGeometry(1, 1, 1, 6), bolts)); gr.items.push(...plates, ...bolts); gr.items.sort((u, w) => u.key - w.key); gr.count = plates.length; gr.nb = bolts.length; }
   // Alas Mega Deck 1,2 mm per bentang portal, tanpa lantai di void
   const xs = D.xcol, dk = [];
   const slab = (x0, y0, x1, y1, k) => { const g = new THREE.BoxGeometry(x1 - x0, DECK_T, y1 - y0); const uv = g.attributes.uv;
@@ -728,9 +754,9 @@ function specRows(k) {
     anak: {p: 'WF 200×100×5,5×8', mat: 'Baja profil WF (mutu tidak tercantum)', rows: [['Batang', `${fmt(c.WF200)} segmen · ${fmt(P.WF200)} m`], ['Melintang', `${D.wf200_T.length} garis, jarak 2,0 m (1,67 m di bentang ujung 5 m)`], ['Memanjang', `di as ${D.wf200_L.map(FY).sort((u, v) => u - v).map(v => fmt(v, v % 1 ? 1 : 0)).join(' · ')} m (dari atas denah)`], ['Atas', 'rata atas balok utama +3,00']], src: 'Renc. dak mezzanine · keterangan "BALOK ANAK WF 200"'},
     hollo: {p: 'Hollo 6×12 (60×120 mm)', mat: 'Baja hollow galvanis, berdiri di atas balok; tebal tidak tercantum di PDF', rows: [['Garis', `${D.hollo.length} garis memanjang, jarak ±0,60 m (judul PDF: jarak rangka 60 cm)`], ['Panjang total', `${fmt(P.HOLLO)} m (${fmt(c.HOLLO)} segmen antar as kolom)`], ['Bentang', '2,0 m antar balok anak melintang'], ['Tinggi', `+3,00 → +${fmt(BT + HOL, 2)}`]], src: 'Renc. dak · "ISIAN RANGKA HOLLO 6x12"'},
     deck: {p: 'Mega Deck 1,2 mm', mat: 'Panel lantai baja interlock (clip-lock), grey doff, di atas rangka hollo', rows: [['Luas', `${fmt(dakArea())} m² (dari kode, dikurangi void)`], ['Arah panel', 'melintang hollo (sambungan tiap 20 cm)'], ['Lantai jadi', `±+${fmt(ZD, 2)} (asumsi tebal panel ${fmt(DECK_T * 1000)} mm)`], ['Void akses jalan', `${D.voids.length} void · ${fmt(L * W - dakArea())} m² tanpa lantai`]], src: 'Renc. akses jalan · "ALAS MEGADECK 1,2mm (ATAS RANGKA HOLLO 6x12)"'},
-    skur: {p: 'WF 150×75×5×7', mat: 'Skur di kepala kolom, dua arah; profil dipilih Bam (PDF tidak mencantumkan profil)', rows: [['Jumlah', `${fmt(gr?.count || 0)} skur`], ['Bentuk', 'dari muka kolom 0,25 m di bawah soffit balok ke soffit balok 0,54 m dari as kolom'], ['Profil', 'asumsi WF 150 (pilihan Bam)'], ['Tampil', 'bisa dimatikan (tombol Skur)']], src: 'Potongan A-A / B-B ALT 3.1'},
+    skur: {p: 'WF 150×75×5×7', mat: 'Skur di kepala kolom, dua arah; profil dipilih Bam (PDF tidak mencantumkan profil)', rows: [['Jumlah', `${fmt(gr?.count || 0)} skur`], ['Bentuk', 'dipotong miring: vertikal di muka kolom (0,25 m di bawah soffit), horizontal di soffit balok 0,54 m dari as kolom'], ['Sambungan', 'pelat ujung 10 mm + 2×2 M16 di tiap ujung'], ['Profil', 'asumsi WF 150 (pilihan Bam)'], ['Tampil', 'bisa dimatikan (tombol Skur)']], src: 'Potongan A-A / B-B ALT 3.1'},
     tepi: {p: 'WF 200×100×5,5×8', mat: 'Balok tepi usulan di garis dinding y 0 dan 23 m', rows: [['Jumlah', `${fmt(gr?.count || 0)} segmen`], ['Alasan', 'di PDF balok anak melintang menjorok 3 m tanpa balok tepi'], ['Asal', 'usulan, tidak ada di PDF']], src: 'Keputusan Bam (usulan)'},
-    sambung: {p: 'Pelat sambung + baut', mat: 'Fin plate 8 mm (2 baut) di ujung balok anak, end plate 12 mm (6 baut) balok utama–kolom', rows: [['Pelat', `${fmt(gr?.count || 0)} buah`], ['Baut', `${fmt(gr?.nb || 0)} buah`], ['Ukuran baut', 'asumsi M16, tidak tercantum di PDF']], src: 'Asumsi detail (usulan)'},
+    sambung: {p: 'Pelat sambung + baut', mat: 'End plate 12 mm (6 M16) balok utama ke kolom · end plate 10 mm (4 M16) balok anak/tepi ke kolom · fin plate 8 mm (2 M16) dilas ke web balok utama · skur: pelat ujung 10 mm (2×2 M16) atas & bawah + pengaku web 10 mm', rows: [['Pelat', `${fmt(gr?.count || 0)} buah`], ['Baut', `${fmt(gr?.nb || 0)} buah`], ['Ukuran baut', 'asumsi M16, tidak tercantum di PDF']], src: 'Asumsi detail (usulan)'},
     tangga: {p: 'Tangga baja + bordes', mat: `${STS.length} tangga lurus di dalam void, menempel tepi platform; bordes 1,3 × 1,2 m, railing 1,1 m`, rows: [['Jumlah', `${STS.length} tangga: ` + STS.map(st => st.nama).join(' · ')], ['Lebar', '1,20 m'], ['Optrede / antrede', `${ST.n} × ${fmt(ZD / ST.n * 1000)} mm / ${fmt((ST.b - ST.top) / (ST.n - 1) * 1000)} mm`], ['Panjang datar', `${fmt(Math.abs(ST.b - ST.top), 1)} m + bordes 1,3 m`], ['Jarak dari tepi platform', '20 cm (bebas sayap kolom WF 250), bordes menyambung ke tepi'], ['Sisa lebar void samping', '±4,6 m (dari 6 m)'], ['Asal', 'usulan, tidak ada di PDF']], src: 'Keputusan Bam (usulan)'},
     rail: {p: 'Railing 1,1 m + toe board', mat: 'Pipa baja 2 baris + tiang @1,5 m + toe board kuning 12 cm', rows: [['Panjang', `${fmt((G.rail?.runs || []).reduce((a, [x0, y0, x1, y1]) => a + Math.hypot(x1 - x0, y1 - y0), 0))} m di tepi void`], ['Asal', 'usulan keselamatan, tidak ada di PDF'], ['Tampil', 'bisa dimatikan (tombol Railing)']], src: 'Asumsi tampilan'},
   }[k];
