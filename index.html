@@ -244,11 +244,25 @@ let rng = 1; const rnd = () => (rng = (rng * 16807) % 2147483647) / 2147483647;
 const GUD = {depan: {nama: 'Gudang Depan', no: 2}, belakang: {nama: 'Gudang Belakang', no: 1}};
 const BT = 3.0, HOL = 0.12, DECK_T = 0.025, ZD = BT + HOL + DECK_T, TOS = BT;   // atas balok +3,00 · hollo 6x12 berdiri di atas balok · Mega Deck di atas hollo
 const EAVE = 6.97, RIDGE = 9.87, OVER = 0.9;
-const AISLE = {depan: [[0, 9, 71, 14], [29, 14, 35, 23], [65, 14, 71, 23]], belakang: [[0, 18, 59, 23]]};   // = void akses jalan ALT 3.1
-const STAIRS = {depan: {E: 9}, belakang: {E: 18}};   // tangga usulan di dalam void, sejajar tepi void (lantai di sisi y < E)
-let ST = null;
-const mkStair = E => ({E, y0: E + .06, y1: E + 1.26, xl0: 1.0, xl1: 2.3, xb: 2.3 + 4.6, n: 17});
-const DAKNPC = {depan: [[[6, 4.5], [27, 4.5]], [[40, 5], [62, 5]]], belakang: [[[8, 15], [55, 15]], [[32, 2], [32, 11]]]};
+const AISLE = {depan: [[0, 9, 71, 14], [29, 0, 35, 9], [65, 0, 71, 9]], belakang: [[0, 0, 59, 5]]};   // = void akses jalan ALT 3.1 (y model = 23 − y denah PDF)
+const STAIRS = {depan: {E: 14, s: -1}, belakang: {E: 5, s: -1}};   // tangga usulan di dalam void, sejajar tepi void; s=-1: lantai di sisi y > E
+let ST = null, STS = [];
+// tangga usulan (koordinat model): [sumbu lari, garis tepi platform E, sisi s (+1: tangga di sisi koordinat > E), bordes l0–l1, kaki b]
+const STAIR_DEF = {depan: [['x', 14, -1, 1.0, 2.3, 6.9, 'Platform utama'], ['y', 29, 1, .2, 1.5, 6.1, 'Platform terpisah 1 (portal 0–29 m)'], ['y', 65, 1, .2, 1.5, 6.1, 'Platform terpisah 2 (portal 35–65 m)']],
+  belakang: [['x', 5, -1, 1.0, 2.3, 6.9, 'Platform utama']]};
+const SG = .20;   // jarak tangga dari garis tepi: bebas dari sayap kolom WF 250 (±12,5 cm) + 7,5 cm
+const mkS = (ax, E, s, l0, l1, b, nama) => { const a1 = E + s * SG, a2 = E + s * (SG + 1.2), v0 = Math.min(a1, a2), v1 = Math.max(a1, a2), dir = Math.sign(b - l1) || 1, e2 = E + s * .02;
+  return {ax, E, s, nama, v0, v1, lv0: Math.min(e2, s > 0 ? v1 : v0), lv1: Math.max(e2, s > 0 ? v1 : v0), vo: s > 0 ? v1 : v0, vi: s > 0 ? v0 : v1, ve: e2, l0, l1, b, dir, top: dir > 0 ? l1 : l0, far: dir > 0 ? l0 : l1, ulo: Math.min(l0, b), uhi: Math.max(l1, b), n: 17}; };
+const UV = (st, x, y) => st.ax === 'x' ? [x, y] : [y, x];
+const XYs = (st, u, v) => st.ax === 'x' ? [u, v] : [v, u];
+const stairAt = (x, y) => STS.find(st => { const [u, v] = UV(st, x, y), land = u >= st.l0 && u <= st.l1;
+  return (land ? v > st.lv0 - .02 && v < st.lv1 + .02 : v > st.v0 - .02 && v < st.v1 + .02) && u > st.ulo - (st.dir < 0 ? .3 : 0) && u < st.uhi + (st.dir > 0 ? .3 : 0); });
+const mkStair = (E, s = 1) => { const y0 = s > 0 ? E + .06 : E - 1.26, y1 = s > 0 ? E + 1.26 : E - .06; return {E, s, y0, y1, yo: s > 0 ? y1 : y0, yi: s > 0 ? y0 : y1, xl0: 1.0, xl1: 2.3, xb: 2.3 + 4.6, n: 17}; };
+const flipGD = D => { const f = y => +(D.W - y).toFixed(3), srt = a => a.map(f).sort((u, v) => u - v);
+  D.ycol = srt(D.ycol); D.wf200_L = srt(D.wf200_L); D.hollo = srt(D.hollo); for (const k of ['induk', 'anak', 'hol']) D[k] = D[k].map(([x0, y0, x1, y1]) => [x0, f(y0), x1, f(y1)]);
+  D.voids = D.voids.map(([a, b, c, d]) => [a, f(d), c, f(b)]); return D; };
+const FY = v => +(23 - v).toFixed(2);   // label: kembali ke koordinat denah PDF (dari atas denah)
+const DAKNPC = {depan: [[[6, 18.5], [27, 18.5]], [[40, 18], [62, 18]]], belakang: [[[8, 8], [55, 8]], [[32, 21], [32, 12]]]};
 const inV = (x, y, V, m = 0) => V.some(([a, b, c, d]) => x > a - m && x < c + m && y > b - m && y < d + m);
 function subRects(r, V) { let out = [r]; for (const [a, b, c, d] of V) { const nx = []; for (const [x0, y0, x1, y1] of out) { if (c <= x0 || a >= x1 || d <= y0 || b >= y1) { nx.push([x0, y0, x1, y1]); continue; }
   if (a > x0) nx.push([x0, y0, a, y1]); if (c < x1) nx.push([c, y0, x1, y1]); const i0 = Math.max(x0, a), i1 = Math.min(x1, c); if (b > y0) nx.push([i0, y0, i1, b]); if (d < y1) nx.push([i0, d, i1, y1]); } out = nx; } return out; }
@@ -437,7 +451,7 @@ const PV = p => [p.x + L / 2, W / 2 - p.z];
 function buildDak() {
   disposeGroup(gDak); for (const k of Object.keys(G)) if (k !== 'kolom_ex') delete G[k];
   const V = D.voids, W2 = 'WF 200x100x5.5x8', W25 = 'WF 250x125x6x9', key = (x0, x1, o = 0) => Math.min(x0, x1) + o;
-  ST = mkStair(STAIRS[S.gd].E);
+  STS = STAIR_DEF[S.gd].map(d => mkS(...d)); ST = STS[0];
   // balok utama WF 250 dan balok anak WF 200: atas baja rata +3,00 (posisi = vektor PDF)
   instGroup('induk', D.induk.map(([x0, y0, x1, y1]) => ({prof: W25, a: PW(x0, y0, BT), b: PW(x1, y1, BT), key: key(x0, x1, y0 === y1 ? 0 : .3)})), gDak);
   instGroup('anak', D.anak.map(([x0, y0, x1, y1]) => ({prof: W2, a: PW(x0, y0, BT), b: PW(x1, y1, BT), key: key(x0, x1, y0 === y1 ? .1 : .4)})), gDak);
@@ -494,20 +508,25 @@ function buildDak() {
     sc.frustumCulled = false; gDak.add(sc); SEKRUP = sc; SEKRUP.userData.n = pts.length; }
   const bar = (arr, A, B, th = .05, k = 1, mat = MATS.tangga) => { const me = new THREE.Mesh(new THREE.BoxGeometry(1, th, th), mat); const dir = B.clone().sub(A); me.position.copy(A).add(B).multiplyScalar(.5); me.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.clone().normalize()); me.scale.x = dir.length(); me.userData.key = k; arr.push(me); };
   // tangga usulan: di dalam void, naik ke arah x kecil, bordes di ujung atas, masuk ke dak lewat celah railing
-  const tg = [], s = ST, run = s.xb - s.xl1, tr = new THREE.BoxGeometry(run / (s.n - 1) + .02, .04, s.y1 - s.y0 - .08);
-  for (let i = 0; i < s.n - 1; i++) { const x = s.xb - (i + .5) * run / (s.n - 1), z = (i + 1) * ZD / s.n; const me = new THREE.Mesh(tr, MATS.tangga); me.position.copy(PW(x, (s.y0 + s.y1) / 2, z - .02)); me.userData.key = i * .01; tg.push(me); }
-  { const me = new THREE.Mesh(new THREE.BoxGeometry(s.xl1 - s.xl0, .05, s.y1 - s.y0), MATS.tangga); me.position.copy(PW((s.xl0 + s.xl1) / 2, (s.y0 + s.y1) / 2, ZD - .025)); me.userData.key = .3; tg.push(me);
-    for (const x of [s.xl0 + .05, s.xl1 - .05]) for (const y of [s.y0 + .05, s.y1 - .05]) bar(tg, PW(x, y, 0), PW(x, y, ZD - .05), .1, .2); }
-  for (const y of [s.y0 + .03, s.y1 - .03]) { bar(tg, PW(s.xb, y, 0), PW(s.xl1, y, ZD), .18, .2); }
-  bar(tg, PW(s.xb, s.y1, 1.0), PW(s.xl1, s.y1, ZD + 1.0), .045, .3); bar(tg, PW(s.xl1, s.y1, ZD + 1.1), PW(s.xl0, s.y1, ZD + 1.1), .045, .3); bar(tg, PW(s.xl0, s.y1, ZD + 1.1), PW(s.xl0, s.y0, ZD + 1.1), .045, .3);
-  for (const [x, y] of [[s.xb, s.y1], [s.xl1, s.y1], [s.xl0, s.y1], [s.xl0, s.y0]]) bar(tg, PW(x, y, x === s.xb ? 0 : ZD), PW(x, y, (x === s.xb ? 0 : ZD) + 1.1), .045, .3);
+  const tg = [], s = ST;
+  for (const st of STS) {
+    const SP = (u, v, h) => PW(...XYs(st, u, v), h), run = Math.abs(st.b - st.top), vm = (st.v0 + st.v1) / 2, wv = st.v1 - st.v0, du = run / (st.n - 1) + .02;
+    const tr = st.ax === 'x' ? new THREE.BoxGeometry(du, .04, wv - .08) : new THREE.BoxGeometry(wv - .08, .04, du), k0 = st.ulo * .01;
+    for (let i = 0; i < st.n - 1; i++) { const u = st.b - st.dir * (i + .5) * run / (st.n - 1), z = (i + 1) * ZD / st.n; const me = new THREE.Mesh(tr, MATS.tangga); me.position.copy(SP(u, vm, z - .02)); me.userData.key = k0 + i * .01; tg.push(me); }
+    const lw = Math.abs(st.l1 - st.l0), lwv = st.lv1 - st.lv0, lvm = (st.lv0 + st.lv1) / 2, lg = st.ax === 'x' ? new THREE.BoxGeometry(lw, .05, lwv) : new THREE.BoxGeometry(lwv, .05, lw);
+    { const me = new THREE.Mesh(lg, MATS.tangga); me.position.copy(SP((st.l0 + st.l1) / 2, lvm, ZD - .025)); me.userData.key = k0 + .3; tg.push(me); }
+    for (const u of [st.l0 + .05, st.l1 - .05]) for (const v of [st.v0 + .05, st.v1 - .05]) bar(tg, SP(u, v, 0), SP(u, v, ZD - .05), .1, k0 + .2);
+    for (const v of [st.v0 + .03, st.v1 - .03]) bar(tg, SP(st.b, v, 0), SP(st.top, v, ZD), .18, k0 + .2);
+    bar(tg, SP(st.b, st.vo, 1.0), SP(st.top, st.vo, ZD + 1.0), .045, k0 + .3); bar(tg, SP(st.top, st.vo, ZD + 1.1), SP(st.far, st.vo, ZD + 1.1), .045, k0 + .3); bar(tg, SP(st.far, st.vo, ZD + 1.1), SP(st.far, st.ve, ZD + 1.1), .045, k0 + .3);
+    for (const [u, v] of [[st.b, st.vo], [st.top, st.vo], [st.far, st.vo], [st.far, st.ve]]) { const h0 = u === st.b ? 0 : ZD; bar(tg, SP(u, v, h0), SP(u, v, h0 + 1.1), .045, k0 + .3); }
+  }
   objGroup('tangga', tg);
   // railing usulan 1,1 m + toe board kuning di tepi void yang berbatasan lantai (celah di bordes tangga)
   const rl = [], runs = [], toe = new THREE.MeshStandardMaterial({color: '#f2c200', roughness: .6});
   for (const [a, b, c, d] of V) for (const [x0, y0, x1, y1, nx, ny] of [[a, b, c, b, 0, -1], [a, d, c, d, 0, 1], [a, b, a, d, -1, 0], [c, b, c, d, 1, 0]]) {
     const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / .25)); let cur = null;
     for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, mx = x0 + (x1 - x0) * (t0 + t1) / 2, my = y0 + (y1 - y0) * (t0 + t1) / 2, ox = mx + nx * .15, oy = my + ny * .15;
-      const gap = Math.abs(my - s.E) < .01 && mx > s.xl0 && mx < s.xl1;
+      const gap = STS.some(st => { const [u_, v_] = UV(st, mx, my); return Math.abs(v_ - st.E) < .01 && u_ > st.l0 && u_ < st.l1; });
       const ok = !gap && ox > .05 && ox < L - .05 && oy > .05 && oy < W - .05 && !inV(ox, oy, V);
       if (ok) { if (!cur) cur = [x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0]; cur[2] = x0 + (x1 - x0) * t1; cur[3] = y0 + (y1 - y0) * t1; } else if (cur) { runs.push(cur); cur = null; } }
     if (cur) runs.push(cur); }
@@ -523,8 +542,9 @@ function buildDak() {
   for (const k in G) { const gr = G[k]; gr.span = Math.max(1, gr.items.length * .12); }
   buildChips(); buildLegend(); applyOpt();
   const colOb = COLS.map(([x, y]) => [x - .2, y - .2, x + .2, y + .2]);
-  OBST.g = colOb.concat([[s.xl0 - .05, s.y0 - .05, s.xl1 + .05, s.y1 + .05]]);   // kaki bordes
-  VOB = V.flatMap(v => subRects([v[0] - .05, v[1] - .05, v[2] + .05, v[3] + .05], [[s.xl0, s.E - .2, s.xb + .4, s.y1 + .02]]));
+  const RB = (st, u0, v0, u1, v1) => { const [a, b] = XYs(st, Math.min(u0, u1), Math.min(v0, v1)), [c, d] = XYs(st, Math.max(u0, u1), Math.max(v0, v1)); return [a, b, c, d]; };
+  OBST.g = colOb.concat(STS.map(st => RB(st, st.l0 - .05, st.v0 - .05, st.l1 + .05, st.v1 + .05)));   // kaki bordes (di bawah bordes)   // kaki bordes
+  VOB = V.flatMap(v => subRects([v[0] - .05, v[1] - .05, v[2] + .05, v[3] + .05], STS.map(st => RB(st, st.l0, Math.min(st.E - .2 * st.s, st.lv0 - .02), st.l1, Math.max(st.E - .2 * st.s, st.lv1 + .02)))));
   OBST.d = colOb.concat(VOB);
 }
 function applyOpt() { for (const k of ['skur', 'tepi', 'rail']) { const gr = G[k]; if (gr) for (const m of gr.meshes) m.visible = OPT[k]; const b = $('#o_' + k); if (b) b.setAttribute('aria-pressed', OPT[k]); } $$('.lg').forEach(b => b.style.display = (OPT[b.dataset.g] === false ? 'none' : '')); }
@@ -535,7 +555,7 @@ function buildProps() {
   disposeGroup(gProp); rng = S.gd === 'depan' ? 7 : 11; const ai = AISLE[S.gd], lo = (D.voids || []).length ? D.voids : ai;
   const spots = {g: [], d: []};
   for (let x = 1.6; x < L - 1.2; x += 1.45) for (let y = 1.0; y < W - .8; y += 1.35) {
-    if (x < ST.xb + 1.5 && y > ST.E - 1 && y < ST.y1 + 1.5) continue;
+    if (STS.some(st => { const [u_, v_] = UV(st, x, y); return u_ > st.ulo - 1.5 && u_ < st.uhi + 1.5 && v_ > st.v0 - 1.5 && v_ < st.v1 + 1.5; })) continue;
     const nearCol = COLS.some(([cx, cy]) => Math.abs(cx - x) < 1.0 && Math.abs(cy - y) < .9);
     if (!nearCol && !inRects(x, y, ai, .7) && rnd() < .62) spots.g.push([x, y, 1 + (rnd() * 3 | 0)]);
     if (!nearCol && !inRects(x, y, lo, .7) && rnd() < .5) spots.d.push([x, y, 1 + (rnd() * 3 | 0)]); }
@@ -641,7 +661,7 @@ function buildNPC() {
   const a = AISLE[S.gd], ym = (a[0][1] + a[0][3]) / 2, xc = a[1] ? (a[1][0] + a[1][2]) / 2 : L * .7, xe = a[1] ? 1.5 : 1.5, ye = a[1] ? ym - 1.6 : a[0][1] - 1.6;
   const defs = [
     {c: {vest: 0xff7a1a, hat: 0xffd21f, shirt: 0x39424a}, path: [[4, ym - 1.2], [L - 6, ym - 1.2]], v: 1.25, h: 0},
-    {c: {vest: 0xd7ff3a, hat: 0xf7f7f4, shirt: 0x24303a}, path: a[1] ? [[xc - 1, W - 1.5], [xc - 1, ym + 1.6]] : [[xc, 1.5], [xc, ye]], v: 1.05, h: 0},
+    {c: {vest: 0xd7ff3a, hat: 0xf7f7f4, shirt: 0x24303a}, path: a[1] ? [[xc - 1, 1.5], [xc - 1, ym - 1.6]] : [[xc, W - 1.5], [xc, a[0][3] + 1.6]], v: 1.05, h: 0},
     {c: {vest: 0xff7a1a, hat: 0x2e7bff, shirt: 0x4a3a30}, path: [[L * .6, ym + 1.3], [L * .25, ym + 1.3]], v: 1.35, h: 0},
     {c: {vest: 0xd7ff3a, hat: 0xffd21f, shirt: 0x2c3238}, path: DAKNPC[S.gd][0], v: 1.1, h: ZD, dak: true},
     {c: {vest: 0xff7a1a, hat: 0xf7f7f4, shirt: 0x39424a}, path: DAKNPC[S.gd][1], v: .95, h: ZD, dak: true}];
@@ -702,15 +722,15 @@ function buildChips() { $('#chips').innerHTML = ''; STAGES.forEach(s => { const 
 function specRows(k) {
   const NA = 'tidak tercantum di PDF', gr = G[k], c = D.count, P = D.panjang, xs = D.xcol, yc = D.ycol;
   const r = {
-    kolom_ex: {p: 'WF 250×125×6×9', mat: 'Kolom gudang lama (Potongan A-A: "KOLOM WF250"), naik sampai atap', rows: [['Jumlah', `${xs.length * yc.length} kolom (${xs.length} as × ${yc.length})`], ['As melintang', yc.map(v => fmt(v, v % 1 ? 1 : 0)).join(' · ') + ' m'], ['Peran', 'menumpu balok utama dak di +3,00'], ['Pondasi existing', NA]], src: 'Pot. A-A, B-B ALT 3.1'},
-    induk: {p: 'WF 250×125×6×9', mat: 'Baja profil WF (mutu tidak tercantum)', rows: [['Batang', `${fmt(c.WF250)} segmen antar kolom · ${fmt(P.WF250)} m`], ['Memanjang', `di as ${D.ycol.slice(1, -1).map(v => fmt(v)).join(' · ')} m`], ['Melintang', `di setiap as kolom (${D.xcol.length - 2} as)`], ['Elevasi', 'atas balok +3,00'], ['Tepi void', 'balok utama mengelilingi void']], src: 'Renc. dak mezzanine · keterangan "BALOK UTAMA WF 250"'},
-    anak: {p: 'WF 200×100×5,5×8', mat: 'Baja profil WF (mutu tidak tercantum)', rows: [['Batang', `${fmt(c.WF200)} segmen · ${fmt(P.WF200)} m`], ['Melintang', `${D.wf200_T.length} garis, jarak 2,0 m (1,67 m di bentang ujung 5 m)`], ['Memanjang', `di as ${D.wf200_L.map(v => fmt(v, v % 1 ? 1 : 0)).join(' · ')} m`], ['Atas', 'rata atas balok utama +3,00']], src: 'Renc. dak mezzanine · keterangan "BALOK ANAK WF 200"'},
+    kolom_ex: {p: 'WF 250×125×6×9', mat: 'Kolom gudang lama (Potongan A-A: "KOLOM WF250"), naik sampai atap', rows: [['Jumlah', `${xs.length * yc.length} kolom (${xs.length} as × ${yc.length})`], ['As melintang (dari atas denah)', yc.map(FY).sort((u, v) => u - v).map(v => fmt(v, v % 1 ? 1 : 0)).join(' · ') + ' m'], ['Peran', 'menumpu balok utama dak di +3,00'], ['Pondasi existing', NA]], src: 'Pot. A-A, B-B ALT 3.1'},
+    induk: {p: 'WF 250×125×6×9', mat: 'Baja profil WF (mutu tidak tercantum)', rows: [['Batang', `${fmt(c.WF250)} segmen antar kolom · ${fmt(P.WF250)} m`], ['Memanjang', `di as ${D.ycol.slice(1, -1).map(FY).sort((u, v) => u - v).map(v => fmt(v)).join(' · ')} m (dari atas denah)`], ['Melintang', `di setiap as kolom (${D.xcol.length - 2} as)`], ['Elevasi', 'atas balok +3,00'], ['Tepi void', 'balok utama mengelilingi void']], src: 'Renc. dak mezzanine · keterangan "BALOK UTAMA WF 250"'},
+    anak: {p: 'WF 200×100×5,5×8', mat: 'Baja profil WF (mutu tidak tercantum)', rows: [['Batang', `${fmt(c.WF200)} segmen · ${fmt(P.WF200)} m`], ['Melintang', `${D.wf200_T.length} garis, jarak 2,0 m (1,67 m di bentang ujung 5 m)`], ['Memanjang', `di as ${D.wf200_L.map(FY).sort((u, v) => u - v).map(v => fmt(v, v % 1 ? 1 : 0)).join(' · ')} m (dari atas denah)`], ['Atas', 'rata atas balok utama +3,00']], src: 'Renc. dak mezzanine · keterangan "BALOK ANAK WF 200"'},
     hollo: {p: 'Hollo 6×12 (60×120 mm)', mat: 'Baja hollow galvanis, berdiri di atas balok; tebal tidak tercantum di PDF', rows: [['Garis', `${D.hollo.length} garis memanjang, jarak ±0,60 m (judul PDF: jarak rangka 60 cm)`], ['Panjang total', `${fmt(P.HOLLO)} m (${fmt(c.HOLLO)} segmen antar as kolom)`], ['Bentang', '2,0 m antar balok anak melintang'], ['Tinggi', `+3,00 → +${fmt(BT + HOL, 2)}`]], src: 'Renc. dak · "ISIAN RANGKA HOLLO 6x12"'},
     deck: {p: 'Mega Deck 1,2 mm', mat: 'Panel lantai baja interlock (clip-lock), grey doff, di atas rangka hollo', rows: [['Luas', `${fmt(dakArea())} m² (dari kode, dikurangi void)`], ['Arah panel', 'melintang hollo (sambungan tiap 20 cm)'], ['Lantai jadi', `±+${fmt(ZD, 2)} (asumsi tebal panel ${fmt(DECK_T * 1000)} mm)`], ['Void akses jalan', `${D.voids.length} void · ${fmt(L * W - dakArea())} m² tanpa lantai`]], src: 'Renc. akses jalan · "ALAS MEGADECK 1,2mm (ATAS RANGKA HOLLO 6x12)"'},
     skur: {p: 'WF 150×75×5×7', mat: 'Skur di kepala kolom, dua arah; profil dipilih Bam (PDF tidak mencantumkan profil)', rows: [['Jumlah', `${fmt(gr?.count || 0)} skur`], ['Bentuk', 'dari muka kolom 0,25 m di bawah soffit balok ke soffit balok 0,54 m dari as kolom'], ['Profil', 'asumsi WF 150 (pilihan Bam)'], ['Tampil', 'bisa dimatikan (tombol Skur)']], src: 'Potongan A-A / B-B ALT 3.1'},
     tepi: {p: 'WF 200×100×5,5×8', mat: 'Balok tepi usulan di garis dinding y 0 dan 23 m', rows: [['Jumlah', `${fmt(gr?.count || 0)} segmen`], ['Alasan', 'di PDF balok anak melintang menjorok 3 m tanpa balok tepi'], ['Asal', 'usulan, tidak ada di PDF']], src: 'Keputusan Bam (usulan)'},
     sambung: {p: 'Pelat sambung + baut', mat: 'Fin plate 8 mm (2 baut) di ujung balok anak, end plate 12 mm (6 baut) balok utama–kolom', rows: [['Pelat', `${fmt(gr?.count || 0)} buah`], ['Baut', `${fmt(gr?.nb || 0)} buah`], ['Ukuran baut', 'asumsi M16, tidak tercantum di PDF']], src: 'Asumsi detail (usulan)'},
-    tangga: {p: 'Tangga baja + bordes', mat: 'Tangga lurus di tepi void, bordes 1,3 × 1,2 m, railing 1,1 m', rows: [['Lebar', '1,20 m'], ['Optrede', `${ST.n} × ${fmt(ZD / ST.n * 1000)} mm`], ['Panjang datar', `${fmt(ST.xb - ST.xl1, 1)} m + bordes`], ['Asal', 'usulan, tidak ada di PDF']], src: 'Asumsi tampilan'},
+    tangga: {p: 'Tangga baja + bordes', mat: `${STS.length} tangga lurus di dalam void, menempel tepi platform; bordes 1,3 × 1,2 m, railing 1,1 m`, rows: [['Jumlah', `${STS.length} tangga: ` + STS.map(st => st.nama).join(' · ')], ['Lebar', '1,20 m'], ['Optrede / antrede', `${ST.n} × ${fmt(ZD / ST.n * 1000)} mm / ${fmt((ST.b - ST.top) / (ST.n - 1) * 1000)} mm`], ['Panjang datar', `${fmt(Math.abs(ST.b - ST.top), 1)} m + bordes 1,3 m`], ['Jarak dari tepi platform', '20 cm (bebas sayap kolom WF 250), bordes menyambung ke tepi'], ['Sisa lebar void samping', '±4,6 m (dari 6 m)'], ['Asal', 'usulan, tidak ada di PDF']], src: 'Keputusan Bam (usulan)'},
     rail: {p: 'Railing 1,1 m + toe board', mat: 'Pipa baja 2 baris + tiang @1,5 m + toe board kuning 12 cm', rows: [['Panjang', `${fmt((G.rail?.runs || []).reduce((a, [x0, y0, x1, y1]) => a + Math.hypot(x1 - x0, y1 - y0), 0))} m di tepi void`], ['Asal', 'usulan keselamatan, tidak ada di PDF'], ['Tampil', 'bisa dimatikan (tombol Railing)']], src: 'Asumsi tampilan'},
   }[k];
   if (r) r.stat = []; return r;
@@ -770,17 +790,19 @@ const keys = {f: 0, b: 0, l: 0, r: 0, run: 0}, joy = {x: 0, y: 0};
 let yaw = 0, pitch = 0, camYaw = 0, camPitch = .28, camDist = 4.4;
 const me = {x: 8, y: 11.5, h: 0, foot: 0, head: 0, phase: 0, speed: 0};
 const dakOn = () => S.dak && S.tlT >= TL_TOTAL - 1.4;
-function inStair(x, y) { return ST && y > ST.y0 - .02 && y < ST.y1 && x > ST.xl0 && x < ST.xb + .3; }
+function inStair(x, y) { return !!stairAt(x, y); }
 function solve(o) {
-  const r = .3, on = dakOn(), up = o.h > 1.5, Wl = [], B = up ? OBST.d : OBST.g, s = ST;
-  if (on && inStair(o.x, o.y)) Wl.push([s.xl0, s.y1, s.xb, s.y1], [s.xl0, s.y0, s.xl0, s.y1], ...(o.x > s.xl1 + .05 && o.h > .3 ? [[s.xl1, s.y0, s.xb, s.y0]] : []));
+  const r = .3, on = dakOn(), up = o.h > 1.5, Wl = [], B = up ? OBST.d : OBST.g, sa = on ? stairAt(o.x, o.y) : null;
+  if (sa) { const sg = (u0, v0, u1, v1) => [...XYs(sa, u0, v0), ...XYs(sa, u1, v1)], [u] = UV(sa, o.x, o.y), onRun = sa.dir > 0 ? u > sa.l1 + .05 : u < sa.l0 - .05;
+    Wl.push(sg(sa.far, sa.vo, sa.b, sa.vo), sg(sa.far, sa.lv0, sa.far, sa.lv1), ...(onRun && o.h > .3 ? [sg(sa.top, sa.vi, sa.b, sa.vi)] : [])); }
   for (let it = 0; it < 2; it++) {
     for (const [a, b, c, d] of Wl) { const vx = c - a, vy = d - b, L2 = vx * vx + vy * vy, t = clamp(((o.x - a) * vx + (o.y - b) * vy) / L2), qx = a + vx * t, qy = b + vy * t, dx = o.x - qx, dy = o.y - qy, dd = Math.hypot(dx, dy); if (dd < r && dd > 1e-6) { o.x = qx + dx / dd * r; o.y = qy + dy / dd * r; } }
-    if (!(on && inStair(o.x, o.y) && o.h > .05)) for (const [x0, y0, x1, y1] of B) { const qx = clamp(o.x, x0, x1), qy = clamp(o.y, y0, y1), dx = o.x - qx, dy = o.y - qy, dd = Math.hypot(dx, dy);
+    if (!(sa && inStair(o.x, o.y) && o.h > .05)) for (const [x0, y0, x1, y1] of B) { const qx = clamp(o.x, x0, x1), qy = clamp(o.y, y0, y1), dx = o.x - qx, dy = o.y - qy, dd = Math.hypot(dx, dy);
       if (dd < r) { if (dd > 1e-6) { o.x = qx + dx / dd * r; o.y = qy + dy / dd * r; } else { const e = [o.x - x0, x1 - o.x, o.y - y0, y1 - o.y], m = Math.min(...e); if (m === e[0]) o.x = x0 - r; else if (m === e[1]) o.x = x1 + r; else if (m === e[2]) o.y = y0 - r; else o.y = y1 + r; } } }
   }
   o.x = clamp(o.x, .45, L - .45); o.y = clamp(o.y, .45, W - .45);
-  if (on && inStair(o.x, o.y) && (o.h > .05 || o.x > s.xb - .6)) o.h = o.x <= s.xl1 ? ZD : clamp(ZD * (s.xb - o.x) / (s.xb - s.xl1), 0, ZD);
+  const st = on ? stairAt(o.x, o.y) : null;
+  if (st) { const [u] = UV(st, o.x, o.y); if (o.h > .05 || Math.abs(u - st.b) < .6) { const land = st.dir > 0 ? u <= st.l1 : u >= st.l0; o.h = land ? ZD : clamp(ZD * (st.b - u) / (st.b - st.top), 0, ZD); } else o.h = 0; }
   else o.h = on && up ? ZD : 0;
 }
 function setNav(k) {
@@ -790,7 +812,7 @@ function setNav(k) {
     $('#hint').textContent = 'Seret untuk memutar · gulir/cubit untuk zoom · ketuk batang untuk spek.'; return; }
   if (prev === 'orbit') { me.x = 7.5; me.y = (AISLE[S.gd][0][1] + AISLE[S.gd][0][3]) / 2; me.h = 0; me.foot = 0; yaw = -Math.PI / 2; pitch = 0; camYaw = yaw; me.head = yaw; closeCard(); setAN(false); }
   camera.fov = k === 'walk' ? 68 : 55; camera.updateProjectionMatrix(); meA.g.visible = k === 'third';
-  $('#hint').textContent = 'WASD / joystick berjalan · seret melihat · Shift berlari · tangga usulan di ujung void dekat pintu (x 2–7 m) naik ke dak.';
+  $('#hint').textContent = 'WASD / joystick berjalan · seret melihat · Shift berlari · 3 tangga usulan: dekat pintu (ke platform utama) dan di 2 void samping (ke 2 platform terpisah).';
 }
 $$('#nav .b').forEach(b => b.onclick = () => setNav(b.dataset.n));
 const KM = {KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run'};
@@ -864,12 +886,12 @@ function afterIntro() { if (QS.get('auto') !== '0') playTL(0); }
 
 /* ---------- mulai ---------- */
 fetch('alt31.json').then(r => { if (!r.ok) throw new Error('alt31.json ' + r.status); return r.json(); }).then(J => {
-  DATA = J; DATA.sections['HOLLO 60x120'] = {kind: 'R', d: .12, bf: .06, t: .002, kg: 0}; LDP = Math.max(LDP, .6);
+  DATA = J; for (const g in DATA.gd) flipGD(DATA.gd[g]); DATA.sections['HOLLO 60x120'] = {kind: 'R', d: .12, bf: .06, t: .002, kg: 0}; LDP = Math.max(LDP, .6);
   rebuild(true);
   READY = true; requestAnimationFrame(frame);
   if (QS.get('sap') === '0') afterIntro();
 }).catch(e => { const p = $('#ldP'); if (p) { p.textContent = 'Gagal memuat data: ' + e.message; p.style.color = '#e9a23b'; } });
-window.__app = {get FPS() { return FPS && FPS.log; }, get SEKRUP() { return SEKRUP && SEKRUP.userData.n; }, get LAMPU() { return LAMPU && LAMPU.n; }, S, G, OPT, applyOpt, get D() { return D; }, get ST() { return ST; }, get VOB() { return VOB; }, setDak, setHL, setAN, playTL, applyTL, setNav, openCard, closeCard, flyTo, me, MATS, camera, controls, get TL_TOTAL() { return TL_TOTAL; }, get STAGES() { return STAGES; }, get frames() { return frames; }, rebuild, set(k, v) { if (k === 'yaw') yaw = v; if (k === 'pitch') pitch = v; if (k === 'camYaw') camYaw = v; if (k === 'fx') FX = v; }, PW, get L() { return L; }, get W() { return W; }};
+window.__app = {solve, get STS() { return STS; }, gProp, gEx, gExC, scene, get NPC() { return NPC; }, get FPS() { return FPS && FPS.log; }, get SEKRUP() { return SEKRUP && SEKRUP.userData.n; }, get LAMPU() { return LAMPU && LAMPU.n; }, S, G, OPT, applyOpt, get D() { return D; }, get ST() { return ST; }, get VOB() { return VOB; }, setDak, setHL, setAN, playTL, applyTL, setNav, openCard, closeCard, flyTo, me, MATS, camera, controls, get TL_TOTAL() { return TL_TOTAL; }, get STAGES() { return STAGES; }, get frames() { return frames; }, rebuild, set(k, v) { if (k === 'yaw') yaw = v; if (k === 'pitch') pitch = v; if (k === 'camYaw') camYaw = v; if (k === 'fx') FX = v; }, PW, get L() { return L; }, get W() { return W; }};
 
 </script>
 </body>
