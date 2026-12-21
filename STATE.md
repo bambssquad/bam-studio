@@ -8,3 +8,6 @@
 - Lagu: song_analyze.py (grid onset) → P, P0, drop d; comp/snd memakai d (KIG tetap konstanta manual).
 - DWG: dwg2dxf tidak tersedia; membangun LibreDWG dari sumber diblokir mode auto → DWG minta DXF/PDF.
 - Asumsi default: lahan kosong bila tanpa eksisting; lagu default = lagu promo mykasir; konteks sintetis bila tanpa OSM.
+- Uji ujung-ke-ujung contoh 18 × 36: ekstrak → bake → web → galeri → film (DPR 1, 96,9 dtk, −13,9 LUFS) → hero → rilis staging; clone segar branch + bootstrap + run.sh berhasil.
+- Intro SAP: teks KIG bawaan diganti teks proyek di comp.py. Master audio dibatasi limiter (puncak ≈ −0,8 dBTP).
+- run.sh: server lokal dijalankan sebagai job biasa (pipe tidak menggantung), render menunggu PID worker saja.

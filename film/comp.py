@@ -197,6 +197,6 @@ if __name__=='__main__':
     json.dump({'D':D,'marks':marks,'K':K,'S0':S0,'P':BP,'P0':BP0,'d':DD,'TD1':TD1,'TD2':TD2},open('sched.json','w'))
     if len(sys.argv)>1 and sys.argv[1]=='info': raise SystemExit
     subprocess.run(['python3',f'{HERE}/snd2.py'],check=True)
-    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','snd2.wav','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','slow','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-af','loudnorm=I=-14:TP=-1.0:LRA=9','-ar','48000','-movflags','+faststart','-shortest','film_1080.mp4'],stdin=subprocess.PIPE)
+    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','snd2.wav','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','slow','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-af','loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.87:level=false','-ar','48000','-movflags','+faststart','-shortest','film_1080.mp4'],stdin=subprocess.PIPE)
     for im in frames(): ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait(); print('selesai')

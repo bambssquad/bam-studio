@@ -7,7 +7,7 @@ ENG=$(cd "$(dirname "$0")" && pwd); PROJ=$(realpath "${1:?folder proyek}"); shif
 SLUG=$(node -e "console.log(require('$PROJ/project.json').meta?.slug||'gudang')"); OUT=${OUT:-$ENG/out/$SLUG}; PORT=${PORT:-8150}; mkdir -p "$OUT/film/fr" "$PROJ/in"
 log() { printf '\n== %s %s\n' "$(date +%H:%M:%S)" "$*"; }
 has() { [[ " $STAGES " == *" $1 "* ]]; }
-serve() { pkill -f "http.server $PORT" 2>/dev/null; (cd "$OUT/dist" && nohup python3 -m http.server $PORT >/dev/null 2>&1 &); sleep 1; }
+serve() { pkill -f "http.server $PORT" 2>/dev/null; (cd "$OUT/dist" && exec python3 -m http.server $PORT) </dev/null >/dev/null 2>&1 & SRV=$!; sleep 1; }
 build() { (cd "$ENG/app" && ./build.sh "$PROJ" txt >/dev/null) || { echo "BUILD GAGAL"; exit 1; }; rm -rf "$OUT/dist"; cp -r "$ENG/app/dist" "$OUT/dist"; python3 "$ENG/tools/landing.py" "$PROJ" "$OUT/dist"; }
 if has ekstrak; then log "ekstrak masukan"
   ls "$PROJ"/in/*.pdf >/dev/null 2>&1 && [ ! -f "$PROJ/sheets.json" -o -n "$FORCE" ] && python3 "$ENG/tools/pdf_extract.py" "$PROJ" "$PROJ"/in/*.pdf
@@ -35,7 +35,7 @@ with sync_playwright() as p:
 json.dump({'tb': tb, 'col': col}, open('tb.json', 'w')); print('tb', sum(len(v) for v in tb.values()))
 PY
   W=${WORKERS:-2}; mapfile -t SH < <(node -e "const c={window:{}};require('vm').runInNewContext(require('fs').readFileSync('shots.js','utf8'),c);console.log(c.window.SHOTS.filter(s=>!s.aux).map(s=>s.n).join('\n'))")
-  for ((w=0; w<W; w++)); do L=""; for ((i=w; i<${#SH[@]}; i+=W)); do L="$L,${SH[$i]}"; done; PORT=$PORT python3 "$ENG/film/render.py" "${L:1}" > render_$w.log 2>&1 & done; wait
+  for ((w=0; w<W; w++)); do L=""; for ((i=w; i<${#SH[@]}; i+=W)); do L="$L,${SH[$i]}"; done; PORT=$PORT python3 "$ENG/film/render.py" "${L:1}" > render_$w.log 2>&1 & PIDS="$PIDS $!"; done; wait $PIDS
   grep -h "HITAM\|PE " render_*.log | head -3
   PORT=$PORT python3 "$ENG/film/render_p.py" > render_p.log 2>&1
   python3 "$ENG/film/comp.py" > comp.log 2>&1 && tail -1 comp.log
@@ -44,4 +44,4 @@ fi
 if has hero; then log "hero + poster"; bash "$ENG/tools/hero.sh" "$OUT/film" "$PROJ/assets"; build; fi
 if has rilis; then log "rilis (staging)"; build; rm -rf "$OUT/deploy"; cp -r "$OUT/dist" "$OUT/deploy"; du -sh "$OUT/deploy"
   echo "siap: $OUT/deploy  (artifact: publish folder ini; Vercel: push ke branch $SLUG lalu create_deployment)"; fi
-log selesai
+log selesai; [ -n "$SRV" ] && kill $SRV 2>/dev/null; exit 0
