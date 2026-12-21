@@ -6,7 +6,7 @@ import json, sys, os, random
 pd = sys.argv[1]; PJ = json.load(open(os.path.join(pd, 'project.json')))
 S = PJ.get('site', {}); W, D = S.get('w', 40), S.get('d', 60); K = PJ.get('konteks', {}); R = K.get('jalan', {'z': -8, 'w': 8})
 rnd = random.Random(PJ.get('meta', {}).get('slug', 'x'))
-out = {'buildings': [], 'roads': [], 'water': [], 'woods': [], 'trees': [], 'fields': [], 'labels': [], 'attribution': 'sintetis (tanpa OSM)'}
+out = {'buildings': [], 'roads': [], 'water': [], 'woods': [], 'trees': [], 'fields': [], 'labels': [], 'veg': [], 'hole': None, 'attribution': 'sintetis (tanpa OSM)'}
 osm = os.path.join(pd, 'osm.json')
 if os.path.exists(osm):
     o = json.load(open(osm)); out.update({k: o[k] for k in o if k in out}); out['attribution'] = '© OpenStreetMap contributors'

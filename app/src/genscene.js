@@ -43,6 +43,7 @@ export function furnish(A, ctx) { const { world, U, Path, THREE, scene, setHL } 
   A.many('street_lamp', STREET.map(([x, y, z], i) => [x, y, z, i === 0 ? Math.PI / 2 : i === 1 ? Math.PI / 2 : -Math.PI / 2]), A.out);
   const rl = []; if (PJ.site?.tanaman !== false) for (let x = -100; x < SITE.w + 220; x += 32) if (Math.abs(x - (GATE.x0 + GATE.x1) / 2) > 8) rl.push([x, -.1, ROAD.z - ROAD.w / 2 - 1.2, 0]); A.many('street_lamp', rl, A.ctxG = new THREE.Group()); scene.add(A.ctxG);
   A.fl = {}; for (const [k, z, o] of DOORS) { A.fl[o || 'P'] = new THREE.Group(); A.many('floodlight', FLOOD(z).map(p => [...p, Math.PI]), A.fl[o || 'P']); A.lampG.add(A.fl[o || 'P']); } if (!A.fl.D) A.fl.D = new THREE.Group(); if (!A.fl.P) A.fl.P = new THREE.Group();
+  if (PJ.site?.parkir) { A.many('car', PJ.site.parkir.mobil || [], A.out); A.many('motorbike', PJ.site.parkir.motor || [], A.out); }
   const pkx = Math.max(2.5, GATE.x0 - 8), pkz = Math.max(3, Math.min(F.zf - 4, 6)); A.one('car', pkx, 0, pkz, 0); A.many('motorbike', [0, 1, 2, 3].map(i => [pkx + 3 + i * 1.2, 0, pkz - 1.5, Math.PI]), A.out); world.props.push({ x0: pkx - 1, x1: pkx + 1, z0: pkz - 2.3, z1: pkz + 2.3, y0: 0, y1: 1.6 });
   const tz = Math.max(4.5, 11.4 * F.z0 / 22), tx = Math.min(SITE.w - 2.5, (DR.x0 + DR.x1) / 2 + 5.95 * Math.min(1, F.w / 21)); A.one('truck_box', tx, 0, tz, .18); world.props.push({ x0: tx - 1.3, x1: tx + 1.3, z0: tz - 3.4, z1: tz + 3.4, y0: 0, y1: 2.9 });
   A.eksG = new THREE.Group(); A.root.add(A.eksG); A.eksG.visible = false;

@@ -21,13 +21,13 @@ const CLD_KIG = {
   sloof: { t: 'Sloof 25 × 40 cm', p: ['Level atas ±0,00'] },
   lantai: { t: 'Lantai gudang', p: ['21 × 30 m = 630 m²', 'Level ±0,00'] },
 };
-const g = PJ.gudang, PR = g.profil || {}, PD = g.pondasi || {}, DRr = (g.pintu || [])[0], ST = PD.strauss, PL = PD.plat || [2, 2, .4], PE = PD.pedestal || [.45, .3], SLf = PD.sloof || [.25, .4], deg = Math.round(Math.atan(P.slope) * 180 / Math.PI), nk = P.axesL.filter(a => !a.opt).length;
+const g = PJ.gudang, PR = g.profil || {}, PD = g.pondasi || {}, DRr = (g.pintu || [])[0], ST = PD.strauss, PL = PD.plat || [2, 2, .4], PE = PD.pedestal || [.45, .3], SLf = PD.sloof || [.25, .4], deg = Math.round(Math.atan(P.slope) * 180 / Math.PI), nk = P.axesL.filter(a => !a.opt).length, NSP = g.nBentang || 1, SPW = g.bentang || F.w;
 const roofA = 2 * (F.w / 2 + P.eaveOver) / Math.cos(Math.atan(P.slope)) * (F.l + 2 * P.gableOver), cm = (v) => Math.round(v * 100);
 const CLD_GEN = {
-  kolom: { t: `Kolom ${PR.kolom || 'baja'}`, p: [`{n} batang, tinggi ${fmt(P.colTop - P.ped, 1)} m`, `Level ${pm(P.ped)} sampai ${pm(P.colTop)}`, `Jarak as ${fmt(F.l / Math.max(1, nk - 1), 1)} m, bentang ${fmt(F.w, 1)} m`] },
-  kuda: { t: `Kuda-kuda ${PR.kuda || 'baja'}`, p: [`Bentang ${fmt(F.w, 1)} m`, `Kemiringan ${deg}°`, `Level ${pm(P.colTop)} sampai ${pm(P.rTopRidge)}`] },
+  kolom: { t: `Kolom ${PR.kolom || 'baja'}`, p: [`{n} batang, tinggi ${fmt(P.colTop - P.ped, 1)} m`, `Level ${pm(P.ped)} sampai ${pm(P.colTop)}`, `Jarak as ${fmt(F.l / Math.max(1, nk - 1), 1)} m, bentang ${NSP > 1 ? NSP + ' × ' + fmt(SPW, 1) : fmt(F.w, 1)} m`] },
+  kuda: { t: `Kuda-kuda ${PR.kuda || 'baja'}`, p: [NSP > 1 ? `Bentang ${NSP} × ${fmt(SPW, 1)} m` : `Bentang ${fmt(F.w, 1)} m`, `Kemiringan ${g.kemiringanDeg ?? deg}°`, `Level ${pm(P.colTop)} sampai ${pm(g.bubungan ?? P.rTopRidge)}`] },
   gording: { t: `Gording ${PR.gording || 'CNP'}`, p: [`Jarak ${fmt(PR.gordingJarak ?? 1.2, 1)} m`, `Panjang ${fmt(F.l + 2 * P.gableOver, 0)} m`] },
-  atap: { t: 'Penutup atap', p: [`±${Math.round(roofA)} m², 2 sisi`, `Kemiringan ${deg}°`, `Bubungan ${pm(P.ridge)}`] },
+  atap: { t: 'Penutup atap', p: [`±${Math.round(roofA)} m², 2 sisi`, `Kemiringan ${g.kemiringanDeg ?? deg}°`, `Bubungan ${pm(g.bubungan ?? P.ridge)}`] },
   dinding: { t: `Dinding ${cm(P.wall)} cm`, p: [`Tinggi ${fmt(P.brick, 1)} m`, ...(DRr ? [`Pintu ${fmt(DRr.x1 - DRr.x0, 1)} × ${fmt(DRr.h, 1)} m`] : [])] },
   clad: { t: 'Cladding', p: [`${pm(P.brick)} sampai bidang atap`] },
   kanopi: { t: `Sosoran ${fmt(F.w, 0)} × ${fmt(P.canopy.len, 0)} m`, p: [`Tepi bawah ${pm(P.canopy.y)}`] },
