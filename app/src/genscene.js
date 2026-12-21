@@ -41,13 +41,13 @@ export function furnish(A, ctx) { const { world, U, Path, THREE, scene, setHL } 
   A.many('pallet_cartons', pc); A.many('pallet_rolls', pr);
   A.many('extinguisher', [[F.x0 + .35, 1.0, F.z0 + 8, Math.PI / 2], [F.x1 - .38, 1.0, F.cz, -Math.PI / 2]]); A.many('power_box', [[F.x0 + .3, 1.4, F.z0 + 9.6, Math.PI / 2]]);
   A.many('street_lamp', STREET.map(([x, y, z], i) => [x, y, z, i === 0 ? Math.PI / 2 : i === 1 ? Math.PI / 2 : -Math.PI / 2]), A.out);
-  const rl = []; for (let x = -100; x < SITE.w + 220; x += 32) if (Math.abs(x - (GATE.x0 + GATE.x1) / 2) > 8) rl.push([x, -.1, ROAD.z - ROAD.w / 2 - 1.2, 0]); A.many('street_lamp', rl, A.ctxG = new THREE.Group()); scene.add(A.ctxG);
+  const rl = []; if (PJ.site?.tanaman !== false) for (let x = -100; x < SITE.w + 220; x += 32) if (Math.abs(x - (GATE.x0 + GATE.x1) / 2) > 8) rl.push([x, -.1, ROAD.z - ROAD.w / 2 - 1.2, 0]); A.many('street_lamp', rl, A.ctxG = new THREE.Group()); scene.add(A.ctxG);
   A.fl = {}; for (const [k, z, o] of DOORS) { A.fl[o || 'P'] = new THREE.Group(); A.many('floodlight', FLOOD(z).map(p => [...p, Math.PI]), A.fl[o || 'P']); A.lampG.add(A.fl[o || 'P']); } if (!A.fl.D) A.fl.D = new THREE.Group(); if (!A.fl.P) A.fl.P = new THREE.Group();
   const pkx = Math.max(2.5, GATE.x0 - 8), pkz = Math.max(3, Math.min(F.zf - 4, 6)); A.one('car', pkx, 0, pkz, 0); A.many('motorbike', [0, 1, 2, 3].map(i => [pkx + 3 + i * 1.2, 0, pkz - 1.5, Math.PI]), A.out); world.props.push({ x0: pkx - 1, x1: pkx + 1, z0: pkz - 2.3, z1: pkz + 2.3, y0: 0, y1: 1.6 });
   const tz = Math.max(4.5, 11.4 * F.z0 / 22), tx = Math.min(SITE.w - 2.5, (DR.x0 + DR.x1) / 2 + 5.95 * Math.min(1, F.w / 21)); A.one('truck_box', tx, 0, tz, .18); world.props.push({ x0: tx - 1.3, x1: tx + 1.3, z0: tz - 3.4, z1: tz + 3.4, y0: 0, y1: 2.9 });
   A.eksG = new THREE.Group(); A.root.add(A.eksG); A.eksG.visible = false;
   const fx = (F.x0 + Math.min(...(rx.length ? rx : [F.x1])) ) / 2; const fz0 = Math.max(F.z0 + 4, F.cz - 2); const fk = A.one('forklift', fx, 0, fz0 + 1, 0, A.in); A.fork = fk && { o: fk, path: new Path([[fx + 1, fz0], [fx + 1, F.z1 - 3], [fx - 2, F.z1 - 2.5], [fx - 2.6, F.z1 - 5], [fx - 2.6, fz0 + .5], [fx - .6, fz0 - .5]], 1.9) };
-  const tc = A.one('truck_cont', -90, -.07, ROAD.z + ROAD.w * .25, Math.PI / 2, A.ctxG); A.truck = tc;
+  const tc = PJ.site?.tanaman === false ? null : A.one('truck_cont', -90, -.07, ROAD.z + ROAD.w * .25, Math.PI / 2, A.ctxG); A.truck = tc;
   const hero = A.actor('worker', scene); if (hero) { hero.o.visible = false; hero.play('idle', 0); } A.walk = [];
   const w1 = A.actor('npc_a'); if (w1) { const z0 = Math.max(2, F.zf - 9), z1 = F.zf - 2; w1.path = new Path([[DR.x0, z0], [DR.x0, z1], [DR.x1 + 1, z1], [DR.x1 + 1, z0]], 1.01); w1.play('walk', 0); A.walk.push(w1); }
   const w2 = A.actor('npc_a', A.in); if (w2) { w2.path = new Path([[fx - 1, F.z0 + 6], [fx - 1, F.z0 + 13], [fx + 3, F.z0 + 13], [fx + 3, F.z0 + 6]], 1.01); w2.path.d = 9; w2.play('walk', 0); A.walk.push(w2); }
@@ -55,7 +55,7 @@ export function furnish(A, ctx) { const { world, U, Path, THREE, scene, setHL } 
   let li = 0; const LP = (x, y, z, gg, c, r = 1, g2 = .93, b = .82) => { if (li < 30) { U.uLampP.value[li].set(x, y, z, gg); U.uLampC.value[li++].setRGB(c * r, c * g2, c * b); } };
   for (const [x, y, z] of hb) LP(x, y, z, 0, 16); for (const p of FLOOD(F.z0)) LP(p[0], p[1], p[2] - .6, 3, 9, 1, .88, .68); for (const [x, , z] of STREET) LP(x, 7.8, z, 3, 10, 1, .82, .55); for (const x of [-36, -4, SITE.w + 20, SITE.w + 52]) LP(x, 7.8, ROAD.z - ROAD.w / 2 + 1, 4, 12, 1, .8, .5);
   return hero; }
-export function plants(veg) { const a = (t, x, z, s, y = 0) => veg.add(t, x, z, s, y); const W = SITE.w, D = SITE.d, gx = GATE.x0;
+export function plants(veg) { if (PJ.site?.tanaman === false) return; const a = (t, x, z, s, y = 0) => veg.add(t, x, z, s, y); const W = SITE.w, D = SITE.d, gx = GATE.x0;
   for (let z = .9; z < Math.min(D - 1, F.zf - 1); z += .7) { a(['shrub_a', 'broadleaf', 'fern', 'shrub_b'][(z * 3 | 0) % 4], .95, z, .72, .1); a(['shrub_b', 'fern', 'shrub_a'][(z * 4 | 0) % 3], W - .95, z, .72, .1); }
   a('palm', Math.max(1.5, gx - 1.6), 1.4, .85, .1); a('palm', Math.min(W - 1.5, GATE.x1 + 1.6), 1.4, .85, .1); a('tree_b', .95, Math.min(D - 2, F.zf * .6 + 3), .6, .1);
   const rz = ROAD.z + ROAD.w / 2 + 1.6; for (let x = -12; x < W + 30; x += 9.5) { if (x > gx - 12 && x < GATE.x1 + 30) continue; a(['tree_flower', 'tree_a', 'tree_b'][Math.abs(Math.round(x)) % 3], x, rz, .7, -.12); }
