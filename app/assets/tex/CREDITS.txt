@@ -1,0 +1,23 @@
+KIG textures and skies - credits (all CC0 / public domain)
+PBR textures: ambientCG (https://ambientcg.com), CC0 1.0. Source ids:
+  asphalt: ambientCG Asphalt031
+  paving: ambientCG PavingStones099
+  concrete_floor: ambientCG Concrete024
+  concrete: ambientCG Concrete030
+  plaster: ambientCG Plaster001
+  brick: ambientCG Bricks085
+  metal_paint: ambientCG Metal032 (neutralised, flattened, procedural orange-peel normal added)
+  metal_galv: ambientCG Metal038 (brightened)
+  metal_old: ambientCG Metal024 (contrast-reduced)
+  soil: ambientCG Ground103
+  gravel: ambientCG Gravel035
+  grass: ambientCG Grass006
+  rooftile: ambientCG RoofingTiles014A
+  fibre: ambientCG Cardboard002
+  wood_pallet: ambientCG Planks020 (brightened)
+  water_n: procedurally generated FFT ripple normal map (own work, CC0)
+Skies: Poly Haven HDRIs (https://polyhaven.com), CC0 1.0, 2k .hdr, ground half replaced with horizon haze:
+  dawn=kloppenheim_06_puresky  noon=kloofendal_48d_partly_cloudy_puresky  golden=wasteland_clouds_puresky
+  dusk=qwantani_dusk_2_puresky  night=kloppenheim_02_puresky  rain=overcast_soil_puresky
+Processing: low-frequency luminance/colour flatten of albedo, broad tilt removed from normals/height, packed ORM (R=AO,G=rough,B=height).
+Quixel Megascans not used (needs Epic/fab.com login). Keep slot names; a Megascans set can replace <slot>_{c,n,orm}.webp.

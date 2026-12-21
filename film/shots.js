@@ -1,0 +1,31 @@
+window.SHOTS=[
+ {n:'kawasan',d:5,h:[16.35,16.5],p:[[112,44,-92],[80,27,-60]],t:[[26,4,26],[27,5,24]],f:[33,33],cap:['01','Kawasan','Kawasan Industri Gresik, Jawa Timur']},
+ {n:'cb1',d:5.434,h:[15.9],ck:[[0,0],[5.383,13.0]],p:[[12,36,-26],[16,32,-19]],t:[[31,2,35],[31,3,34]],f:[34,34],cap:['00','Pembangunan','']},
+ {n:'cb2',d:4.088,h:[15.7],ck:[[0,13.0],[4.038,24.4]],p:[[45,25,2],[42,21,7]],t:[[29,-0.5,33],[29,0,35]],f:[40,40],cap:['00','Pembangunan','']},
+ {n:'cb3',d:5.434,h:[15.4],ck:[[0,24.385],[5.383,37.3]],p:[[51,26,16],[49,28,5]],t:[[30,4,44],[30,5,28]],f:[48,48],cap:['00','Pembangunan','']},
+ {n:'cb4',d:5.434,h:[15.2],ck:[[0,37.4],[5.383,51.0]],p:[[9,29,-4],[13,26,3]],t:[[30,8,30],[30,8,37]],f:[42,42],cap:['00','Pembangunan','']},
+ {n:'cb5',d:4.088,h:[15.0],ck:[[0,51.0],[4.038,64.0]],p:[[51,34,8],[48,32,13]],t:[[29,12,35],[29,12,38]],f:[40,40],cap:['00','Pembangunan','']},
+ {n:'cb6',d:4.088,h:[14.8],ck:[[0,64.0],[4.038,78.0]],p:[[30,10,1],[29.5,9.5,4.5]],t:[[29,5,30],[29,5,32]],f:[46,46],cap:['00','Pembangunan','']},
+ {n:'cb7',d:3.415,h:[14.6],ck:[[0,78.0],[3.365,89.5]],p:[[31,14,1],[31,21,-10]],t:[[29,5,31],[29,5,33]],f:[44,44],cap:['00','Pembangunan','']},
+ {n:'renov',aux:1,d:9,h:[15.9],stg:[[0,-.62],[2.1,-.62],[6.7,0],[9,0]],p:[[12,36,-26],[17.5,30.5,-16.5]],t:[[31,2,35],[31,3,33]],f:[34,34],cap:['00','Dari tangki ke gudang','Tangki 500 m³ dan 120 m³ dibongkar, lalu gudang 21 × 30 m dibangun']},
+ {n:'renovB',aux:1,fr0:150,d:9,h:[15.9],p:[[12,36,-26],[17.5,30.5,-16.5]],t:[[31,2,35],[31,3,33]],f:[34,34]},
+ {n:'jalan',d:4,h:[16.5],p:[[58,2.0,-11.5],[47,2.0,-10.8]],t:[[30,5.2,14],[28,5.4,18]],f:[40,40]},
+ {n:'gerbang',d:4.5,h:[16.55],p:[[33.5,1.55,-9],[32.2,1.65,-.6]],t:[[29.5,4.6,18],[29,5.4,21]],f:[46,46],gate:[.4,3.4],cap:['02','Gerbang','Gerbang geser 10 m ke halaman bongkar muat']},
+ {n:'halaman',d:4.5,h:[16.6],p:[[22.2,1.5,5.2],[24.6,1.6,9.4]],t:[[32.5,4.6,20],[31.5,5.6,21]],f:[46,46]},
+ {n:'sosoran',d:4,h:[16.3],p:[[35.6,1.5,6.5],[34.2,1.7,11.2]],t:[[26.5,7.6,20],[25.5,8.9,20.5]],f:[50,50],cap:['03','Sosoran','21 × 5 m, kanopi di elevasi +9.45']},
+ {n:'masuk',d:5,door:[-.6,1.7],h:[15.2],p:[[23.1,1.6,16.5],[25.4,1.9,30]],t:[[25,2.8,36],[28.6,4.2,52]],f:[60,60],cap:['04','Di dalam gudang','Bentang bebas 21 m, tanpa kolom tengah']},
+ {n:'rak',d:4,h:[15.2],p:[[33.2,1.35,26.4],[32.3,1.55,31.6]],t:[[37.2,3.0,40],[36.9,3.2,43]],f:[48,48]},
+ {n:'rangka',d:4,h:[15.2],p:[[21.6,7.4,25],[23.4,8.0,33]],t:[[33,9.2,46],[33,9.6,50]],f:[52,52]},
+ {n:'struktur',d:5,h:[15.4],p:[[66,22,-4],[50,13.5,2]],t:[[29,7.5,37],[29.4,8.2,36]],f:[38,38],spec:1,cap:['05','Struktur','Kolom WF 300, kuda-kuda WF 250, gording CNP 125']},
+ {n:'spek2',d:8,h:[15.4],hl:1,p:[[22.4,6.6,23.6],[25.6,7.8,30.4]],t:[[33.5,8.2,46],[33.2,7.4,53]],f:[66,64],cap:['06','Material & spek','Warna per komponen struktur dan selubung']},
+ {n:'potongan',d:5.5,h:[15.4],p:[[19.5,7.5,-12],[23.6,4.6,-7]],t:[[22.2,4.9,32],[23,4.1,34]],f:[27,27],sec:[22.6,39.5],cap:['06','Potongan A-A','Pondasi plat 2 × 2 m, strauss Ø30 sampai −5.40']},
+ {n:'malam',hide:[18,48,-60,-14],d:7,h:[17.15,18.9],p:[[31.5,15,-44],[30.6,7.2,-20]],t:[[29,5.2,24],[29,6.2,22]],f:[40,40],cap:['08','Siang ke malam','Lampu high-bay dan lampu fasad menyala']},
+];
+window.FILM={i:-1,
+ open(i){const K=KIG,s=SHOTS[i];this.i=i;this.s=s;const S=K.S;S.tour=false;K.setSection(null);S.spec=!!s.spec;S.hl=!!s.hl;K.applyVis();K.wet(s.wet?1:0);K.setSeason(s.wet?'hujan':'kemarau');K.setHour(s.h[0]);K.setStage(s.ck?K.seq.clockToStage(this.ckv(0)):s.stg?this.sg(0):2);
+  document.getElementById('ui').style.display='none';K.veg.film=true;K.setMode('orbit');K.doorsAPI.man.g=K.doorsAPI.open.g=s.gate?0:(s.n==='jalan'?0:1);this.pose(.5);K.step(0);for(const it of K.veg.items)it.hidden=!!s.hide&&it.x>s.hide[0]&&it.x<s.hide[1]&&it.z>s.hide[2]&&it.z<s.hide[3];K.veg.force=1;K.veg.orbitLock=true;K.veg.update(K.cam.position,true);K.post.snap=3;this.k=0;},
+ ckv(t){const g=this.s.ck;for(let i=1;i<g.length;i++)if(t<=g[i][0]){const a=g[i-1],b=g[i],x=(t-a[0])/Math.max(1e-6,b[0]-a[0]);return a[1]+(b[1]-a[1])*x}const a=g[g.length-2],b=g[g.length-1];return b[1]+(t-b[0])*(b[1]-a[1])/Math.max(1e-6,b[0]-a[0])},
+ sg(t){const g=this.s.stg;if(!g)return 2;for(let i=1;i<g.length;i++)if(t<=g[i][0]){const a=g[i-1],b=g[i],x=(t-a[0])/Math.max(1e-6,b[0]-a[0]);return a[1]+(b[1]-a[1])*x}return g[g.length-1][1]},
+ pose(k){const K=KIG,s=this.s,e=k;const L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*e);const ease=k*.75+.25*k*k*(3-2*k);const p=s.p[0].map((v,j)=>v+(s.p[1][j]-v)*ease),t=s.t[0].map((v,j)=>v+(s.t[1][j]-v)*ease);const rig=K.rig;rig.tween=null;const d=[p[0]-t[0],p[1]-t[1],p[2]-t[2]],r=Math.hypot(...d);rig.tgt.set(...t);rig.g.tgt.copy(rig.tgt);rig.r=rig.g.r=r;rig.pol=rig.g.pol=Math.acos(d[1]/r);rig.az=rig.g.az=Math.atan2(d[0],d[2]);rig.fov=K.cam.fov=s.f[0]+(s.f[1]-s.f[0])*ease;},
+ frame(fr,N,dt){const K=KIG,s=this.s,k=N>1?fr/(N-1):.5,t=fr*dt;if(s.h[1]!=null&&fr%2===0)K.setHour(s.h[0]+(s.h[1]-s.h[0])*(s.n==='malam'?k:k));if(s.sec){const e=k*k*(3-2*k);K.setSection('aa',s.sec[0]+(s.sec[1]-s.sec[0])*e)}{const D=K.doorsAPI;let e=1;if(s.door){const x=Math.max(0,Math.min(1,(t-s.door[0])/(s.door[1]-s.door[0])));e=x*x*(3-2*x)}D.man.b=D.open.b=e}if(s.gate){const D=K.doorsAPI,x=Math.max(0,Math.min(1,(t-s.gate[0])/(s.gate[1]-s.gate[0]))),e=x*x*(3-2*x);D.man.g=D.open.g=e;}if(s.stg)K.setStage(this.sg(t));if(s.ck)K.setStage(K.seq.clockToStage(this.ckv(t)));this.pose(k);K.step(dt);}
+};

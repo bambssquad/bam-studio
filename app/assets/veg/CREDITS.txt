@@ -1,0 +1,9 @@
+KIG vegetation set - sources and licences
+Poly Haven (https://polyhaven.com) assets, all CC0 1.0:
+ - jacaranda_tree (bark texture, trunk/branch skeleton geometry simplified with meshoptimizer, leaf atlas used to compose leaf cluster cards) -> tree_a_*, tree_flower_*, canopy_far
+ - shrub_02, shrub_03 (leaf images used to compose shrub cluster cards) -> shrub_a, shrub_b
+ - fern_02 (cardified fronds + alpha) -> fern
+ - calathea_orbifolia_01 (leaf images) -> broadleaf
+ Alpha maps: dl.polyhaven.org .../Models/png/1k/<name>/<name>_alpha_1k.png (CC0).
+Procedural (own generation, no external licence): tree_b_* (glodokan-like, drawn leaves), palm_* (trunk + frond textures), grass_tuft, blossom texture of tree_flower_* (derived from jacaranda atlas shapes + drawn flowers).
+Tools: numpy/scipy/opencv/Pillow, meshoptimizer (MIT), gltf-transform (MIT), three.js (MIT) for verification.

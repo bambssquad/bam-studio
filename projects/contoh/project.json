@@ -1,0 +1,14 @@
+{
+  "mode": "generik",
+  "meta": { "slug": "gudang-contoh", "nama": "Gudang Contoh 18 × 36", "pemilik": "PT Contoh Logistik", "alamat": "Kawasan Industri, Jawa Timur", "kop": "PT Selaras Adhi Perkasa", "lat": -7.3, "lon": 112.7, "theta": 0 },
+  "site": { "w": 34, "d": 56, "gate": { "x0": 12, "x1": 20 }, "fenceH": 2.4 },
+  "gudang": {
+    "x0": 8, "x1": 26, "slope": 0.268, "colTop": 8.0, "eaveOver": 0.8, "gableOver": 0.6,
+    "axes": [ { "n": "1", "z": 12 }, { "n": "2", "z": 18 }, { "n": "3", "z": 24 }, { "n": "4", "z": 30 }, { "n": "5", "z": 36 }, { "n": "6", "z": 42 }, { "n": "7", "z": 48 } ],
+    "profil": { "kolom": "WF 250", "kolomD": 0.25, "kolomB": 0.125, "kuda": "WF 250", "kudaD": 0.25, "kudaB": 0.125, "gording": "CNP 125", "gordingJarak": 1.2, "tali": "Ø16", "trek": "Ø12" },
+    "pondasi": { "plat": [1.6, 1.6, 0.35], "level": -1.0, "strauss": { "n": 2, "d": 0.3, "bawah": -4.0 }, "pedestal": [0.4, 0.3], "pedTop": 0.5, "sloof": [0.25, 0.4] },
+    "lantai": { "tebal": 0.15 }, "dinding": { "tinggi": 4.0, "tebal": 0.15 },
+    "pintu": [ { "sisi": "depan", "x0": 14, "x1": 20, "h": 5.0 } ]
+  },
+  "konteks": { "jalan": { "z": -6, "w": 8 }, "gudang": [ { "nama": "Gudang tetangga timur", "x0": 38, "x1": 62, "z0": 8, "z1": 50, "h": 8 } ] }
+}

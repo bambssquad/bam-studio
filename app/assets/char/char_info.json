@@ -1,0 +1,92 @@
+{
+ "worker": {
+  "idle": {
+   "dur": 2.733,
+   "frames": 83,
+   "travel_m": 0,
+   "speed_mps": 0,
+   "loopGapDeg": 0
+  },
+  "walk": {
+   "dur": 1.067,
+   "frames": 33,
+   "travel_m": 1.496,
+   "speed_mps": 1.402,
+   "loopGapDeg": 0
+  },
+  "run": {
+   "dur": 0.767,
+   "frames": 24,
+   "travel_m": 2.357,
+   "speed_mps": 3.075,
+   "loopGapDeg": 0
+  },
+  "wave": {
+   "dur": 2.833,
+   "frames": 86,
+   "travel_m": 0,
+   "speed_mps": 0,
+   "loopGapDeg": 0
+  },
+  "point": {
+   "dur": 7.1,
+   "frames": 214,
+   "travel_m": 0.006,
+   "speed_mps": 0.001,
+   "loopGapDeg": 36.2
+  },
+  "talk": {
+   "dur": 10.5,
+   "frames": 316,
+   "travel_m": 0.014,
+   "speed_mps": 0.001,
+   "loopGapDeg": 0.2
+  }
+ },
+ "npc_a": {
+  "idle": {
+   "dur": 10,
+   "frames": 301,
+   "travel_m": 0,
+   "speed_mps": 0,
+   "loopGapDeg": 0
+  },
+  "walk": {
+   "dur": 1.2,
+   "frames": 37,
+   "travel_m": 1.214,
+   "speed_mps": 1.012,
+   "loopGapDeg": 0.9
+  },
+  "talk": {
+   "dur": 11,
+   "frames": 331,
+   "travel_m": 0.04,
+   "speed_mps": 0.004,
+   "loopGapDeg": 6.4
+  }
+ },
+ "npc_b": {
+  "idle": {
+   "dur": 16.7,
+   "frames": 502,
+   "travel_m": 0,
+   "speed_mps": 0,
+   "loopGapDeg": 0
+  },
+  "walk": {
+   "dur": 1.067,
+   "frames": 33,
+   "travel_m": 1.438,
+   "speed_mps": 1.348,
+   "loopGapDeg": 0
+  },
+  "talk": {
+   "dur": 11,
+   "frames": 331,
+   "travel_m": 0.025,
+   "speed_mps": 0.002,
+   "loopGapDeg": 0.6
+  }
+ }
+}

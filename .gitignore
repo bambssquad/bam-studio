@@ -1,0 +1,8 @@
+out/
+shots/
+app/dist/
+app/node_modules
+app/src/_project.json
+app/src/kit.js
+tools/gibake
+__pycache__/
