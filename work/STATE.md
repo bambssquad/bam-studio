@@ -449,3 +449,5 @@
 - Roda kanan Kia hitam: normal cermin dibalik di cyc.py.
 - Antrean laptop: 01_udara, 2 gambar uji (hasil/uji5), 00_pov, lalu adegan lain, terakhir 16 gambar 4K. Keluaran di hasil/final2.
 - Setelah selesai: ambil bingkai, gradasi, besarkan 1080p, rakit (01, 02, 00_pov, 08, 09, 10, 06, 11, 12, 04, 13, 14, 15, 16), musik, kirim, pasang di web.
+- 01_udara dirender ulang (keluaran 01_udara_v2): di adegan jauh mobil/motor masih versi kotak. `cycles/tukar_lod.py` mengganti dengan versi rinci, sawah jadi petak bata + petak tergenang, kabut dan kaki langit terang, matahari tenggara (Desember). Kabut dulu ikut dihitung sebagai sumber cahaya (memori membengkak), sudah dimatikan.
+- 00_pov memakai `cyc_lama.py` (env LAMA=1) supaya bingkainya sama kalau proses diulang di tengah.

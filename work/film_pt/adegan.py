@@ -5,7 +5,7 @@ def L(ev,su,**k): return {**DAY,'EV':str(ev),'SURYA':su,**{a:str(b) for a,b in k
 def D(ev,su,**k): return L(ev,su,**{'FSTOP':2.8,**k})
 M={'PUSTAKA':'pustaka.blend','HDRI':'qwantani_dusk_2_puresky.hdr','HDRIAZ':'-40','SURYA':'165,3','KABUR':'.45','LAMPU':'1'}
 A=[ # durasi 0 = hanya gambar 4K
-('01_udara','Kawasan dari udara, pagi',9,7.4,40,[[206,58,-108],[60,0,4]],[[170,35,-72],[92,2,-6]],L(-.6,'20,30',POHON=230,BEVEL=0,KABUT=2300),'b'),
+('01_udara','Kawasan dari udara, pagi',9,7.4,40,[[206,58,-108],[60,0,4]],[[170,35,-72],[92,2,-6]],L(-.42,'-35,27',POHON=230,BEVEL=0,KABUT=7500,KABUTW='1.55,1.72,1.95',KAKI=.24,MATAHARI=16,HDRIK=1.1),'b'),
 ('02_gerbang','Gerbang dan pos jaga',7,7.6,46,[[166,2.8,10.8],[128,4.0,6.6]],[[156.5,2.5,9.0],[118,4.4,7]],L(-.55,'20,34'),'b'),
 ('03_luar','Kantor dari halaman, pagi',0,8.2,44,[[139.4,2.6,-13.2],[119.5,5.9,-36]],[[134.4,2.3,-16.0],[118.8,7.3,-36]],L(-.35,'20,34'),'a'),
 ('04_jalan','Jalan akses 16 m',7,15.0,48,[[122,2.9,8.6],[60,4.6,8]],[[111,2.5,8.5],[50,4.9,8]],L(-.4,'150,32',BASAH=.3),'a'),
