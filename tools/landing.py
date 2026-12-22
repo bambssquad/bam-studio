@@ -31,5 +31,5 @@ PF = os.path.join(pd, 'assets/dwg/set.pdf')   # set gambar PDF (opsional) → to
 if os.path.exists(PF):
     n = len(json.load(open(SJ))['sheets']); mb = os.path.getsize(PF) / 1e6
     sub('8 lembar gambar<br>skala 1:100', f'{n} lembar gambar<br>kertas A1')
-    sub('<div id="sheet"><img alt=""><h4></h4>', f'<div id="sheet"><img alt=""><h4></h4><a class="chip pdf" href="assets/dwg/set.pdf" download="Gambar kerja {E(nama)}.pdf">Unduh PDF<span class="pj">({n} lembar, {mb:.0f} MB)</span></a>')
+    sub('<div id="sheet"><img alt=""><h4></h4>', f'<div id="sheet"><img alt=""><h4></h4><a class="chip pdf" href="assets/dwg/set.pdf" download="Gambar kerja {E(nama)}.pdf">Unduh PDF<span class="pj">({n} lembar, {mb:.0f} MB)</span></a><script>/claude/.test(location.hostname)&&document.querySelector("#sheet a.pdf").remove()</script>')   # penampil artifact tidak mengizinkan unduhan
 open(f, 'w', encoding='utf-8').write(s); print('landing: ok', nama)
