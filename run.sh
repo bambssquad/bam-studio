@@ -41,7 +41,7 @@ PY
   python3 "$ENG/film/comp.py" > comp.log 2>&1 && tail -1 comp.log
   nice ffmpeg -v error -y -i film_1080.mp4 -c:v libx264 -preset slow -crf 21 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a copy -movflags +faststart "$OUT/Film_${SLUG}_1080p.mp4" && ls -la "$OUT/Film_${SLUG}_1080p.mp4"
 fi
-if has hero; then log "hero + poster"; bash "$ENG/tools/hero.sh" "$OUT/film" "$PROJ/assets"; build; fi
-if has rilis; then log "rilis (staging)"; build; rm -rf "$OUT/deploy"; cp -r "$OUT/dist" "$OUT/deploy"; du -sh "$OUT/deploy"
+if has hero; then log "hero + poster"; bash "$ENG/tools/hero.sh" "$OUT/film" "$PROJ/assets"; python3 "$ENG/tools/loader.py" "$PROJ" "$OUT/film/proj.json" | tail -1; build; fi
+if has rilis; then log "rilis (staging)"; build; rm -rf "$OUT/deploy"; cp -r "$OUT/dist" "$OUT/deploy"; cat "$ENG"/app/assets/*/CREDITS.txt > "$OUT/deploy/CREDITS.txt"; du -sh "$OUT/deploy"
   echo "siap: $OUT/deploy  (artifact: publish folder ini; Vercel: push ke branch $SLUG lalu create_deployment)"; fi
 log selesai; [ -n "$SRV" ] && kill $SRV 2>/dev/null; exit 0

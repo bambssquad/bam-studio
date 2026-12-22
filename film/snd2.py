@@ -119,8 +119,14 @@ def fc(c):
         a, b = M[n]; k = CK[n]; c0, c1 = k[0][1], k[-1][1]
         if c <= c1 or n == 'cb7': return a + (c - c0) * k[-1][0] / (c1 - c0)
 import collections as _co; TBJ = _co.defaultdict(list, json.load(open('tb.json'))['tb']); c = fc
+if sum(map(len, TBJ.values())) > 700:   # kompleks banyak gudang: jarangkan supaya bunyi tidak menumpuk
+    for k in list(TBJ):
+        o = []
+        for q in TBJ[k]:
+            if not o or q[0] - o[-1][0] >= .5: o.append(q)
+        TBJ[k] = o
 def crackle(at, d, g=.12, pan=.5):
-    n = int(max(.05, d) * SR); x = hp(noise(n / SR), 2500) * (rng.random(n) > .9) * (.5 + .5 * np.sin(np.arange(n) / SR * 2 * np.pi * 6) ** 2); add(x * env(n, .05, .2), at, pan, g, .15)
+    n = int(max(.05, d) * SR); x = hp(noise(n / SR + 2 / SR)[:n], 2500) * (rng.random(n) > .9) * (.5 + .5 * np.sin(np.arange(n) / SR * 2 * np.pi * 6) ** 2); add(x * env(n, .05, .2), at, pan, g, .15)
 def tap(at, g=.12, f=320, pan=.5):
     n = int(.07 * SR); t = np.arange(n) / SR; x = np.sin(2 * np.pi * f * t) * np.exp(-t * 70) + hp(noise(n / SR), 1500)[:n] * np.exp(-t * 120) * .3; add(x, at, pan, g, .1)
 ev = lambda st: fc((st + .62) / (.62 - .0004) * 13)

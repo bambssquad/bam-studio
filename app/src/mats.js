@@ -227,10 +227,13 @@ const ROUGH = /* glsl */`
  kFace=1.; kWN=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);
  #endif
  vec3 kGP=vWP;
- #ifdef K_ID
+${KO ? ` #if defined(K_ID)&&defined(K_SHEET)
+ { vec3 b=kWN; if(abs(vFn.y)>.05||abs(vFn.x)>abs(vFn.z)) b.z=0.; else b.x=0.; if(dot(b,b)>.002) kWN=normalize(mix(kWN,normalize(b),smoothstep(.02,.07,length(fwidth(vWP))))); } // cahaya sekitar ikut bidang rata dari jauh
+ #endif
+` : ''} #ifdef K_ID
   if(vBase>8.9){
    #ifdef K_SHEET
-    kGP+=normalize(vFn)*.55;
+    ${KO ? '{ vec3 b=vFn; if(abs(b.y)>.05||abs(b.x)>abs(b.z)) b.z*=.02; else b.x*=.02; kGP+=normalize(b)*.55; }' : 'kGP+=normalize(vFn)*.55;'}
    #else
     kGP.y-=.55;
    #endif
@@ -257,7 +260,13 @@ ${KO ? '\n#ifdef K_ID\n kUnit(vWP,vFn*kFace);\n#else\n kUnit(vWP,kWN);\n#endif\n
 const NORM = /* glsl */`
 #ifdef K_ID
  { float ft=length(fwidth(vWP)); normal=normalize(mix(normal,normalize((viewMatrix*vec4(vFn*kFace,0.)).xyz),smoothstep(${KO ? '.018,.075' : '.035,.11'},ft))); }
-#endif${KO ? '\n kVN=normalize(normal);' : ''}
+#endif${KO ? `
+#if defined(K_ID)&&defined(K_SHEET)
+ { // rusuk seng lebih kecil dari ±2 piksel: pakai normal rata bidangnya (atap/dinding) supaya tidak moiré
+  float ft=length(fwidth(vWP)); vec3 a=vFn*kFace,b=a; if(abs(a.y)>.05) b.z=0.; else if(abs(a.x)>abs(a.z)) b.z=0.; else b.x=0.;
+  if(dot(b,b)>.002){ float k=smoothstep(.02,.07,ft); vec3 q=normalize((viewMatrix*vec4(normalize(b),0.)).xyz); normal=normalize(mix(normal,q,k)); nonPerturbedNormal=normalize(mix(nonPerturbedNormal,q,k)); } }
+#endif
+ kVN=normalize(normal);` : ''}
 #ifdef K_SURF
  { vec3 m=texture2D(tN,vUvM*uSf.x).xyz*2.-1.; m.xy*=uSg.x*(1.-kPud); 
   #ifdef K_CORR

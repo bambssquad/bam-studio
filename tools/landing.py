@@ -25,10 +25,11 @@ sub('alt="Gudang baru di Kawasan Industri Gresik dilihat dari udara, sore hari"'
 s = s.replace('Selaras Adhi Perkasa, 2026', f"{E(kop.replace('PT ', ''))}, 2026").replace('Selaras Adhi Perkasa ©2026', f"{E(kop.replace('PT ', ''))} ©2026")
 SJ = os.path.join(pd, 'sheets.json')
 if os.path.exists(SJ):
-    items = [[i['d'], i['r'], i['a']] for i in json.load(open(SJ))['gal']]
+    items = [[i['d'], i['r'], i['a'], i.get('sheet')] for i in json.load(open(SJ))['gal']]
     s = s.replace('</head>', f'<script>window.GAL_ITEMS={json.dumps(items, ensure_ascii=False)}</script></head>', 1)
 PF = os.path.join(pd, 'assets/dwg/set.pdf')   # set gambar PDF (opsional) → tombol unduh di penampil lembar
 if os.path.exists(PF):
     n = len(json.load(open(SJ))['sheets']); mb = os.path.getsize(PF) / 1e6
-    sub('<div id="sheet"><img alt=""><h4></h4>', f'<div id="sheet"><img alt=""><h4></h4><a class="chip pdf" href="assets/dwg/set.pdf" download="Gambar kerja {E(nama)}.pdf">Unduh PDF<i style="font-style:normal"> ({n} lembar, {mb:.0f} MB)</i></a>')
+    sub('8 lembar gambar<br>skala 1:100', f'{n} lembar gambar<br>kertas A1')
+    sub('<div id="sheet"><img alt=""><h4></h4>', f'<div id="sheet"><img alt=""><h4></h4><a class="chip pdf" href="assets/dwg/set.pdf" download="Gambar kerja {E(nama)}.pdf">Unduh PDF<span class="pj">({n} lembar, {mb:.0f} MB)</span></a>')
 open(f, 'w', encoding='utf-8').write(s); print('landing: ok', nama)

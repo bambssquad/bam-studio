@@ -163,6 +163,7 @@ def cbover(im,T,row,first,last,tin,tout):
         O=np.array(ov).astype(np.float32)/255; al=O[:,:,3:4]; im=np.clip(im.astype(np.float32)*(1-al)+O[:,:,2::-1]*255*al,0,255).astype(np.uint8)
     else: CBS.cat=None
     return im
+GRADE=(lambda im:im) if PJF.get('mode')=='legacy-kig' or os.environ.get('GRADE')=='0' else __import__('grade').grade
 def frames():
     for f in intro(0,30): yield f            # film terbakar + S berputar
     for f in intro(100,166): yield f         # A, P, teks
@@ -179,6 +180,7 @@ def frames():
             if n=='renov' and f>=156:
                 b_=cv2.imread(f'fr/renovB_{f:04d}.jpg'); x_=min(1,(f-156)/26); x_=x_*x_*(3-2*x_); im=cv2.addWeighted(im,1-x_,b_,x_,0)
             if n=='malam' and fs>50: g_=1+.42*min(1,(fs-50)/45); im=cv2.LUT(im,(255*(np.arange(256)/255)**(1/g_)).astype(np.uint8))
+            im=GRADE(im)
             if n=='spek2': im=callouts(im,f/FPS,f,AN,d)
             if n.startswith('cb') and n in ACB and fs in ACB[n]: T=(_f+f)/FPS; im=cbover(im,T,ACB[n][fs],n==cbn[0],n==cbn[-1],SC[[q[0] for q in SC].index(cbn[0])][3]/FPS,(SC[[q[0] for q in SC].index(cbn[-1])][3]+SC[[q[0] for q in SC].index(cbn[-1])][1])/FPS)
             if C is not None:
