@@ -1,0 +1,41 @@
+Characters and animations: Microsoft Rocketbox Avatar Library
+  https://github.com/microsoft/Microsoft-Rocketbox  - licence: MIT (c) Microsoft Corporation
+  worker.glb : Construction_Male_07 (hipoly, orange hard hat + hi-vis vest)
+  npc_a.glb  : Construction_Male_08 (hipoly, white hard hat + yellow hi-vis vest)
+  npc_b.glb  : Business_Male_01 (hipoly, suit)
+  Animations (Assets/Animations, motion-extracted sets): m_idle_breathe_01/02/03, m_walk_neutral / m_walk_neutral_01 / m_walk_neutral_02,
+  m_run_neutral, m_wave_01, m_gestic_presentation_right_01 (clip "point"), m_gestic_talk_neutral_01/02, m_gestic_talk_relaxed_02.
+Modifications by this project: converted FBX->GLB (three.js FBXLoader + GLTFExporter + gltf-transform), scaled to metres,
+  baked to Y-up, textures downsized to webp, horizontal root motion removed, finger/face animation stripped, talk/point trimmed, talk looped by crossfade, meshopt compressed.
+KIG textures and skies - credits (all CC0 / public domain)
+PBR textures: ambientCG (https://ambientcg.com), CC0 1.0. Source ids:
+  asphalt: ambientCG Asphalt031
+  paving: ambientCG PavingStones099
+  concrete_floor: ambientCG Concrete024
+  concrete: ambientCG Concrete030
+  plaster: ambientCG Plaster001
+  brick: ambientCG Bricks085
+  metal_paint: ambientCG Metal032 (neutralised, flattened, procedural orange-peel normal added)
+  metal_galv: ambientCG Metal038 (brightened)
+  metal_old: ambientCG Metal024 (contrast-reduced)
+  soil: ambientCG Ground103
+  gravel: ambientCG Gravel035
+  grass: ambientCG Grass006
+  rooftile: ambientCG RoofingTiles014A
+  fibre: ambientCG Cardboard002
+  wood_pallet: ambientCG Planks020 (brightened)
+  water_n: procedurally generated FFT ripple normal map (own work, CC0)
+Skies: Poly Haven HDRIs (https://polyhaven.com), CC0 1.0, 2k .hdr, ground half replaced with horizon haze:
+  dawn=kloppenheim_06_puresky  noon=kloofendal_48d_partly_cloudy_puresky  golden=wasteland_clouds_puresky
+  dusk=qwantani_dusk_2_puresky  night=kloppenheim_02_puresky  rain=overcast_soil_puresky
+Processing: low-frequency luminance/colour flatten of albedo, broad tilt removed from normals/height, packed ORM (R=AO,G=rough,B=height).
+Quixel Megascans not used (needs Epic/fab.com login). Keep slot names; a Megascans set can replace <slot>_{c,n,orm}.webp.
+KIG vegetation set - sources and licences
+Poly Haven (https://polyhaven.com) assets, all CC0 1.0:
+ - jacaranda_tree (bark texture, trunk/branch skeleton geometry simplified with meshoptimizer, leaf atlas used to compose leaf cluster cards) -> tree_a_*, tree_flower_*, canopy_far
+ - shrub_02, shrub_03 (leaf images used to compose shrub cluster cards) -> shrub_a, shrub_b
+ - fern_02 (cardified fronds + alpha) -> fern
+ - calathea_orbifolia_01 (leaf images) -> broadleaf
+ Alpha maps: dl.polyhaven.org .../Models/png/1k/<name>/<name>_alpha_1k.png (CC0).
+Procedural (own generation, no external licence): tree_b_* (glodokan-like, drawn leaves), palm_* (trunk + frond textures), grass_tuft, blossom texture of tree_flower_* (derived from jacaranda atlas shapes + drawn flowers).
+Tools: numpy/scipy/opencv/Pillow, meshoptimizer (MIT), gltf-transform (MIT), three.js (MIT) for verification.
