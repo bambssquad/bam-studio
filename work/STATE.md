@@ -424,3 +424,12 @@
 - Path tracing Cycles: `cycles/dump.py` (adegan web → bin), `cycles/cyc.py` (Blender 5.2, headless, --gpu, --jalur), `cycles/gpu_modal.py` (BELUM diuji di GPU).
 - Riset GPU (22-12-2026, kurs Rp18.446): film 60 dtk 1920×816 128 spp + 12 gambar 4K. Modal L40S ±$2,31/jam → $11–21, masuk kredit gratis $30/bulan. Vast.ai RTX 4090 ±$0,35/jam → $1,3–2,5 (isi min $5). Sume L40S $2,44/jam → $11–22 (isi $20 + 2,9 % + $0,30). Dasar: waktu CPU terukur × skor Blender Open Data; skor CPU sini ±23 (junkshop gagal karena memori, ditaksir). BELUM ada yang disewa; tunggu pilihan Bam.
 - Cek: jalan masuk 12 bangunan lewat pintu + kantor lantai 1 → atap (fp dan tp) lolos, tembok menahan, 0 error halaman desktop + HP.
+
+## Rev-79b (22-12-2026 malam): render path tracing di laptop MSI, Rp0
+- Web Rev-79 (interior 12 bangunan) live di Vercel + artifact. Diuji di RTX 4080 Laptop milik Bam: 1080p kualitas tertinggi 17-20 ms per bingkai (sekitar 50-57 fps), interior termuat 4,4 detik.
+- Laptop MSI: RTX 4080 Laptop (skor Blender 5.430), 32 thread, Blender 4.2 terpasang. Keputusan: render di laptop, bukan sewa GPU.
+- Paket di laptop: `bambe-studio/Claude outputs/render_inscom/` ("MULAI RENDER.bat" -> uji, 12 gambar 4K 256 spp, film 60 dtk 1920x816 128 spp). Hasil + status.json di `hasil/`. Bisa dijeda dan dilanjut. Alur antrean diuji di CPU ukuran kecil; BELUM dijalankan di GPU laptop.
+- Sumber: engine `cycles/` (cyc.py, antre.py, paket.py, dump.py), adegan + kamera `work/film_pt/`.
+- Bug yang ditemukan: muka belakang kaca jadi cermin hitam (IOR terbalik), dinding dobel di bidang sama, papan teks terbalik, pejalan kaki terbenam. Gambar in1-in4 di web masih versi lama dengan kaca gelap: ganti dengan hasil 4K dari laptop.
+- Modal: gratis $30/bulan benar, tetapi kartu wajib terdaftar dan kelebihan ditagih.
+- Berikutnya: gabung bingkai jadi mp4 + musik/SFX, ganti in1-in4, pasang film di landing.

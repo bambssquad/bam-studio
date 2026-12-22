@@ -46,3 +46,6 @@ Ringkasan untuk sesi/model berikutnya. Kop PT Selaras Adhi Perkasa (PT SAP). Pem
 5. P2 dan V1 belum dimodelkan di web 3D.
 
 Log keputusan lengkap: `work/STATE.md` (Rev-1 … Rev-79).
+
+## Rev-79b
+Lihat work/STATE.md bagian Rev-79b: paket render path tracing di laptop MSI, menunggu hasil.
