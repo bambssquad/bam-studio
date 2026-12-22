@@ -433,3 +433,10 @@
 - Bug yang ditemukan: muka belakang kaca jadi cermin hitam (IOR terbalik), dinding dobel di bidang sama, papan teks terbalik, pejalan kaki terbenam. Gambar in1-in4 di web masih versi lama dengan kaca gelap: ganti dengan hasil 4K dari laptop.
 - Modal: gratis $30/bulan benar, tetapi kartu wajib terdaftar dan kelebihan ditagih.
 - Berikutnya: gabung bingkai jadi mp4 + musik/SFX, ganti in1-in4, pasang film di landing.
+
+## Rev-79c (22-12-2026 23:10): film fotorealistis gaya kamera genggam
+- Referensi Bam: x.com/rezait00/status/2135379666839933154 (Blender penuh kode, POV menyatu). Yang diambil: matahari masuk jendela dengan lampu redup, langit foto, eksposur otomatis, gerak kabur kamera, saturasi naik (ukuran referensi: saturasi 80, hitam 29), silau halus di kaca.
+- Film baru +-143 dtk: 00_pov 51 dtk tanpa potongan (halaman -> pintu -> lobi -> tangga -> kantor terbuka lt 2) + 13 adegan. 1600x900 -> diperbesar ke 1080p. Atas permintaan Bam lebih panjang dari 60 dtk.
+- Mobil diganti model nyata (CC BY, lihat work/film_pt/KREDIT.md), pohon jacaranda scan (CC0), petak sawah prosedural, kabut jauh, genangan, tepi benda dibulatkan.
+- Laptop: "MULAI RENDER 2.bat" menjalankan paket2/antre2.py yang menunggu tugas di paket2/antre.json. Hasil di hasil/final/{web,film,gambar_4k}, status di hasil/status2.json. Blender 4.2.0 kadang crash saat membangun adegan (EXCEPTION_ACCESS_VIOLATION), pekerja mencoba ulang sampai 6 kali.
+- Berikutnya: gradasi (work/film_pt/gradasi.py), gabung, musik, ganti in1-in4 di web dan film di landing.
