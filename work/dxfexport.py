@@ -117,7 +117,7 @@ class Exp:
             rgb,_=_rgb(fc[0] if len(fc) else '#555'); pc=prep(clip) if clip is not None else None
             pts=[tuple(o) for o in offs if pc is None or pc.contains(Point(o))]
             s.add('pts',pts=pts,gid=gid,rgb=rgb); return
-        tr=a.get_transform(); paths=a.get_paths(); ecs=a.get_edgecolor(); lws=a.get_linewidths(); fcs=a.get_facecolor()
+        tr=a.get_transform(); paths=a.get_paths(); ecs=a.get_edgecolor(); lws=a.get_linewidths(); fcs=a.get_facecolor(); lss=a.get_linestyle()
         for i,p in enumerate(paths):
             ec=ecs[i%len(ecs)] if len(ecs) else '#000'; lw=lws[i%len(lws)] if len(lws) else 0.3
             if len(fcs) and not isinstance(a,LineCollection):
@@ -132,7 +132,7 @@ class Exp:
                     if len(P)<2: continue
                     g=LineString(P)
                     if clip is not None: g=g.intersection(clip)
-                    s.add('line',g=g,gid=gid,color=ec,lw=lw,ls='-')
+                    s.add('line',g=g,gid=gid,color=ec,lw=lw,ls='-' if (not lss or lss[i%len(lss)][1] is None) else '--')
     def do_text(s,a):
         t=a.get_text()
         if not t.strip() or not a.get_visible(): return
@@ -187,7 +187,7 @@ class Exp:
         ttree=STRtree(tbox) if tbox else None
         def above(g,i,only_fill=False):
             if tree is None or g is None or g.is_empty: return None
-            idx=[j for j in tree.query(g) if ords[j]>i]
+            idx=[j for j in tree.query(g,predicate='intersects') if ords[j]>i]
             if only_fill: idx=[j for j in idx if s._opq[ords[j]]]
             if not idx: return None
             return unary_union([geoms[j] for j in idx])

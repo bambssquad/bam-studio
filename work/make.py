@@ -346,25 +346,26 @@ def _fit(txt,wmm,fsmax,bold=True):
 def kop_strip(ax,x0,y0,W,H,judul,no,skala,lembar,kertas,f=1.0):
     """kop/title block horizontal, satuan mm pada ax (0..lebar kertas)."""
     import style as S, logo_inscom as LI
+    KT_=8.7 if f>1.2 else 0      # Rev.1: teks kop A1 min. 2,2 mm (tinggi huruf besar)
     fr=[0.135,0.205,0.150,0.175,0.140,0.085,0.110]
     xs=[x0]; [xs.append(xs[-1]+W*q) for q in fr]
     ax.add_patch(Rectangle((x0,y0),W,H,fill=False,lw=0.9*f,ec=INK,zorder=20))
     for x in xs[1:-1]: ax.plot([x,x],[y0,y0+H],lw=0.5*f,c=INK,zorder=20)
-    def lab(x,y,t): ax.text(x,y,t,fontsize=3.9*f,color='#666',va='top',zorder=21)
+    def lab(x,y,t): ax.text(x,y,t,fontsize=max(3.9*f,KT_),color='#555',va='top',zorder=21)
     pad=2.2*f; top=y0+H-1.6*f
     # 1 konsultan
     lw_=(xs[1]-xs[0])-2*pad; wl=min(lw_*0.92,H*0.34/0.2385); hh=S.logo(ax,xs[0]+pad,y0+H*0.53,wl)
-    ax.text(xs[0]+pad,y0+H*0.40,'PT SELARAS ADHI PERKASA',fontsize=_fit('PT SELARAS ADHI PERKASA',lw_,5.4*f),weight='bold',va='center',zorder=21)
-    ax.text(xs[0]+pad,y0+H*0.24,'Konsultan Perencana\nSipil • Struktur Baja • Arsitektur • ME',fontsize=3.8*f,va='center',color='#333',linespacing=1.3,zorder=21)
-    ax.text(xs[0]+pad,y0+H*0.07,'Rev.0 • '+datetime.date.today().strftime('%d-%m-%Y'),fontsize=3.8*f,color='#333',va='center',zorder=21)
+    ax.text(xs[0]+pad,y0+H*0.40,'PT SELARAS ADHI PERKASA',fontsize=max(_fit('PT SELARAS ADHI PERKASA',lw_,5.4*f),KT_*1.03),weight='bold',va='center',zorder=21)
+    ax.text(xs[0]+pad,y0+H*0.24,'Konsultan Perencana\nSipil • Struktur Baja • Arsitektur • ME',fontsize=max(3.8*f,KT_),va='center',color='#333',linespacing=1.3 if f<1.2 else 1.08,zorder=21)
+    ax.text(xs[0]+pad,y0+H*0.07,'Rev.1 • 22-12-2026',fontsize=max(3.8*f,KT_),color='#333',va='center',zorder=21)
     # 2 proyek + lokasi
     w2=xs[2]-xs[1]-2*pad
     lab(xs[1]+pad,top,'PROYEK')
     ax.text(xs[1]+pad,y0+H*0.70,PROYEK_NAMA,fontsize=_fit(PROYEK_NAMA,w2,11*f),weight='bold',va='center',zorder=21)
     ax.plot([xs[1],xs[2]],[y0+H*0.52]*2,lw=0.35*f,c=INK,zorder=20)
     lab(xs[1]+pad,y0+H*0.52-1.2*f,'LOKASI')
-    ax.text(xs[1]+pad,y0+H*0.36,'Desa Mojowiryo, Kec. Kemlagi, Kab. Mojokerto, Jawa Timur\nUTM 49S  E 649.896 / N 9.179.800 (titik SE)',fontsize=_fit('Desa Mojowiryo, Kec. Kemlagi, Kab. Mojokerto, Jawa Timur',w2,4.3*f,False),va='top',linespacing=1.35,zorder=21)
-    ax.text(xs[1]+pad,y0+H*0.08,f'Luas lahan terukur: {A_SITE:,.0f} m²'.replace(',','.'),fontsize=4.2*f,weight='bold',va='center',zorder=21)
+    ax.text(xs[1]+pad,y0+H*0.36,'Desa Mojowiryo, Kec. Kemlagi, Kab. Mojokerto, Jawa Timur\nUTM 49S  E 649.896 / N 9.179.800 (titik SE)',fontsize=_fit('Desa Mojowiryo, Kec. Kemlagi, Kab. Mojokerto, Jawa Timur',w2,max(4.3*f,KT_),False),va='top',linespacing=1.35 if f<1.2 else 1.12,zorder=21)
+    ax.text(xs[1]+pad,y0+H*0.08,f'Luas lahan terukur: {A_SITE:,.0f} m²'.replace(',','.'),fontsize=max(4.2*f,KT_),weight='bold',va='center',zorder=21)
     # 3 pemilik + logo INScom
     w3=xs[3]-xs[2]-2*pad
     lab(xs[2]+pad,top,'PEMILIK / PEMOHON')
@@ -380,7 +381,7 @@ def kop_strip(ax,x0,y0,W,H,judul,no,skala,lembar,kertas,f=1.0):
     lab(xs[4]+pad,top,'PENGESAHAN')
     for i,t in enumerate(['DIGAMBAR','DIPERIKSA','DISETUJUI']):
         yy=y0+H*(0.62-i*0.24)
-        ax.text(xs[4]+pad,yy,t,fontsize=3.6*f,color='#444',va='bottom',zorder=21)
+        ax.text(xs[4]+pad,yy,t,fontsize=max(3.6*f,KT_),color='#444',va='bottom',zorder=21)
         ax.plot([xs[4]+pad+14*f,xs[5]-pad],[yy,yy],lw=0.3*f,c=INK,zorder=20)
     # 6 skala + kertas
     w6=xs[6]-xs[5]-2*pad; ym=y0+H*0.42
@@ -389,7 +390,7 @@ def kop_strip(ax,x0,y0,W,H,judul,no,skala,lembar,kertas,f=1.0):
     sk='\n'.join(skala.split(' / ')) if len(skala)>9 else skala
     ax.text((xs[5]+xs[6])/2,(ym+top)/2-1*f,sk,fontsize=_fit(sk,w6,9*f)*(0.9 if '\n' in sk else 1),weight='bold',ha='center',va='center',linespacing=1.15,zorder=21)
     lab(xs[5]+pad,ym-1.2*f,'KERTAS')
-    ax.text((xs[5]+xs[6])/2,y0+H*0.16,kertas,fontsize=_fit(kertas,w6,5.2*f),weight='bold',ha='center',va='center',zorder=21)
+    ax.text((xs[5]+xs[6])/2,y0+H*0.16,kertas,fontsize=max(_fit(kertas,w6,5.2*f),KT_),weight='bold',ha='center',va='center',zorder=21)
     # 7 no gambar + lembar
     w7=xs[7]-xs[6]-2*pad
     ax.plot([xs[6],xs[7]],[ym,ym],lw=0.35*f,c=INK,zorder=20)

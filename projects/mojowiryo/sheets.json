@@ -2,146 +2,170 @@
  "sheets": [
   {
    "k": 1,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 1,
-   "title": "ARS-01 Situasi & detail gerbang",
-   "w": 2200,
-   "h": 1554
+   "title": "ARS-00 Sampul & daftar gambar",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 2,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 2,
-   "title": "ARS-02 Denah gudang tipikal",
-   "w": 2200,
-   "h": 1541
+   "title": "ARS-01 Situasi",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 3,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 3,
-   "title": "ARS-03 Tampak gudang",
-   "w": 2200,
-   "h": 1557
+   "title": "ARS-02 Denah gudang tipikal",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 4,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 4,
-   "title": "ARS-04 Potongan gudang",
-   "w": 2200,
-   "h": 1557
+   "title": "ARS-03 Tampak gudang",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 5,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 5,
-   "title": "ARS-05 Detail arsitektur",
-   "w": 2200,
-   "h": 1557
+   "title": "ARS-04 Potongan gudang",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 6,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 6,
-   "title": "STR-01 Rencana pondasi & sloof",
-   "w": 2200,
-   "h": 1541
+   "title": "ARS-05 Detail arsitektur",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 7,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 7,
-   "title": "STR-02 Detail pondasi & beton",
-   "w": 2200,
-   "h": 1557
+   "title": "ARS-06 Aksonometri terurai",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 8,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 8,
-   "title": "STR-03 Rencana kolom & atap",
-   "w": 2200,
-   "h": 1557
+   "title": "ARS-07 Detail gerbang & perkerasan",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 9,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 9,
-   "title": "STR-04 Detail sambungan baja",
-   "w": 2200,
-   "h": 1557
+   "title": "STR-01 Rencana pondasi & sloof",
+   "w": 3196,
+   "h": 2263
   },
   {
    "k": 10,
-   "pdf": "Gamtek_LOD400_Mojowiryo.pdf",
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
    "page": 10,
+   "title": "STR-02 Detail pondasi & beton",
+   "w": 3196,
+   "h": 2263
+  },
+  {
+   "k": 11,
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
+   "page": 11,
+   "title": "STR-03 Rencana kolom & atap",
+   "w": 3196,
+   "h": 2263
+  },
+  {
+   "k": 12,
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
+   "page": 12,
+   "title": "STR-04 Detail sambungan baja",
+   "w": 3196,
+   "h": 2263
+  },
+  {
+   "k": 13,
+   "pdf": "Gamtek_Rev1_Mojowiryo.pdf",
+   "page": 13,
    "title": "STR-05 Detail jembatan",
-   "w": 2200,
-   "h": 1557
+   "w": 3196,
+   "h": 2263
   }
  ],
  "gal": [
   {
-   "d": "ARS-01 Situasi & detail gerbang",
-   "r": "Tapak dari udara",
-   "a": 1.4157,
+   "d": "ARS-01 Situasi",
+   "r": "Kompleks dari udara",
+   "a": 1.4123,
    "k": 1,
-   "sheet": 1
+   "sheet": 2
   },
   {
    "d": "STR-01 Rencana pondasi & sloof",
    "r": "Pondasi dan sloof",
-   "a": 1.4276,
+   "a": 1.4123,
    "k": 2,
-   "sheet": 6
-  },
-  {
-   "d": "STR-03 Rencana kolom & atap",
-   "r": "Rangka baja",
-   "a": 1.413,
-   "k": 3,
-   "sheet": 8
-  },
-  {
-   "d": "STR-04 Detail sambungan baja",
-   "r": "Gording dilihat dari lantai",
-   "a": 1.413,
-   "k": 4,
    "sheet": 9
   },
   {
+   "d": "STR-03 Rencana kolom & atap",
+   "r": "Rangka baja 24 gudang",
+   "a": 1.4123,
+   "k": 3,
+   "sheet": 11
+  },
+  {
+   "d": "STR-04 Detail sambungan baja",
+   "r": "Kuda-kuda dari lantai gudang",
+   "a": 1.4123,
+   "k": 4,
+   "sheet": 12
+  },
+  {
    "d": "ARS-04 Potongan gudang",
-   "r": "Bentang melintang",
-   "a": 1.413,
+   "r": "Potongan melintang",
+   "a": 1.4123,
    "k": 5,
-   "sheet": 4
+   "sheet": 5
   },
   {
    "d": "ARS-02 Denah gudang tipikal",
-   "r": "Gambar kerja",
-   "a": 1.4276,
+   "r": "Isi gudang dari atas, atap dibuka",
+   "a": 1.4123,
    "k": 6,
-   "sheet": 2
-  },
-  {
-   "d": "ARS-03 Tampak gudang",
-   "r": "Gambar kerja",
-   "a": 1.413,
-   "k": 7,
    "sheet": 3
   },
   {
+   "d": "ARS-03 Tampak gudang",
+   "r": "Muka gudang A1",
+   "a": 1.4123,
+   "k": 7,
+   "sheet": 4
+  },
+  {
    "d": "STR-02 Detail pondasi & beton",
-   "r": "Gambar kerja",
-   "a": 1.413,
+   "r": "Pondasi sepanjang as",
+   "a": 1.4123,
    "k": 8,
-   "sheet": 7
+   "sheet": 10
   }
  ],
  "lembar": {
-  "aa": 4,
-  "bb": 4,
-  "dn": 2
+  "aa": 5,
+  "bb": 5,
+  "dn": 3
  }
 }

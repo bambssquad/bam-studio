@@ -386,3 +386,30 @@
 - Rumput: tuft rumput, perdu di tepi taman, pohon peneduh di taman lebar; kanstin beton 12×25 di batas rumput–perkerasan; paving di pedestrian/parkir.
 - Blok massa: pintu geser 5×6 + kanopi menghadap jalan akses; kantor & bangunan pendukung diberi jendela per lantai + pintu.
 - Mesin commit 9fed753 (props.js warna per instance via paint_car/paint_bike).
+
+## Rev-77 — 24 gudang detail penuh + poles archviz + film/hero tapak baru (2026-12-22)
+- Keputusan Bam (ABC): auto sampai live; isi gudang sesuai fungsi layout; animasi 24 gudang bertahap per blok; poles semua (cahaya, muka/logo, kehidupan, galeri). Referensi rasa: reel UE5 "Wpainting" + "GROENHOF". Jalur GPU sewa (Sume L40S ±$2,44/jam) tidak dipakai: saldo 0 → render mesin web di CPU.
+- Data: `work/kompleks.py` → `project.json.kompleks` (24 unit, 6 grup, gelombang, PJU, truk, logo, huruf) + gudang fokus = A1 (23 × 66, digambar gen/portal.js). GLB blokA1-A4 tidak dipakai lagi.
+- Mesin (engine-gudang3d): `kunit.js`, `gen/kompleks.js` (23 unit: pondasi → atap), `gen/fasad*.js` (kantor konsep, pos, gerbang geser di x 142,48, logo, kode unit, PJU, marka, vegetasi), `interior*.js` (isi per zona, truk, forklift, pekerja, LOD parkir), pintu 23 unit instanced, tabrakan per dinding, panel "Pilih gudang", `film.json` (pose film/hero/galeri per proyek), gibake lampCut/lampR/indoorMul.
+- Firewall bata + parapet 1 m antar unit IKUT layout lembar 1 (catatan 4 + legenda). Set Rev.1 (Rev-78) sudah menggambarnya di semua lembar.
+- Tidak dimodelkan (masih menunggu pemilik): pintu darurat P2, jalusi V1. Skylight blok massa lama dihapus karena tidak ada di gamtek.
+- Bug lama ketemu: slab "maket" ikut tampil di mode OSM (visible = null) → diperbaiki.
+- Kantor, fasilitas dan kendaraan parkir ikut timeline pembangunan (kind 9.x di mats.js: naik per lapis; bidang datar di atas batas disembunyikan).
+- Grade akhir film = web: `film/grade.py` ↔ `gd()` di post.js (rumus sama). Frame `film/fr` selalu tanpa grade.
+
+## Rev-78 — Gambar teknik Rev.1, 13 lembar A1 (2026-12-22)
+- Permintaan Bam: "perbaiki juga gambar tekniknya dan perbagus buat aku takjub". Set digambar ulang penuh: ARS-00 sampul (baru), ARS-01 situasi (digambar ulang), ARS-02..05, ARS-06 aksonometri terurai (baru), ARS-07 gerbang/pos/perkerasan (baru, pindahan dari ARS-01), STR-01..05. Geometri R4b dan angka PARAMS tidak berubah.
+- Koreksi: kolom/P1 24 unit = 379 (bukan 404: as bersama B6|B7 dan B9|B10 dulu dihitung ganda), strauss 758. Beton struktur 1.525,8 m³ (S2 dulu belum dihitung), baja 524,9 t (usulan WF400 1.058,2 t).
+- Koreksi: tampak utara lama tercermin; catatan "+0,30 dari jalan akses" dihapus (bertentangan dengan ARS-01 ±0,00).
+- V1 [STD] dipindah dari sisi panjang ke muka + belakang, karena sisi panjang unit tengah tertutup firewall.
+- (asumsi) tertulis di gambar: firewall bata t 15 + topi beton 26×7, sloof menerus di bawah firewall, balok rel pintu 20×30, tutup hujan, tebal dasar U-ditch. (konsep): kantor, tinggi pos +3,47, papan nama 7,20×2,20.
+- Butuh keputusan: (1) profil WF250 tidak memenuhi (3,25) → WF400; (2) beban firewall pada S1 belum dicek; (3) sambungan D4 (4 M20/sisi) belum dihitung, momen 247 kNm; (4) KDB 70,9 % dan KDH 7,0 % tidak sesuai; (5) 8 hidran di layout berada 1,2 m di dalam garis gudang/pagar; (6) B1 dan B10 masuk strip 2,50 m (sisa 1,58 / 1,44 m); (7) P2, V1, tulangan [STD].
+- Skrip: `work/rev1/work_d` (ARS-02..05, 07), `work_e` (STR-01..05), `work_f` (ARS-00, 01, 06). Cara pakai di HANDOFF.
+
+## Rev-78b — Perbaikan akhir + rilis (2026-12-22)
+- Bug ditemukan saat cek film: seng muka A1 menutup bukaan pintu di atas +3,00 (portal.js) → dipotong; GI di-bake ulang; shot halaman/sosoran/masuk/rak/p4 dirender ulang.
+- Atap unit lain: rusuk 30 mm → 12 mm landai (tampilan saja) supaya bebas moiré dari udara di HP. Bukan profil asli; spek di gambar tetap.
+- Jam default web 15.36; grade web 0,6 dari grade film. Zoom galeri dulu membuka nomor lembar salah → betul.
+- Klip pembuka SAP per proyek: `tools/loader.py`. Suara film: kejadian dijarangkan bila > 700.
+- Cek: 0 error halaman, semua panel desktop + HP, tur 8 titik, jalan masuk pintu A1 dan B7, dinding menahan. Hash situs live = lokal.
+- Belum dicek: fps di GPU/HP asli, DXF dibuka di AutoCAD.
