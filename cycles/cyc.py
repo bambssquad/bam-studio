@@ -117,6 +117,10 @@ PUS=os.environ.get('PUSTAKA',''); LIB={}; MOB=set(); CATM=[(.62,.63,.64),(.80,.8
 if PUS and os.path.exists(PUS):
     with bpy.data.libraries.load(PUS,link=False) as (a_,b_): b_.objects=[x for x in a_.objects if x.startswith(('mobil_','pohon_'))]
     LIB={x.name:x.data for x in b_.objects if x}; KAB>0 and [kabut(m_) for m_ in {m__ for d_ in LIB.values() for m__ in d_.materials if m__ and m__.use_nodes}]; print('pustaka',sorted(LIB),flush=True)
+for nm_,me_ in LIB.items(): # bagian hasil cermin (mis. roda kanan) normalnya terbalik: balikkan supaya tidak hitam
+    if not nm_.startswith('mobil_'): continue
+    nl_=len(me_.loops); cn=np.empty(nl_*3,np.float32); me_.corner_normals.foreach_get('vector',cn); cn=cn.reshape(-1,3); np_=len(me_.polygons); pn=np.empty(np_*3,np.float32); me_.polygons.foreach_get('normal',pn); lt=np.empty(np_,np.int32); me_.polygons.foreach_get('loop_total',lt); pi=np.repeat(np.arange(np_),lt); d_=(cn*pn.reshape(-1,3)[pi]).sum(1); bd=np.bincount(pi,weights=d_,minlength=np_)<0
+    if bd.any(): cn[bd[pi]]*=-1; me_.normals_split_custom_set(cn.tolist()); print('normal dibalik',nm_,int(bd.sum()),flush=True)
 kunci=lambda q: tuple(np.round(q[12:15],2))
 if LIB:
     import random
@@ -124,6 +128,15 @@ if LIB:
         if J['mat'][o['m']]['name']!='paint_car': continue
         for r in arr(o['o'],o['k']*19,np.float32).reshape(-1,19):
             MOB.add(kunci(r)); rn=random.Random(int(abs(r[12]*31+r[14]*17)*10)); nm=rn.choice([x for x in LIB if x.startswith('mobil_')]); ob=bpy.data.objects.new(nm,LIB[nm]); WM=C@Matrix(r[:16].reshape(4,4).T.tolist())@C.inverted(); ob.matrix_world=WM@Matrix.Translation((rn.uniform(-.08,.08),rn.uniform(-.18,.18),0)); ob.color=(*rn.choice(CATM),1); col.objects.link(ob)
+GES={}; BRP=os.environ.get('BARANG') or (os.path.join(os.path.dirname(PUS),'barang.blend') if PUS else '')
+if os.path.exists(f'{D}/{n}_barang.json') and os.path.exists(BRP): # barang bekas dipakai: kertas, botol, jaket, helm (posisi dari barang.py)
+    BJ=json.load(open(f'{D}/{n}_barang.json')); GES={tuple(np.round(g_[:3],2)):Matrix(np.array(g_[3:]).reshape(4,4).T.tolist()) for g_ in BJ['geser']}; BJ=BJ['barang']; pr={b['n'] for b in BJ}
+    with bpy.data.libraries.load(BRP,link=False) as (a_,b_): b_.objects=[x for x in a_.objects if x in pr]
+    BL={x.name:x.data for x in b_.objects if x}
+    for b in BJ:
+        if b['n'] not in BL: continue
+        x_,y_,z_=b['p']; ob=bpy.data.objects.new(b['n'],BL[b['n']]); ob.matrix_world=Matrix.Translation((x_,-z_,y_))@Matrix.Rotation(math.radians(b['yaw']),4,'Z')@Matrix.Diagonal((*b.get('s',(1,1,1)),1)); col.objects.link(ob)
+    print('barang',len(BJ),flush=True)
 HI={J['mat'][o['m']]['name']:o['g'] for o in J['obj'] if '_hi_' in J['mat'][o['m']]['name']}; HM={J['mat'][o['m']]['name']:o['m'] for o in J['obj'] if '_hi_' in J['mat'][o['m']]['name']}
 BUANG=set(filter(None,os.environ.get('BUANG','').split(',')))
 no=0
@@ -150,7 +163,7 @@ for o in J['obj']:
     veg=J['mat'][o['m']]['leaf'] or J['mat'][o['m']]['name'].endswith(('_bark','_leaf'))
     for r in f:
         if veg and UNIT and UNIT[0]-5<r[12]<UNIT[1]+5 and UNIT[2]-5<r[14]<UNIT[3]+5: continue
-        ob=bpy.data.objects.new('o',me); ob.matrix_world=C@Matrix(r[:16].reshape(4,4).T.tolist()); ob.color=(*[float(x) for x in r[16:19]],1); col.objects.link(ob); no+=1
+        ob=bpy.data.objects.new('o',me); ob.matrix_world=C@(GES.get(kunci(r)) or Matrix(r[:16].reshape(4,4).T.tolist())); ob.color=(*[float(x) for x in r[16:19]],1); col.objects.link(ob); no+=1
 for me,nr in NRM: me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.normals_split_custom_set_from_vertices(nr/np.maximum(np.linalg.norm(nr,axis=1,keepdims=True),1e-6))
 print('objek',no,'mesh',len(ME),'bangun %.1fs'%(time.time()-t0),flush=True)
 # matahari + langit
