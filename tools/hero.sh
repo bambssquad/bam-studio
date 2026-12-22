@@ -2,7 +2,7 @@
 # Hero loop + poster + film web dari frame film. pemakaian: hero.sh <folder kerja film> <folder aset proyek>
 WD=$(realpath "$1"); OUT=$(realpath "$2")/vid; mkdir -p "$OUT"; T=$(mktemp -d); cd "$WD" || exit 1
 seq_link() { local d=$1; shift; local n=0; mkdir -p $d; for s in "$@"; do IFS=: read a b c <<< "$s"; [ -z "$c" ] && c=$(ls fr/${a}_*.jpg 2>/dev/null | wc -l) && c=$((c-1)); for f in $(seq $b $c); do printf -v i %04d $f; [ -f fr/${a}_$i.jpg ] || continue; printf -v j %05d $n; ln -sf $WD/fr/${a}_$i.jpg $d/$j.jpg; n=$((n+1)); done; done; echo $n; }
-N=$(seq_link $T/l kawasan:30:90 cb4:20:110 halaman:6:100 masuk:36:112 malam:70:150)
+HL=$(python3 -c "import json,sys;print(' '.join(json.load(open(sys.argv[1])).get('hero',[])))" "$(dirname "$OUT")/../film.json" 2>/dev/null); N=$(seq_link $T/l ${HL:-kawasan:30:90 cb4:20:110 halaman:6:100 masuk:36:112 malam:70:150})
 [ "$N" -gt 24 ] && nice ffmpeg -v error -y -framerate 24 -i $T/l/%05d.jpg -vf scale=1440:612:flags=lanczos -c:v libx264 -preset slow -crf 26 -maxrate 3M -bufsize 6M -pix_fmt yuv420p -an -movflags +faststart "$OUT/hero_l.mp4" && ffmpeg -v error -y -i $T/l/00000.jpg -vf scale=1440:612 -q:v 80 "$OUT/hp_l.webp"
 if ls fr/p1_*.jpg >/dev/null 2>&1; then N=$(seq_link $T/p p1:0: p2:0: p3:0: p4:0: p5:0:)
   nice ffmpeg -v error -y -framerate 24 -i $T/p/%05d.jpg -vf scale=720:1280:flags=lanczos -c:v libx264 -preset slow -crf 26 -maxrate 3M -bufsize 6M -pix_fmt yuv420p -an -movflags +faststart "$OUT/hero_p.mp4" && ffmpeg -v error -y -i $T/p/00000.jpg -vf scale=720:1280 -q:v 80 "$OUT/hp_p.webp"

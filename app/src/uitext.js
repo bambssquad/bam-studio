@@ -1,7 +1,7 @@
 // Teks & kamera UI untuk proyek generik (null untuk mode legacy-kig → ui.js memakai teks KIG aslinya).
 import { PJ, P, F, KC, LEGACY, OPTS, fmt, pm, rTop } from './project.js';
 import { RENOV } from './kit.js';
-import { DR, GATE, ROADZ } from './genscene.js';
+import { DR, GATE, ROADZ, POSE } from './genscene.js'; import { KOM, KU, uz, uL, ucx, EL } from './kunit.js';
 const g = PJ.gudang, M = PJ.meta || {}, PR = g.profil || {}, PD = g.pondasi || {}, KT = PJ.konteks || {}, EK = PJ.eksisting || {};
 const f2 = (v) => (+v).toFixed(2), sy = F.colTop / 13, sxI = F.w / 21, szI = F.l / 30;
 const kc = (a) => KC(a), kt = (a) => { const c = KC(a); return [c[0], a[1] * sy, c[2]]; }, ki = (a) => [F.cx + (a[0] - 29.5) * sxI, a[1] * sy, F.cz + (a[2] - 37) * szI];
@@ -41,4 +41,30 @@ const G = LEGACY ? null : {
     { d: 11, t: ['08', 'Siang ke malam', 'Lampu high-bay dan lampu fasad menyala'], h: [16.9, 19.4], a: [kc([60, 20, -22]), kt([28, 5, 26])], b: [kc([30, 7, -20]), kt([28.5, 5.5, 22])], fov: 40 },
   ],
 };
+// ---------- kompleks 24 unit: kamera, tur, pin, panel unit ----------
+export const ZN = { IN: ['Receiving', '#7fd0ff'], QC: ['QC & uji', '#b9a5ff'], RM: ['Bahan impor', '#f4b740'], RP: ['Repacking', '#ff8a5c'], PK: ['Kemasan & marking', '#ff9ecb'], OUT: ['Dispatch & e-commerce', '#8affc1'], FG: ['Barang jadi', '#5cc8ff'], RMA: ['Retur & servis', '#ff6b6b'], GD: ['Cadangan', '#8f979a'] };
+export const uCam = (u) => [[ucx(u) + 11, 29, uz(u, -36)], [ucx(u) - 1, 1, uz(u, 9)]];
+export const uIn = (u) => [ucx(u), uz(u, 3.5), u.d > 0 ? Math.PI : 0];
+export const uTopCam = (u) => [[ucx(u) + 7, 46, uz(u, uL(u) / 2 - 34)], [ucx(u), 0, uz(u, uL(u) / 2)]];
+if (KOM && G) {
+  const bub = pm(EL.bubungan); G.LV[0] = [P.ridge, `${bub} bubungan`]; G.far = 460; G.unit = true;
+  G.eks = { sub: 'Lahan 55.583 m²', e: 'Lahan siap bangun: pagar keliling, jalan akses, saluran.', b: '24 gudang bentang 23 m, 38.364 m²', cam: [POSE[0], POSE[1]] };
+  G.gateCam = [[168, 5.5, 20], [140, 2.4, 7]];
+  G.pins = () => [
+    ...KU.map(u => [[ucx(u), 12.4, uz(u, 9)], u.k, u.k === 'A1' || u.k === 'B1' ? 8 : 5, [...uCam(u), `Gudang ${u.k}`, `${u.f}. 23 × ${fmt(uL(u), 0)} m = ${fmt(23 * uL(u), 0)} m²`, uIn(u)]]),
+    [[142.5, 3.6, 9], 'Gerbang', 7, 'gate'], [[118.2, 13.6, -41], 'Kantor', 7, [[158, 17, 4], [119, 5, -40], 'Kantor 3 lantai', '20 × 30 m, 3 lantai', null]], [[126, 3, 40], 'Apron truk', 4, [[160, 26, 74], [124, 0, 40], 'Apron manuver truk', 'Paving K-450, parkir truk T1 sampai T3', null]],
+    ...(KT.bangunan || []).filter(o => o.nama && !/^Kantor/.test(o.nama)).map(o => [[(o.x0 + o.x1) / 2, (o.h ?? 3.4) + .8, (o.z0 + o.z1) / 2], o.nama, 2, null]),
+  ];
+  G.cams = { closeSec: POSE, build: [[196, 82, -104], [42, 0, 12]], explode: [[150, 40, -34], [92, 12, 44]], tourEnd: POSE, start: POSE };
+  G.TOUR = [
+    { d: 9, t: ['01', 'Kawasan', 'Mojowiryo, Kemlagi, Mojokerto. 24 gudang di lahan 55.583 m²'], h: [16.3, 16.5], a: [[330, 128, -236], [10, 0, 0]], b: [[222, 70, -124], [52, 0, 4]], fov: 34 },
+    { d: 8, t: ['02', 'Gerbang', 'Pagar geser 11,08 m, jalur motor terpisah, pos jaga 2 ruang'], h: [16.5, 16.6], a: [[176, 3.4, 13], [138, 3.4, 5]], b: [[152, 2.4, 9], [112, 4, 8]], fov: 46 },
+    { d: 9, t: ['03', 'Jalan akses 16 m', '12 gudang di tiap sisi, pintu geser 5 × 6 m menghadap jalan'], h: [16.6, 16.8], a: [[126, 3.2, 8.6], [60, 4.4, 8]], b: [[84, 2.6, 8.6], [0, 5, 8]], fov: 50 },
+    { d: 8, t: ['04', 'Dispatch B1', 'Jalur staging per rute, muat langsung di pintu'], h: [15.6, 15.8], a: [[93.4, 1.9, 3], [92, 2.6, -40]], b: [[92.6, 2.1, -15], [91, 3.4, -58]], fov: 58 },
+    { d: 8, t: ['05', 'Lini repacking A8', 'Lampu dan PJU: konveyor, meja kerja, QC akhir'], h: [15.8, 15.9], a: [[-88, 1.9, 18.5], [-89, 2.4, 60]], b: [[-85, 3.4, 34], [-91, 1.4, 58]], fov: 58 },
+    { d: 8, t: ['06', 'Struktur', [PR.kolom && `Kolom ${PR.kolom}`, PR.kuda && `kuda-kuda ${PR.kuda}`, PR.gording && `gording ${PR.gording} tiap ${fmt(PR.gordingJarak ?? 1.2)} m`].filter(Boolean).join(', ')], h: [15.4, 15.6], a: [[158, 30, -18], [84, 4, 44]], b: [[138, 17, 2], [86, 5, 44]], fov: 40, spec: 1 },
+    { d: 8, t: ['07', 'Potongan A-A', ST ? `Pondasi plat ${fmt(PL[0], 1)} × ${fmt(PL[1], 1)} m di atas strauss Ø${Math.round((ST.d ?? .3) * 100)} sampai ${pm(ST.bawah)}` : 'Pondasi plat'], h: [15.4, 15.6], a: [[122, 13, -8], [74, 2, 37]], b: [[104, 6, 2], [80, 2, 37]], fov: 44, sec: 37 },
+    { d: 11, t: ['08', 'Siang ke malam', 'Lampu gudang dan PJU surya menyala'], h: [17.0, 18.15], a: [[206, 46, -84], [66, 0, 8]], b: [[170, 13, -26], [84, 4, 8]], fov: 40 },
+  ];
+}
 export default G;

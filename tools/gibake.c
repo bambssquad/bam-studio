@@ -205,8 +205,9 @@ static float lampE(const Lamp*l,v3 p,v3*dir,float*dist){v3 d=sub(l->p,p);float r
   if(l->spot){float c=-dot(d,l->d);float t=clampf((c-l->co)/(l->ci-l->co+1e-6f),0,1);e*=t*t*(3-2*t);}return e;}
 static void sunAt(v3 p,v3 n,const float*alb,float w,float*o,v3 wd){for(int k=0;k<NS;k++){float c=dot(n,SUN[k]);if(c<=0)continue;float t=through(p,SUN[k],1e4);if(t<=0)continue;c*=t*w;
     float r=alb[0]*c,g=alb[1]*c,b=alb[2]*c;float*q=o+4+4*k;q[0]+=r;q[1]+=g;q[2]+=b;q[3]+=(.2126f*r+.7152f*g+.0722f*b)*wd.y;}}
+static float LCUT=1e-4f,LR2=1e12f; // potong lampu jauh (kompleks besar)
 static void lampAt(v3 p,v3 n,const float*alb,float w,float*o,v3 wd,uint32_t*s,int ns){if(!NLm)return;float cdf[MAXL];float sum=0;
-  for(int k=0;k<NLm;k++){v3 d;float r;float e=lampE(&LP[k],p,&d,&r)*lum3(LP[k].c);float c=dot(n,d);sum+=c>0?e*c:0;cdf[k]=sum;}
+  for(int k=0;k<NLm;k++){v3 q=sub(LP[k].p,p);if(dot(q,q)>LR2){cdf[k]=sum;continue;}v3 d;float r;float e=lampE(&LP[k],p,&d,&r)*lum3(LP[k].c);float c=dot(n,d);sum+=c>0?e*c:0;cdf[k]=sum;}
   if(sum<1e-7f)return;for(int j=0;j<ns;j++){float u=(j+rnd(s))/ns*sum;int k=0;while(k<NLm-1&&cdf[k]<u)k++;v3 d;float r;lampE(&LP[k],p,&d,&r);float tr=r>lclear?through(p,d,r-lclear):1;if(tr<=0)continue;
     float L=tr*sum/lum3(LP[k].c)*w/ns;float c[3]={alb[0]*LP[k].c[0]*L,alb[1]*LP[k].c[1]*L,alb[2]*LP[k].c[2]*L},l=lum3(c);float*q=o+4+4*NS;q[0]+=c[0];q[1]+=c[1];q[2]+=c[2];q[3]+=l*wd.x;q[4]+=l*wd.y;q[5]+=l*wd.z;}}
 static void jdirect(int i){float*o=Dir+(size_t)i*NL;memset(o,0,NL*4);if(!VAL[i])return;uint32_t s=hsh(i+1);v3 p=PP[i];int set=0,n=FN[0];
@@ -224,7 +225,7 @@ static void jdirect(int i){float*o=Dir+(size_t)i*NL;memset(o,0,NL*4);if(!VAL[i])
     v3 hp=add(add(q,mul(d,h.t)),mul(nn,2e-3f));
     sunAt(hp,nn,alb,w,o,d);lampAt(hp,nn,alb,w,o,d,&s,set?1:3);}
   if(bk>.6f*n){VAL[i]=0;memset(o,0,NL*4);free(R);RAYS[i]=0;NRAY[i]=0;return;}
-  for(int k=0;k<NLm;k++){if(LP[k].rt)continue;v3 d;float r;float e=lampE(&LP[k],p,&d,&r);if(lum3(LP[k].c)/(r*r+1)<1e-4f)continue;float tr=0,tw=0;for(int j=0;j<8;j++){v3 q=p;if(j){v3 a=V((rnd(&s)-.5f)*st3[0],(rnd(&s)-.5f)*st3[1],(rnd(&s)-.5f)*st3[2]);float l=len(a);if(closest(p,mul(a,1/l),l+.02f).id!=-1)continue;q=add(p,a);}
+  for(int k=0;k<NLm;k++){if(LP[k].rt)continue;{v3 q=sub(LP[k].p,p);if(dot(q,q)>LR2)continue;}v3 d;float r;float e=lampE(&LP[k],p,&d,&r);if(lum3(LP[k].c)/(r*r+1)<LCUT)continue;float tr=0,tw=0;for(int j=0;j<8;j++){v3 q=p;if(j){v3 a=V((rnd(&s)-.5f)*st3[0],(rnd(&s)-.5f)*st3[1],(rnd(&s)-.5f)*st3[2]);float l=len(a);if(closest(p,mul(a,1/l),l+.02f).id!=-1)continue;q=add(p,a);}
       v3 dd;float rr;float ee=lampE(&LP[k],q,&dd,&rr);tw++;if(ee>0)tr+=ee*(rr>lclear?through(q,dd,rr-lclear):1);}e=tr/tw*.25f;if(e<=0)continue;
     float c[3]={LP[k].c[0]*e,LP[k].c[1]*e,LP[k].c[2]*e},l=lum3(c);float*u=o+4+4*NS;u[0]+=c[0];u[1]+=c[1];u[2]+=c[2];u[3]+=l*d.x;u[4]+=l*d.y;u[5]+=l*d.z;}}
 // ---------- indirect gather from previous volume ----------
@@ -271,7 +272,7 @@ int main(int ac,char**av){if(ac<4){fprintf(stderr,"usage: gibake scene.bin cfg.j
   // cfg
   f=fopen(av[2],"rb");if(!f)die("cannot open",av[2]);fseek(f,0,SEEK_END);long L=ftell(f);rewind(f);char*b=malloc(L+1);if(fread(b,1,L,f)!=(size_t)L)die("read",av[2]);b[L]=0;fclose(f);jp=b;J*C=jparse();
   float dm[3];if(jarr(jg(C,"min"),mn,3)<3||jarr(jg(C,"size"),sz,3)<3||jarr(jg(C,"dim"),dm,3)<3)die("cfg needs min,size,dim",0);for(int k=0;k<3;k++){D[k]=dm[k];st3[k]=sz[k]/D[k];if(D[k]<2)die("dim must be >=2",0);}
-  NP=D[0]*D[1]*D[2];NR=jnum(C,"rays",128);BO=jnum(C,"bounces",2);HALF=jnum(C,"half",0);IM=jnum(C,"indoorMul",16);DN=jnum(C,"denoise",4);NTH=jnum(C,"threads",2);lclear=jnum(C,"lampClear",.2);
+  NP=D[0]*D[1]*D[2];NR=jnum(C,"rays",128);BO=jnum(C,"bounces",2);HALF=jnum(C,"half",0);IM=jnum(C,"indoorMul",16);DN=jnum(C,"denoise",4);NTH=jnum(C,"threads",2);lclear=jnum(C,"lampClear",.2);LCUT=jnum(C,"lampCut",1e-4);{float q=jnum(C,"lampR",1e6);LR2=q*q;}
   if(NTH<1)NTH=1;if(NTH>64)NTH=64;if(IM<1)IM=1;
   J*s=jg(C,"suns");if(s)for(int i=0;i<s->c&&NS<MAXS;i++){float d[3]={0,1,0};jarr(s->v[i]->t=='a'?s->v[i]:jg(s->v[i],"dir"),d,3);SUN[NS++]=nrm(V(d[0],d[1],d[2]));}
   s=jg(C,"lamps");if(s){if(s->c>MAXL)fprintf(stderr,"warning: only the first %d of %d lamps are used\n",MAXL,s->c);for(int i=0;i<s->c&&NLm<MAXL;i++){Lamp*l=&LP[NLm];memset(l,0,sizeof*l);float p[3],q[5];if(jarr(jg(s->v[i],"p"),p,3)<3||jarr(jg(s->v[i],"c"),l->c,3)<3)die("lamp needs p and c",0);if(lum3(l->c)<=0)continue;l->p=V(p[0],p[1],p[2]);

@@ -52,6 +52,7 @@ const PH_GEN = [
   [87.6, 'Finishing', 'Alat berat keluar, lansekap', null],
   [TOTAL, 'Selesai', `${PJ.meta?.ringkas || `Gudang baru ${fmt(F.w, 0)} × ${fmt(F.l, 0)} m${g.sosoran ? ` dan sosoran ${fmt(F.w, 0)} × ${fmt(P.canopy.len, 0)} m` : ''}`}`, null],
 ];
+if (PJ.kompleks) { const i = PH_GEN.findIndex(p => p[1] === 'Finishing'); PH_GEN.splice(i, 0, [81.4, 'Gelombang barat selesai', 'Blok A8–A12 dan B9–B12 menyusul: atap, dinding, lantai, pintu', null]); PH_GEN[i + 1][2] = 'Signage, PJU surya, marka jalan, lansekap'; const q = PH_GEN.find(p => p[3] === 'pondasi' || p[3] === 'strauss'); if (q) q[2] += ', mulai A1 lalu bergelombang ke barat'; }
 export const PHASES = LEGACY ? PH_KIG : PH_GEN;
 export const phaseAt = (t) => { let p = PHASES[0]; for (const q of PHASES) if (t >= q[0] - 1e-6) p = q; return p; };
 export const GI_ROOF = T2S(64); // GI tertutup (atap sudah terpasang)

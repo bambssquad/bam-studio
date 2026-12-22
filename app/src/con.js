@@ -6,7 +6,7 @@ import { F, KX, LEGACY, PJ } from './project.js';
 import { DAK } from './kit.js';
 const FZ = (z) => Math.max(1.5, F.zf + (z - 17)), CL = P.colTop - P.ped, XO = LEGACY ? 'D' : (P.axesL.find(a => a.opt)?.opt ?? '#');
 const PR = PJ.gudang.profil || {};
-import { stageToClock, WIN } from './seq.js';
+import { stageToClock, WIN } from './seq.js'; import { KOM, KU, KG, FK, uz, uL, ucx } from './kunit.js'; import { gTime } from './gen/kompleks.js';
 
 const V3 = THREE.Vector3, PI = Math.PI;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), es = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; };
@@ -23,7 +23,7 @@ export function makeCon({ M, reg, S, U, hidden }) {
   const fb = { machY: '#e0a11b', tyre: '#232425', frame: '#33383d', steel: '#7f8a9c', galv: '#b4b9bc', wood: '#9c7650', concrete: '#a8a49a', pvc: '#d8d9d5', tarp: '#b54a2e', ibcY: '#d9b64a', zinc: '#c3c8ca' };
   const MT = {}; const mat = (k) => MT[k] ||= (M[k] || new THREE.MeshStandardMaterial({ color: fb[k] || '#888', roughness: .7 }));
   const mesh = (g, k, id = 0, par = grp) => { const m = new THREE.Mesh(g.attributes.aId ? g : prep(g, id), mat(k)); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
-  const items = (c) => (reg.cats[c] || []).map(i => reg.items[i]).filter(it => it && it.tb != null && (!it.opt || it.opt === S.opt) && !(hidden && hidden(it.id ?? reg.items.indexOf(it))));
+  const items = (c) => (reg.cats[c] || []).map(i => reg.items[i]).filter(it => it && it.tb != null && (!it.opt || it.opt === S.opt) && !it.blk && !(hidden && hidden(it.id ?? reg.items.indexOf(it))));
   const idOf = (it) => it.id ?? reg.items.indexOf(it);
 
   // ---------- pekerja ----------
@@ -114,16 +114,20 @@ export function makeCon({ M, reg, S, U, hidden }) {
   const baseAt = (jobs, t) => { // posisi crane: masuk, pindah antar-stasiun, keluar
     const tin = jobs[0].t0 - 3.4, tout = jobs[jobs.length - 1].t1 + .5;
     if (t < tin || t > tout + 3.2) return null;
+    if (KOM && (t < jobs[0].t0 - .5 || t > tout)) { const inn = t <= tout, j = inn ? jobs[0] : jobs[jobs.length - 1], e = inn ? cl((t - tin) / 2.9) : 1 - cl((t - tout) / 3.2); return e < .55 ? { x: lerp(136, j.x, es(e / .55)), z: 8.5, h: -PI / 2, mv: 1, out: !inn } : { x: j.x, z: lerp(8.5, j.z, es((e - .55) / .45)), h: 0, mv: 1, out: !inn }; }
     if (t < jobs[0].t0 - .5) { const e = es((t - tin) / 2.9); return { x: jobs[0].x, z: lerp(-24, jobs[0].z, e), mv: 1 }; }
     if (t > tout) { const e = es((t - tout) / 3.2); return { x: jobs[jobs.length - 1].x, z: lerp(jobs[jobs.length - 1].z, -24, e), mv: 1, out: 1 }; }
     for (let i = 0; i < jobs.length; i++) { const j = jobs[i], n = jobs[i + 1]; if (t <= j.t1 + .1 || !n) return { x: j.x, z: j.z }; if (t < n.t0 - .35) { const a = j.t1 + .1, b = n.t0 - .35; if (n.z === j.z) return { x: j.x, z: j.z }; const e = es((t - a) / Math.max(.05, b - a)); return { x: j.x, z: lerp(j.z, n.z, e), mv: 1 }; } }
     return { x: jobs[jobs.length - 1].x, z: jobs[jobs.length - 1].z };
   };
+  // crane pembantu tiap grup lain: bergerak menyusuri unit selama kolom & kuda-kuda grup itu dipasang
+  const XC = KOM ? KG.map(gr => { const us = gr.u.map(k => KU.find(u => u.k === k)).filter(u => u !== FK), c = crane(); c.vis(false); return { gr, us, c }; }) : [];
+  const doXC = (t) => { for (const { gr, us, c } of XC) { const a = gTime(gr, WIN.kolom[0]) - .8, m = gTime(gr, WIN.kolom[1]), b0 = gTime(gr, WIN.kuda[0]), b = gTime(gr, WIN.kuda[1]) + 1; if (t < a || t > b) { c.vis(false); continue; } c.vis(true); const col = t < (m + b0) / 2, f = cl(col ? (t - a) / (m - a) : (t - b0) / (b - b0), 0, .999) * us.length, u = us[f | 0], q = f - (f | 0), s = q * uL(u), xc = ucx(u), x = col ? xc + Math.sin(q * 26) * 10 : xc + Math.sin(q * 9) * 2.5, zb = uz(u, Math.max(2, s - 10)); c.pose(xc + 1.5, zb, u.d > 0 ? 0 : PI, H_.set(x, (col ? P.colTop : P.ridge) + 1.2 + (1 + Math.sin(t * 5)) * 1.6, uz(u, cl(s, 2, uL(u) - 2))), 24); } };
   let act = null; const ACT = new Map();
   const doCranes = (t) => {
     for (let si = 0; si < 2; si++) {
       const jobs = sch[si], C = CR[si]; if (!jobs.length) { C.vis(false); continue; } const b = baseAt(jobs, t); if (!b) { C.vis(false); continue; } C.vis(true);
-      if (b.mv && (b.out || t < jobs[0].t0 - .5)) { C.travel(b.x, b.z, 0); continue; }
+      if (b.mv && (b.out || t < jobs[0].t0 - .5)) { C.travel(b.x, b.z, b.h || 0); continue; }
       let i = jobs.findIndex(j => t < j.t1 + .45); if (i < 0) i = jobs.length - 1; const j = jobs[i], pv = jobs[i - 1];
       if (t >= j.t0) hookAt(si, j, cl((t - j.t0) / (j.t1 - j.t0)), H_); else {
         hookAt(si, j, 0, H2); if (pv) { hookAt(si, pv, 1, H_); H_.y += 1.6; H_.z += b.z - pv.z; } else H_.set(b.x + (si ? 2 : -2), 9, b.z + 6);
@@ -159,9 +163,9 @@ export function makeCon({ M, reg, S, U, hidden }) {
     const peds = items('pedestal').sort((a, b) => a.tb - b.tb); if (t > 15.6 && t < 22.6 && peds.length) { MX.visible = true; let i = peds.findIndex(it => t < it.tb + .5); if (i < 0) i = peds.length - 1; const it = peds[i], pv = peds[Math.max(0, i - 1)]; const z = lerp(pv.c[2], it.c[2], es(cl((t - (pv.tb + .5)) / Math.max(.1, it.tb - pv.tb - 1)))); MX.position.set(P.xr, 0, z + 4.2); MX.rotation.y = 0; MX.userData.dr.rotation.z = U.uTime.value * 2.2; if (t > it.tb - .9 && t < it.tb + .4) { act = { cat: 'pedestal', p: new V3(it.c[0], .8, it.c[2]) }; wk(it.c[0] + (it.c[0] > P.xr ? -1.1 : 1.1), 0, it.c[2] + .7, it.c[0] > P.xr ? PI / 2 : -PI / 2, 11); } }
     const sl = near(items('sloof'), t, .6, .4); if (sl.length && t < 24) { const it = sl[0]; act = { cat: 'sloof', p: new V3(it.c[0], .2, it.c[2]) }; wk(it.c[0] + .8, 0, it.c[2] + .8, 0, 12); wk(it.c[0] - .9, 0, it.c[2] - .6, PI, 13); }
     // flatbed antar profil ke area fabrikasi
-    if (t > 18.4 && t < 24.6) { FB.visible = true; const z = t < 21 ? lerp(-26, FZ(7.2), es((t - 18.4) / 2.6)) : t < 22.4 ? FZ(7.2) : lerp(FZ(7.2), -26, es((t - 22.4) / 2.2)); FB.position.set(KX(38.6), 0, z); FB.rotation.y = 0; }
+    if (t > 18.4 && t < 24.6) { FB.visible = true; const z = t < 21 ? lerp(-26, FZ(7.2), es((t - 18.4) / 2.6)) : t < 22.4 ? FZ(7.2) : lerp(FZ(7.2), -26, es((t - 22.4) / 2.2)); if (KOM) { const u = t < 21 ? es((t - 18.4) / 2.6) : t < 22.4 ? 1 : 1 - es((t - 22.4) / 2.2); FB.position.set(lerp(136, F.x1 + 6, u), 0, 11.5); FB.rotation.y = -PI / 2; } else { FB.position.set(KX(38.6), 0, z); FB.rotation.y = 0; } }
     if (S.opt !== soilKey) { buildPits(); soilKey = S.opt; } soil.visible = t < 80.5; pitG.visible = t < 22.8; soilFull.visible = !pitG.visible;
-    doCranes(t); doProxies(t);
+    doCranes(t); doProxies(t); doXC(t);
     // gording & atap: scissor lift + pekerja di atas
     const gd = items('gording'); if (t > 50.6 && t < 57.4 && gd.length) for (let si = 0; si < 2; si++) { const L = gd.filter(it => (it.c[0] > P.xr) === (si === 0)).sort((a, b) => a.tb - b.tb); if (!L.length) continue; let i = L.findIndex(it => t < it.tb + .3); if (i < 0) i = L.length - 1; const it = L[i]; const x = cl(it.c[0], F.x0 + 1.6, F.x1 - 1.6); const zz = lerp(si ? F.z1 - 4 : F.z0 + 3, si ? F.z0 + 3 : F.z1 - 4, cl((t - 51.2) / 4.4)); const SLx = SLF[si]; SLx.visible = true; SLx.position.set(x, 0, zz); SLx.rotation.y = 0; const h = rTop(x) - 2.35; SLx.setH(h); wk(x, h + .82, zz + .3, PI, 14 + si); ACT.set(idOf(it), .6); if (si === 0) act = { cat: 'gording', p: new V3(it.c[0], it.c[1], F.cz) }; }
     if (t > 57.6 && t < 64) { const za = F.zf - 1 + cl((t - 57.8) / 5.8) * (F.z1 - F.zf + 2); const zs = cl(za, F.zf, F.z1 + .5); for (const [k, x] of [[0, KX(23)], [1, KX(26.5)], [2, KX(33)], [3, KX(36.5)]]) wk(x, sheetY(x) + .02, zs + (k % 2 ? .6 : -.4), k < 2 ? PI / 2 + SL : -PI / 2 - SL, 15 + k); act = { cat: 'atap', p: new V3(KX(33), sheetY(KX(33)), zs) }; for (const it of items('atap')) ACT.set(idOf(it), .45); }

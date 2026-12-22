@@ -4,7 +4,7 @@
 # folder proyek: project.json (wajib) + in/ (PDF, DXF/DWG, model 3D, foto, lagu/video musik)
 set -o pipefail
 ENG=$(cd "$(dirname "$0")" && pwd); PROJ=$(realpath "${1:?folder proyek}"); shift; STAGES="${*:-ekstrak bake web galeri film hero rilis}"
-SLUG=$(node -e "console.log(require('$PROJ/project.json').meta?.slug||'gudang')"); OUT=${OUT:-$ENG/out/$SLUG}; PORT=${PORT:-8150}; mkdir -p "$OUT/film/fr" "$PROJ/in"
+SLUG=$(node -e "console.log(require('$PROJ/project.json').meta?.slug||'gudang')"); OUT=${OUT:-$ENG/out/$SLUG}; PORT=${PORT:-8150}; export PROJ; mkdir -p "$OUT/film/fr" "$PROJ/in"
 log() { printf '\n== %s %s\n' "$(date +%H:%M:%S)" "$*"; }
 has() { [[ " $STAGES " == *" $1 "* ]]; }
 serve() { pkill -f "http.server $PORT" 2>/dev/null; (cd "$OUT/dist" && exec python3 -m http.server $PORT) </dev/null >/dev/null 2>&1 & SRV=$!; sleep 1; }

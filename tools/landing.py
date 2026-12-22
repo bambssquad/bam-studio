@@ -21,10 +21,14 @@ sub('<h1 id="ttl">Gudang KIG</h1>', f'<h1 id="ttl">{E(nama)}</h1>')
 sub('<p id="sub">PT Sanwe Indo Perkasa, Kawasan Industri Gresik</p>', f'<p id="sub">{E(", ".join(x for x in [pem, lok] if x))}</p>')
 s = re.sub(r'<h1>Gudang baru 21&nbsp;×&nbsp;30&nbsp;m di Kawasan Industri Gresik</h1>', f'<h1>{h1}</h1>', s)
 s = re.sub(r'<p>Rangka baja bentang bebas untuk PT Sanwe Indo Perkasa, dengan sosoran 21&nbsp;×&nbsp;5&nbsp;m di mukanya\.</p>', f'<p>{p1}</p>', s)
-sub('alt="Gudang baru di Kawasan Industri Gresik dilihat dari udara, sore hari"', f'alt="{E(nama)} dilihat dari udara, sore hari"')
+sub('alt="Gudang baru di Kawasan Industri Gresik dilihat dari udara, sore hari"', f'alt="{E(nama)} dilihat dari udara"')
 s = s.replace('Selaras Adhi Perkasa, 2026', f"{E(kop.replace('PT ', ''))}, 2026").replace('Selaras Adhi Perkasa ©2026', f"{E(kop.replace('PT ', ''))} ©2026")
 SJ = os.path.join(pd, 'sheets.json')
 if os.path.exists(SJ):
     items = [[i['d'], i['r'], i['a']] for i in json.load(open(SJ))['gal']]
     s = s.replace('</head>', f'<script>window.GAL_ITEMS={json.dumps(items, ensure_ascii=False)}</script></head>', 1)
+PF = os.path.join(pd, 'assets/dwg/set.pdf')   # set gambar PDF (opsional) → tombol unduh di penampil lembar
+if os.path.exists(PF):
+    n = len(json.load(open(SJ))['sheets']); mb = os.path.getsize(PF) / 1e6
+    sub('<div id="sheet"><img alt=""><h4></h4>', f'<div id="sheet"><img alt=""><h4></h4><a class="chip pdf" href="assets/dwg/set.pdf" download="Gambar kerja {E(nama)}.pdf">Unduh PDF<i style="font-style:normal"> ({n} lembar, {mb:.0f} MB)</i></a>')
 open(f, 'w', encoding='utf-8').write(s); print('landing: ok', nama)
