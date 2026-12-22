@@ -16,7 +16,7 @@ def img(p,srgb=False):
     i=bpy.data.images.load(p); i.colorspace_settings.name='sRGB' if srgb else 'Non-Color'; imgs[p]=i; return i
 def slot(s,k): return next((f'{d}/{s}_{k}.webp' for d in TD if os.path.exists(f'{d}/{s}_{k}.webp')),None)
 KACA={'kacaK':(.62,.74,.78,.05),'glass':(.35,.42,.44,.05),'kacaI':(.93,.98,.97,.02),'buram':(.9,.95,.95,.45),'pintu_kaca':(.93,.98,.97,.02)}
-BEV=float(os.environ.get('BEVEL','.0035')); BASAH=float(os.environ.get('BASAH','0')); JALANAN=('asphalt','paving','road','floor','concrete')
+NYATA=os.environ.get('NYATA','0')!='0'; BEV=float(os.environ.get('BEVEL','.0035')); BASAH=float(os.environ.get('BASAH','0')); JALANAN=('asphalt','paving','road','floor','concrete')
 def tepi(N,L,P,nrm=None): # tepi benda dibulatkan sedikit supaya menangkap cahaya
     if BEV<=0: 
         if nrm is not None: L.new(nrm,P.inputs['Normal'])
@@ -24,7 +24,44 @@ def tepi(N,L,P,nrm=None): # tepi benda dibulatkan sedikit supaya menangkap cahay
     b=N.new('ShaderNodeBevel'); b.samples=4; b.inputs[0].default_value=BEV; L.new(b.outputs[0],P.inputs['Normal'])
     if nrm is not None: L.new(nrm,b.inputs[1])
 IM=json.load(open(f'{D}/im.json')) if os.path.exists(f'{D}/im.json') else {}
-def bahan(u,m):
+def halus_nyata(M,name): # ketidaksempurnaan bahan: serat kain, bekas usap, kaca bergelombang, debu
+    if not NYATA: return M
+    N=M.node_tree.nodes; L=M.node_tree.links; P=next((n for n in N if n.type=='BSDF_PRINCIPLED'),None)
+    if name.startswith(('kain','seat','karpet','keset','tirai','jaring')) or 'pillow' in name or 'chair_01' in name and P:
+        if P: P.inputs['Sheen Weight'].default_value=.45; P.inputs['Sheen Roughness'].default_value=.38
+    if P and not P.inputs['Roughness'].links and P.inputs['Roughness'].default_value<.5: # bekas usap dan debu tipis: kilap tidak rata
+        ro=P.inputs['Roughness'].default_value; g=N.new('ShaderNodeNewGeometry'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=4.5; n.inputs['Detail'].default_value=7; n.inputs['Roughness'].default_value=.68; L.new(g.outputs['Position'],n.inputs[0]); q=N.new('ShaderNodeMapRange'); q.inputs[1].default_value=.36; q.inputs[2].default_value=.66; q.inputs[3].default_value=ro*.8; q.inputs[4].default_value=min(.7,ro*1.45+.07); L.new(n.outputs[0],q.inputs[0]); L.new(q.outputs[0],P.inputs['Roughness'])
+    KSM={'plaster':1.,'concrete':1.,'beton':.8,'zinc':.75,'zincW':.75,'zincK':.75,'galv':.6,'acpW':.55,'acpK':.4,'biruI':.35,'houseCtx':1.,'gateP':.7,'frame':.2,'steelW':.6,'container':1.,'tarp':.6,'pvc':.5}.get(name.split('-')[0],0)
+    TNH=name in ('asphalt','paving','road','concrete','floor'); DLM=name in ('plasterW','gipsum','catP','catA','catB','catH','kayu','kayu_l','kayu_d','kayuL','kayuT','karpet','karpetB','karpetS','teraso','keramik','marmer','ubinP','plafon')
+    if P and (KSM or TNH or DLM):
+        g=N.new('ShaderNodeNewGeometry'); po=g.outputs['Position']; bl=P.inputs['Base Color'].links; asal=bl[0].from_socket if bl else None
+        def mt(op,a,b=None):
+            q=N.new('ShaderNodeMath'); q.operation=op
+            for i,v in enumerate((a,b)):
+                if v is None: continue
+                if hasattr(v,'node'): L.new(v,q.inputs[i])
+                else: q.inputs[i].default_value=v
+            return q.outputs[0]
+        def mr(v,a,b,c,d): q=N.new('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; [q.inputs[i].__setattr__('default_value',w) for i,w in ((1,a),(2,b),(3,c),(4,d))]; L.new(v,q.inputs[0]); return q.outputs[0]
+        def ns(sk,sc,dt=5,ro=.6): m=N.new('ShaderNodeMapping'); m.inputs['Scale'].default_value=sk; L.new(po,m.inputs[0]); q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=sc; q.inputs['Detail'].default_value=dt; q.inputs['Roughness'].default_value=ro; L.new(m.outputs[0],q.inputs[0]); return q.outputs[0]
+        ao=N.new('ShaderNodeAmbientOcclusion'); ao.samples=3; ao.inputs['Distance'].default_value=.22 if KSM or TNH else .14; sudut=mr(ao.outputs['AO'],.25,.95,1.,0.) # debu mengumpul di sudut dan sambungan
+        kotor=mt('MULTIPLY',sudut,.55 if KSM or TNH else .30); warna=(.36,.32,.27,1)
+        if KSM: # alur air dari atas, percikan tanah di kaki dinding, bercak lama
+            nz=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'],nz.inputs[0]); tegak=mr(mt('ABSOLUTE',nz.outputs[2]),.35,.75,1.,0.); pz=N.new('ShaderNodeSeparateXYZ'); L.new(po,pz.inputs[0]); alur=mt('MULTIPLY',mr(ns((1,1,.035),5.5,4,.7),.53,.72,0.,1.),mr(ns((1,1,.4),.45,3),.40,.62,0.,1.)); kaki=mt('MULTIPLY',mr(pz.outputs[2],.05,.9,1.,0.),mr(ns((1,1,1),3.2,6),.32,.66,.25,1.)); bercak=mr(ns((1,1,1),.8,7,.66),.50,.74,0.,.5)
+            kotor=mt('ADD',kotor,mt('MULTIPLY',mt('ADD',mt('ADD',mt('MULTIPLY',alur,.62),mt('MULTIPLY',kaki,.60)),mt('MULTIPLY',bercak,.38)),mt('MULTIPLY',tegak,KSM)))
+        if TNH: # noda oli, jejak ban, retak rambut
+            oli=mr(ns((1,1,1),.55,6,.62),.56,.74,0.,.62); hal=mr(ns((1,1,1),7,8,.7),.45,.75,0.,.28); vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=.22; nn=N.new('ShaderNodeTexNoise'); nn.inputs['Scale'].default_value=1.7; nn.inputs['Detail'].default_value=6; L.new(po,nn.inputs[0]); va=N.new('ShaderNodeVectorMath'); va.operation='MULTIPLY_ADD'; L.new(nn.outputs[1],va.inputs[0]); va.inputs[1].default_value=(1.3,1.3,0); L.new(po,va.inputs[2]); L.new(va.outputs[0],vo.inputs[0]); rt=mt('MULTIPLY',mr(vo.outputs[0],.0,.0045,1.,0.),mr(ns((1,1,1),.11,2),.50,.60,0.,.9)) if name in ('asphalt','concrete','road') else 0.
+            kotor=mt('ADD',mt('ADD',mt('ADD',kotor,oli),hal),rt); warna=(.30,.28,.26,1)
+        x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; L.new(mt('MINIMUM',kotor,.92),x.inputs[0]); x.inputs[7].default_value=warna
+        if asal: L.new(asal,x.inputs[6])
+        else: x.inputs[6].default_value=P.inputs['Base Color'].default_value
+        L.new(x.outputs[2],P.inputs['Base Color'])
+    if name in ('glass','kacaK','kaca_g'): # pantulan kaca muka gedung sedikit bergelombang per panel
+        G=next((n for n in N if n.type=='BSDF_GLOSSY'),None)
+        if G: g=N.new('ShaderNodeNewGeometry'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.55; n.inputs['Detail'].default_value=1.5; L.new(g.outputs['Position'],n.inputs[0]); b=N.new('ShaderNodeBump'); b.inputs['Strength'].default_value=1; b.inputs['Distance'].default_value=.010; L.new(n.outputs[0],b.inputs['Height']); L.new(b.outputs[0],G.inputs['Normal'])
+    return M
+def bahan(u,m): return halus_nyata(bahan_(u,m),m['name'] or 'tanpa')
+def bahan_(u,m):
     name=m['name'] or 'tanpa'; M=bpy.data.materials.new(name); M.use_nodes=True; N=M.node_tree.nodes; L=M.node_tree.links; N.clear(); o=N.new('ShaderNodeOutputMaterial'); P=N.new('ShaderNodeBsdfPrincipled'); L.new(P.outputs[0],o.inputs[0]); P.inputs['Roughness'].default_value=m['rough']; P.inputs['Metallic'].default_value=m['metal']; c=m['color']; P.inputs['Base Color'].default_value=(*c,1)
     mul=lambda s,b: (lambda x:(x.__setattr__('data_type','RGBA'),x.__setattr__('blend_type','MULTIPLY'),x.inputs[0].__setattr__('default_value',1),L.new(s,x.inputs[6]),(L.new(b,x.inputs[7]) if hasattr(b,'node') else x.inputs[7].__setattr__('default_value',b)),x.outputs[2])[-1])(N.new('ShaderNodeMix'))
     if name in KACA or (m['transparent'] and not m['map'] and m['rough']<.2):
@@ -33,7 +70,7 @@ def bahan(u,m):
         else: L.new(T.outputs[0],X.inputs[1])
         L.new(G.outputs[0],X.inputs[2]); L.new(X.outputs[0],o.inputs[0]); return M
     if name in ('led','ledH','lampuK','lamp_em') or name.startswith('lamp_em'):
-        E=N.new('ShaderNodeEmission'); E.inputs[0].default_value=(1,.95,.86,1) if name!='ledH' else (1,.84,.62,1); E.inputs[1].default_value=(5 if name!='lampuK' else 2.5)*float(os.environ.get('LAMPU','1')); L.new(E.outputs[0],o.inputs[0]); return M
+        E=N.new('ShaderNodeEmission'); wl=[float(v) for v in os.environ.get('WARNAL','1,1,1').split(',')]; E.inputs[0].default_value=(wl[0],.95*wl[1],.86*wl[2],1) if name!='ledH' else (wl[0],.84*wl[1],.62*wl[2],1); E.inputs[1].default_value=(5 if name!='lampuK' else 2.5)*float(os.environ.get('LAMPU','1')); L.new(E.outputs[0],o.inputs[0]); return M
     if m['tint'] and (m.get('sf')):
         s=IM.get(name,m['slot']); 
         cp=slot(s,'c') if s else None
@@ -90,7 +127,7 @@ def bahan(u,m):
             tr=N.new('ShaderNodeBsdfTransparent'); X=N.new('ShaderNodeMixShader'); al=t.outputs[1]
             if m['alphaTest']>0: th=N.new('ShaderNodeMath'); th.operation='GREATER_THAN'; th.inputs[1].default_value=m['alphaTest']; L.new(al,th.inputs[0]); al=th.outputs[0]
             L.new(al,X.inputs[0]); L.new(tr.outputs[0],X.inputs[1]); sh=P.outputs[0]
-            if m['leaf']: tl=N.new('ShaderNodeBsdfTranslucent'); Y=N.new('ShaderNodeMixShader'); Y.inputs[0].default_value=.35; L.new(P.outputs[0],Y.inputs[1]); L.new(tl.outputs[0],Y.inputs[2]); sh=Y.outputs[0]
+            if m['leaf']: tl=N.new('ShaderNodeBsdfTranslucent'); Y=N.new('ShaderNodeMixShader'); Y.inputs[0].default_value=.5 if NYATA else .35; L.new(P.outputs[0],Y.inputs[1]); L.new(tl.outputs[0],Y.inputs[2]); sh=Y.outputs[0]
             L.new(sh,X.inputs[2]); L.new(X.outputs[0],o.inputs[0])
             if m['leaf']:
                 lt=m['lt'] or [1,1,1]; oi=N.new('ShaderNodeObjectInfo'); hs=N.new('ShaderNodeHueSaturation'); rg=N.new('ShaderNodeMapRange'); rg.inputs[3].default_value=.7; rg.inputs[4].default_value=1.15; L.new(oi.outputs['Random'],rg.inputs[0]); L.new(rg.outputs[0],hs.inputs['Value']); hs.inputs['Saturation'].default_value=.9; L.new(mul(base,(lt[0]*1.1,lt[1]*1.1,lt[2]*1.0,1)),hs.inputs['Color']); base=hs.outputs[0]; L.new(base,tl.inputs[0]); P.inputs['Roughness'].default_value=.55
@@ -111,7 +148,9 @@ def kabut(M): # udara jauh memudar ke warna langit, hanya untuk sinar kamera
     N=M.node_tree.nodes; L=M.node_tree.links; o=next((n for n in N if n.type=='OUTPUT_MATERIAL'),None)
     if not o or not o.inputs[0].links: return
     if not any(n.type=='EMISSION' or (n.type=='BSDF_PRINCIPLED' and (n.inputs['Emission Strength'].default_value>0 or n.inputs['Emission Strength'].links)) for n in N): M.cycles.emission_sampling='NONE' # kabut bukan sumber cahaya: jangan dihitung sebagai lampu
-    a=o.inputs[0].links[0].from_socket; cd=N.new('ShaderNodeCameraData'); m1=N.new('ShaderNodeMath'); m1.operation='DIVIDE'; m1.inputs[1].default_value=-KAB; L.new(cd.outputs['View Distance'],m1.inputs[0]); m2=N.new('ShaderNodeMath'); m2.operation='EXPONENT'; L.new(m1.outputs[0],m2.inputs[0]); m3=N.new('ShaderNodeMath'); m3.operation='SUBTRACT'; m3.inputs[0].default_value=1; L.new(m2.outputs[0],m3.inputs[1]); lp=N.new('ShaderNodeLightPath'); m4=N.new('ShaderNodeMath'); m4.operation='MULTIPLY'; L.new(m3.outputs[0],m4.inputs[0]); L.new(lp.outputs['Is Camera Ray'],m4.inputs[1]); e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(*KW,1); x=N.new('ShaderNodeMixShader'); L.new(m4.outputs[0],x.inputs[0]); L.new(a,x.inputs[1]); L.new(e.outputs[0],x.inputs[2]); L.new(x.outputs[0],o.inputs[0])
+    a=o.inputs[0].links[0].from_socket; tuju=o.inputs[0]
+    if a.node.type=='MIX_SHADER' and a.node.inputs[1].links and a.node.inputs[1].links[0].from_node.type=='BSDF_TRANSPARENT' and a.node.inputs[2].links: tuju=a.node.inputs[2]; a=tuju.links[0].from_socket # daun dan kaca: kabut hanya di bagian yang padat, supaya kartu daun bertumpuk tidak memutih
+    cd=N.new('ShaderNodeCameraData'); m1=N.new('ShaderNodeMath'); m1.operation='DIVIDE'; m1.inputs[1].default_value=-KAB; L.new(cd.outputs['View Distance'],m1.inputs[0]); m2=N.new('ShaderNodeMath'); m2.operation='EXPONENT'; L.new(m1.outputs[0],m2.inputs[0]); m3=N.new('ShaderNodeMath'); m3.operation='SUBTRACT'; m3.inputs[0].default_value=1; L.new(m2.outputs[0],m3.inputs[1]); lp=N.new('ShaderNodeLightPath'); m4=N.new('ShaderNodeMath'); m4.operation='MULTIPLY'; L.new(m3.outputs[0],m4.inputs[0]); L.new(lp.outputs['Is Camera Ray'],m4.inputs[1]); e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(*KW,1); x=N.new('ShaderNodeMixShader'); L.new(m4.outputs[0],x.inputs[0]); L.new(a,x.inputs[1]); L.new(e.outputs[0],x.inputs[2]); L.new(x.outputs[0],tuju)
 MA={u:bahan(u,m) for u,m in J['mat'].items()}
 if KAB>0: [kabut(M_) for M_ in MA.values()]
 ME={}; NRM=[]
@@ -197,16 +236,30 @@ if os.environ.get('SENJA'): # langit senja: gradasi tetap, tidak tergantung mode
     tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'],sx.inputs[0]); cr=N.new('ShaderNodeValToRGB'); L.new(sx.outputs[2],cr.inputs[0]); e=cr.color_ramp.elements; e[0].position=0; e[0].color=(.42,.24,.17,1); e[1].position=.55; e[1].color=(.02,.045,.12,1); q=e.new(.10); q.color=(.20,.19,.27,1); q=e.new(.26); q.color=(.06,.10,.22,1); L.new(cr.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=float(os.environ['SENJA'])
 if os.environ.get('HDRI') and os.path.exists(os.environ['HDRI']): # langit foto (Poly Haven, CC0): matahari di foto dipotong, diganti lampu matahari yang arahnya sama
     hz=float(os.environ.get('HDRIAZ','-34.2')); te=N.new('ShaderNodeTexEnvironment'); te.image=bpy.data.images.load(os.environ['HDRI']); tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value=(0,0,math.radians(hz)-math.atan2(sb.y,sb.x)+math.radians(float(os.environ.get('PUTAR','0')))); L.new(tc.outputs['Generated'],mp.inputs[0]); L.new(mp.outputs[0],te.inputs[0]); mn=N.new('ShaderNodeVectorMath'); mn.operation='MINIMUM'; q_=float(os.environ.get('POTONG','7')); mn.inputs[1].default_value=(q_,q_,q_); L.new(te.outputs[0],mn.inputs[0]); tn=N.new('ShaderNodeVectorMath'); tn.operation='MULTIPLY'; tn.inputs[1].default_value=[float(v) for v in os.environ.get('RONA','1,1,1').split(',')]; L.new(mn.outputs[0],tn.inputs[0]); L.new(tn.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=float(os.environ.get('HDRIK','1'))
+    lk_=[float(v) for v in os.environ.get('LANGITK','1,1,1').split(',')]
+    if lk_!=[1,1,1]: # warna langit khusus untuk kamera: AgX menarik biru ke ungu, jadi hijau dinaikkan sedikit; cahaya ke bangunan tidak berubah
+        lq=N.new('ShaderNodeLightPath'); mc=N.new('ShaderNodeMix'); mc.data_type='RGBA'; mc.blend_type='MULTIPLY'; mc.clamp_result=False; L.new(lq.outputs['Is Camera Ray'],mc.inputs[0]); L.new(tn.outputs[0],mc.inputs[6]); mc.inputs[7].default_value=(*lk_,1); L.new(mc.outputs[2],bg.inputs[0]); tn=type('S',(),{'outputs':[mc.outputs[2]]})()
     if KAB>0: # kaki langit melebur dengan kabut jauh (hanya untuk kamera)
         hk=float(os.environ.get('HDRIK','1')); sz=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'],sz.inputs[0]); fz=N.new('ShaderNodeMapRange'); fz.interpolation_type='SMOOTHERSTEP'; fz.inputs[1].default_value=0; fz.inputs[2].default_value=float(os.environ.get('KAKI','.20')); fz.inputs[3].default_value=1; fz.inputs[4].default_value=0; L.new(sz.outputs[2],fz.inputs[0]); lp=N.new('ShaderNodeLightPath'); mf=N.new('ShaderNodeMath'); mf.operation='MULTIPLY'; L.new(fz.outputs[0],mf.inputs[0]); L.new(lp.outputs['Is Camera Ray'],mf.inputs[1]); mk=N.new('ShaderNodeMix'); mk.data_type='RGBA'; L.new(mf.outputs[0],mk.inputs[0]); L.new(tn.outputs[0],mk.inputs[6]); mk.inputs[7].default_value=(*[v/hk for v in KW],1); L.new(mk.outputs[2],bg.inputs[0])
-if J['night']<.95: su=bpy.data.lights.new('sun','SUN'); su.energy=float(os.environ.get('MATAHARI','4.2')); su.angle=math.radians(.6); e=max(math.asin(max(-1,min(1,sb.z))),.03); su.color=(1,.93-.22*max(0,.62-e),.84-.62*max(0,.62-e)); so=bpy.data.objects.new('sun',su); so.rotation_euler=sb.to_track_quat('Z','Y').to_euler(); col.objects.link(so)
+if J['night']<.95: su=bpy.data.lights.new('sun','SUN'); su.energy=float(os.environ.get('MATAHARI','4.2')); su.angle=math.radians(.6); e=max(math.asin(max(-1,min(1,sb.z))),.03); su.color=(1,.93-.22*max(0,.62-e),.84-.62*max(0,.62-e)); su.color=[float(v) for v in os.environ['WARNAM'].split(',')] if os.environ.get('WARNAM') else su.color; su.angle=math.radians(float(os.environ.get('LEBARM','.6'))); so=bpy.data.objects.new('sun',su); so.rotation_euler=sb.to_track_quat('Z','Y').to_euler(); col.objects.link(so)
 # lampu interior: area light sesuai daftar bake
 LK=float(os.environ.get('LAMPU','1'))
 for l in J['lamps']:
     s=l['s']; I=(sum(l['c'])/3); c=[x/max(max(l['c']),1e-6) for x in l['c']]
     if l['k']==2: q=bpy.data.lights.new('l','POINT'); q.energy=I*4*math.pi*3.2*LK; q.shadow_soft_size=s[0]
     else: q=bpy.data.lights.new('l','AREA'); q.shape='RECTANGLE'; q.size=max(s[0],.05); q.size_y=max(s[1],.05); q.energy=I*math.pi*3.2*LK; q.spread=math.radians(180 if l['k']==0 else 110)
-    q.color=c; ob=bpy.data.objects.new('l',q); ob.location=C@Vector(l['p']); nn=C.to_3x3()@Vector(l['n']); ob.rotation_euler=(-nn).to_track_quat('Z','Y').to_euler(); ob.visible_camera=False; col.objects.link(ob)
+    wl_=[float(v) for v in os.environ.get('WARNAL','1,1,1').split(',')]; q.color=[c[i_]*wl_[i_] for i_ in range(3)]; ob=bpy.data.objects.new('l',q); ob.location=C@Vector(l['p']); nn=C.to_3x3()@Vector(l['n']); ob.rotation_euler=(-nn).to_track_quat('Z','Y').to_euler(); ob.visible_camera=False; col.objects.link(ob)
+if os.environ.get('GOBO') and 'pohon_a' in LIB: # pohon di luar bingkai: bayangan daunnya jatuh ke dinding
+    for i_,t_ in enumerate(os.environ['GOBO'].split(';')):
+        x_,y_,k_=(float(v) for v in t_.split(',')); ob=bpy.data.objects.new('gobo',LIB['pohon_a']); ob.matrix_world=Matrix.Translation((x_,y_,0))@Matrix.Rotation(i_*2.1,4,'Z')@Matrix.Scale(k_,4); col.objects.link(ob)
+if os.environ.get('DAUN'): # daun gugur: x0,x1,y0,y1,jumlah (koordinat Blender) di jalan dan parkiran
+    v=[(0,-.5,0),(.24,-.18,.05),(.27,.12,.09),(0,.5,.02),(-.27,.12,.09),(-.24,-.18,.05),(0,0,0)]; f=[(0,1,6),(1,2,6),(2,3,6),(3,4,6),(4,5,6),(5,0,6)]; WD=[(.20,.10,.03),(.30,.17,.04),(.12,.07,.03),(.16,.17,.04)]; DM=[]
+    for i_,w_ in enumerate(WD): me=bpy.data.meshes.new(f'daun{i_}'); me.from_pydata(v,[],f); M_=bpy.data.materials.new(f'daun{i_}'); M_.use_nodes=True; P_=M_.node_tree.nodes['Principled BSDF']; P_.inputs['Base Color'].default_value=(*w_,1); P_.inputs['Roughness'].default_value=.6; me.materials.append(M_); DM.append(me)
+    rn=random.Random(4)
+    for t_ in os.environ['DAUN'].split(';'):
+        x0,x1,y0,y1,j_=(float(v_) for v_ in t_.split(',')); pus=[(rn.uniform(x0,x1),rn.uniform(y0,y1)) for _ in range(max(3,int(j_/22)))]
+        for _ in range(int(j_)):
+            c_=rn.choice(pus); X_,Y_=(c_[0]+rn.gauss(0,.9),c_[1]+rn.gauss(0,.9)) if rn.random()<.65 else (rn.uniform(x0,x1),rn.uniform(y0,y1)); ob=bpy.data.objects.new('daun',rn.choice(DM)); ob.matrix_world=Matrix.Translation((X_,Y_,float(os.environ.get('DAUNZ','.02'))))@Matrix.Rotation(rn.uniform(0,6.28),4,'Z')@Matrix.Rotation(rn.gauss(0,.18),4,'X')@Matrix.Scale(rn.uniform(.045,.10),4); col.objects.link(ob)
 # lampu gudang (highbay), lampu sorot, dan tiang jalan: dari posisi mesh lampu, hanya yang dekat kamera
 kp=Vector(J['cam']['m'][12:15]); LG=float(os.environ.get('GUDANG','1')); nl=0
 for o in J['obj']:
