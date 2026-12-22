@@ -1,0 +1,15 @@
+{"version":1,"bin":"gi.bin","min":[107.74,-0.15,-57],"size":[21,13.9,31],"dim":[42,28,62],"groundLum":0.202086,"half":true,
+"suns":[{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]},{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]},{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]},{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]},{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]},{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]},{"dir":[0,1,0],"scale":0.265431,"open":[0.11,0.1,0.085]}],
+"skyScale":0.677348,"lampScale":2.4903,"channels":[
+{"name":"cell","fmt":"rgba8","offset":0},
+{"name":"sides","fmt":"rgb8","offset":291648},
+{"name":"sky","fmt":"rgba8","offset":510384},
+{"name":"lamp","fmt":"rgba8","offset":802032},
+{"name":"lampDir","fmt":"rgb8","offset":1093680},
+{"name":"sun0","fmt":"ycc16","offset":1312416},
+{"name":"sun1","fmt":"ycc16","offset":1458240},
+{"name":"sun2","fmt":"ycc16","offset":1604064},
+{"name":"sun3","fmt":"ycc16","offset":1749888},
+{"name":"sun4","fmt":"ycc16","offset":1895712},
+{"name":"sun5","fmt":"ycc16","offset":2041536},
+{"name":"sun6","fmt":"ycc16","offset":2187360}],"bytes":2333184}

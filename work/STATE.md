@@ -413,3 +413,14 @@
 - Klip pembuka SAP per proyek: `tools/loader.py`. Suara film: kejadian dijarangkan bila > 700.
 - Cek: 0 error halaman, semua panel desktop + HP, tur 8 titik, jalan masuk pintu A1 dan B7, dinding menahan. Hash situs live = lokal.
 - Belum dicek: fps di GPU/HP asli, DXF dibuka di AutoCAD.
+
+## Rev-79 — Interior 12 bangunan + path tracing (2026-12-22)
+- Permintaan Bam: mutu setara UE5, interior semua bangunan (terutama kantor), bisa masuk orang pertama + ketiga, riset sewa GPU.
+- Interior (KONSEP, bukan dari gambar): kantor 3 lantai 35 ruang + tangga inti sampai dak atap, kantin, musholla, WC + wudhu, WC utara, mess, pos jaga, genset, gardu, pompa, TPS B3, TPS. Kode: `app/src/rumah/` (rumah.js pembangun, kantor.js, kecil.js, mat.js, jalan.js runtime, lmb.js atlas).
+- Cahaya interior di-bake gratis di CPU: `tools/lmbake.c` (lightmap lampu 3 pantulan + AO per texel) + volume cahaya halus 0,5 m (gibake). Skrip `app/bake_int.sh`. Bake ulang WAJIB setiap geometri/perabot interior berubah (atlas berubah).
+- Pantulan: probe kubus per ruang (box projection) + pantulan planar lantai (mutu tinggi). Pintu otomatis, tabrakan bertingkat, tangga = ramp.
+- Perabot: 76 GLB (Poly Haven CC0 + model sendiri) di `assets/propi`, tekstur ambientCG CC0 di `assets/texi`. Paket diunduh terpisah (int/intl) supaya muat awal tidak bertambah.
+- Pintu WC, mess, TPS dipindah: posisi lama menghadap tembok bangunan sebelah (0,5–1 m). Tidak ada di gambar kerja, hanya di model. `site_layout.py` sudah ikut diubah.
+- Path tracing Cycles: `cycles/dump.py` (adegan web → bin), `cycles/cyc.py` (Blender 5.2, headless, --gpu, --jalur), `cycles/gpu_modal.py` (BELUM diuji di GPU).
+- Riset GPU (22-12-2026, kurs Rp18.446): film 60 dtk 1920×816 128 spp + 12 gambar 4K. Modal L40S ±$2,31/jam → $11–21, masuk kredit gratis $30/bulan. Vast.ai RTX 4090 ±$0,35/jam → $1,3–2,5 (isi min $5). Sume L40S $2,44/jam → $11–22 (isi $20 + 2,9 % + $0,30). Dasar: waktu CPU terukur × skor Blender Open Data; skor CPU sini ±23 (junkshop gagal karena memori, ditaksir). BELUM ada yang disewa; tunggu pilihan Bam.
+- Cek: jalan masuk 12 bangunan lewat pintu + kantor lantai 1 → atap (fp dan tp) lolos, tembok menahan, 0 error halaman desktop + HP.

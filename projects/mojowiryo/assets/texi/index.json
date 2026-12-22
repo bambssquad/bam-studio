@@ -1,0 +1,112 @@
+{
+ "terrazzo": {
+  "meters": 1.5,
+  "avg": [
+   0.6382,
+   0.6244,
+   0.5921
+  ],
+  "rough": 0.222,
+  "src": "ambientCG Terrazzo017 1K-JPG, https://ambientcg.com/view?id=Terrazzo017 (desaturasi + kontras diturunkan)",
+  "license": "CC0"
+ },
+ "carpet": {
+  "meters": 1.0,
+  "avg": [
+   0.1423,
+   0.1491,
+   0.1559
+  ],
+  "rough": 0.956,
+  "src": "ambientCG Carpet012 1K-JPG, https://ambientcg.com/view?id=Carpet012 (diolah jadi ubin karpet 50x50 bergaris)",
+  "license": "CC0"
+ },
+ "woodfloor": {
+  "meters": 1.9,
+  "avg": [
+   0.5929,
+   0.4738,
+   0.3413
+  ],
+  "rough": 0.682,
+  "src": "ambientCG WoodFloor039 1K-JPG, https://ambientcg.com/view?id=WoodFloor039 (desaturasi ringan, matte)",
+  "license": "CC0"
+ },
+ "woodpanel": {
+  "meters": 0.8,
+  "avg": [
+   0.2438,
+   0.1207,
+   0.064
+  ],
+  "rough": 0.515,
+  "src": "ambientCG Wood058 1K-JPG, https://ambientcg.com/view?id=Wood058 (digelapkan ke walnut)",
+  "license": "CC0"
+ },
+ "ceiling": {
+  "meters": 1.8,
+  "avg": [
+   0.8062,
+   0.8062,
+   0.8062
+  ],
+  "rough": 0.757,
+  "src": "ambientCG OfficeCeiling001 2K-JPG, https://ambientcg.com/view?id=OfficeCeiling001 (potongan 3x3 ubin 60x60)",
+  "license": "CC0"
+ },
+ "tilewhite": {
+  "meters": 1.2,
+  "avg": [
+   0.7961,
+   0.7954,
+   0.7943
+  ],
+  "rough": 0.062,
+  "src": "ambientCG Tiles107 2K-JPG, https://ambientcg.com/view?id=Tiles107 (potongan 4x4 ubin 30x30)",
+  "license": "CC0"
+ },
+ "tilefloor": {
+  "meters": 1.2,
+  "avg": [
+   0.2782,
+   0.2783,
+   0.2687
+  ],
+  "rough": 0.353,
+  "src": "ambientCG Tiles002 1K-JPG, https://ambientcg.com/view?id=Tiles002 (abu, bercak dari Marble012; ubin 30x30)",
+  "license": "CC0"
+ },
+ "marble": {
+  "meters": 2.0,
+  "avg": [
+   0.6767,
+   0.6771,
+   0.6581
+  ],
+  "rough": 0.1,
+  "src": "ambientCG Marble012 1K-JPG, https://ambientcg.com/view?id=Marble012 (dicerahkan)",
+  "license": "CC0"
+ },
+ "fabric": {
+  "meters": 0.5,
+  "avg": [
+   0.3446,
+   0.3446,
+   0.3322
+  ],
+  "rough": 0.836,
+  "src": "ambientCG Fabric036 1K-JPG, https://ambientcg.com/view?id=Fabric036",
+  "license": "CC0"
+ },
+ "leather": {
+  "meters": 0.5,
+  "avg": [
+   0.0102,
+   0.0096,
+   0.0094
+  ],
+  "rough": 0.37,
+  "src": "ambientCG Leather026 1K-JPG, https://ambientcg.com/view?id=Leather026",
+  "license": "CC0"
+ }
+}

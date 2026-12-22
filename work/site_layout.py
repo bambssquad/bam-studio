@@ -80,6 +80,12 @@ def hut(nm, g, h, fas=True, door='s'):
 bang = [hut('Kantor 3 lantai 20 × 30', M.kantor, 11.4), hut('Pos jaga 2 ruang', M.pos, 3.2), hut('Gardu PLN + LVMDP', M.gardu, 3.0), hut('Genset', M.genset, 3.0),
         hut('Musholla', M.musholla, 4.2), hut('WC + tempat wudhu', M.toilet, 3.2), hut('Kantin', M.tumum, 3.4), hut('WC utara', M.wcn, 3.0), hut('Mess 5 kamar', M.mess, 3.2),
         hut('TPS B3', M.tpsb3, 2.6), hut('TPS', M.util_ipal, 2.6), hut('Ruang pompa', M.util_gwt, 2.8)]
+# Rev-79: pintu yang menghadap tembok tetangga (jarak 0,5-1 m) dipindah supaya bisa dimasuki (konsep)
+for _b in bang:
+    k = _b['bukaan']
+    if _b['nama'].startswith('WC +'): k['s'] = [['w', 2.35, 1.8, .9, 2.4]]; k['w'] = [['w', .93, 1.8, .9, 2.4], ['w', 4.6, 1.8, .9, 2.4], ['d', 6.75, 1.1, 0, 2.2], ['w', 8.27, 1.8, .9, 2.4]]
+    if _b['nama'].startswith('Mess'): k['s'] = []; w = [q for q in k['w'] if q[0] == 'w']; k['w'] = w[:3] + [['d', 10.7, 1.05, 0, 2.2]] + w[3:]
+    if _b['nama'] == 'TPS': k.update(n=[['d', 1.45, 1.1, 0, 2.2]], s=[], e=[], w=[])
 
 # ---------- lokasi & orientasi ----------
 T = Transformer.from_crs('EPSG:32749', 'EPSG:4326', always_xy=True); Ti = Transformer.from_crs('EPSG:4326', 'EPSG:32749', always_xy=True)

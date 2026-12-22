@@ -20,6 +20,8 @@ Ringkasan untuk sesi/model berikutnya. Kop PT Selaras Adhi Perkasa (PT SAP). Pem
 - **Web 3D** (mesin sap-gudang-3d, branch `engine-gudang3d`, proyek `projects/mojowiryo`):
   - Live: https://pabrik-inscom-mojowiryo.vercel.app (branch orphan `pabrik-inscom-mojowiryo`, Vercel project `prj_NGkQdwqw5Xad6iE3Y5FM45QIXeOE`) + artifact claude.ai slug `d80ebf63-43f2-4705-b89b-a6934b1bf492`.
   - Rev-77: 24 gudang detail penuh (pondasi → atap, firewall, pintu buka-tutup, isi sesuai fungsi layout), animasi pembangunan bertahap per blok, kantor/pos/gerbang konsep, truk + forklift + pekerja, 16 PJU surya, langit/sawah/kampung baru, TAA + AgX + DoF, panel "Pilih gudang", penampil 13 lembar + unduh PDF.
+  - Rev-79: interior 12 bangunan (konsep) bisa dimasuki orang pertama/ketiga, lightmap path-traced, panel "Masuk bangunan", tur 10 titik, bagian Interior di halaman depan. Kode `app/src/rumah/`, bake `app/bake_int.sh projects/mojowiryo [grup] [spp]`, uji jalan `work/rev1/jalan.py <port>`.
+- **Path tracing (Blender Cycles)**: `cycles/dump.py` → `cycles/cyc.py`; GPU `cycles/gpu_modal.py` belum diuji, menunggu Bam memilih penyedia.
 - **Film 1080p + hero** dengan tapak baru (Rev-77) → `deliverables/`.
 
 ## 4. Bingkai koordinat mesin
@@ -39,7 +41,8 @@ Ringkasan untuk sesi/model berikutnya. Kop PT Selaras Adhi Perkasa (PT SAP). Pem
 ## 6. Belum / berikutnya
 1. Bam review web, film, dan set gambar Rev.1.
 2. Keputusan ahli struktur: profil WF250 → WF400, sambungan, beban firewall pada sloof, sondir.
-3. Keputusan pemilik: P2, V1, tulangan [STD], konsep kantor/pos/papan nama, posisi 8 hidran, KDB/KDH.
-4. P2 dan V1 belum dimodelkan di web 3D.
+3. Pilih penyedia GPU untuk film/gambar path tracing (lihat STATE Rev-79).
+4. Keputusan pemilik: P2, V1, tulangan [STD], konsep kantor/pos/papan nama, posisi 8 hidran, KDB/KDH.
+5. P2 dan V1 belum dimodelkan di web 3D.
 
-Log keputusan lengkap: `work/STATE.md` (Rev-1 … Rev-78).
+Log keputusan lengkap: `work/STATE.md` (Rev-1 … Rev-79).

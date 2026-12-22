@@ -1,0 +1,6 @@
+import sys,glob
+from playwright.sync_api import sync_playwright
+port,q=sys.argv[1:3]
+JS="""()=>{const K=KIG,o=[];K.pause(1);const f=()=>{for(let i=0;i<3;i++)K.step(.05);K.frame(.05);const r=K.R3.info.render;return r.calls+' panggil / '+(r.triangles/1e6).toFixed(2)+' jt'};const go=(n,at)=>{K.setMode('orbit');K.setMode('fp',at);const a=f();const v=K.rumah.root.visible;K.rumah.root.visible=false;const b=f();K.rumah.root.visible=v;o.push(n+': '+a+' | tanpa interior '+b)};go('halaman kantor',[122.5,-22,0]);go('lobi',K.rumah.titik('Lobi & resepsionis'));go('kantor terbuka',K.rumah.titik('Kantor terbuka'));go('kantin',K.rumah.titik('Kantin'));go('gudang A1',[92.7,30,3.14]);go('jalan akses',[60,8,1.57]);return o}"""
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux64/chrome'))[-1],args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); pg=b.new_page(viewport={'width':480,'height':270}); pg.set_default_timeout(400000); pg.on('pageerror',lambda e:print('PE',str(e)[:300])); pg.goto(f'http://127.0.0.1:{port}/index.html?v=3d&shot=1&q={q}'); pg.wait_for_function('window.READY||window.__err'); print(q,'\n'.join(pg.evaluate(JS))); b.close()
