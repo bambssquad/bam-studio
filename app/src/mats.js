@@ -12,6 +12,7 @@ export const U = { // uniform bersama
   uIdT: { value: null }, uWet: { value: 0 }, uRain: { value: 0 }, uDry: { value: 1 }, uNight: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uFogCol: { value: new THREE.Color(.6, .7, .8) }, uFogSun: { value: new THREE.Color(1, .9, .7) }, uFogD: { value: .0012 }, uCloud: { value: .0 }, uNoise: { value: null }, uWind: { value: .5 }, uHiK: { value: 1 }, uLampOn: { value: 0 }, uMaket: { value: 0 }, uRefl: { value: 0 }, tRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uLampP: { value: Array.from({ length: 30 }, () => new THREE.Vector4(0, -99, 0, 9)) }, uLampC: { value: Array.from({ length: 30 }, () => new THREE.Color(0, 0, 0)) }, uFadeR: { value: 1e5 },
   uUnitR: { value: new THREE.Vector4(F.x0, F.z0, F.x1, F.z1) }, uGiK: { value: 0 }, uUnitK: { value: 1 }, uRoofS: { value: KGR.map(g => g.r) }, uDoorO: { value: (KO ? KO.unit : [0]).map(() => 1) }, uGnd: { value: new THREE.Color(.1, .1, .08) }, tCtx: { value: null },
+  tPr: { value: null }, uPrK: { value: 0 }, uPrC: { value: new THREE.Vector3() }, uPrA: { value: new THREE.Vector3() }, uPrB: { value: new THREE.Vector3() }, uLmK: { value: 0 }, uDlm: { value: 0 }, uDlA: { value: new THREE.Vector3(0, -99, 0) }, uDlB: { value: new THREE.Vector3(0, -99, 0) }, uReflY: { value: 0 },
 };
 // isi 30 lampu spekular: [x,y,z,region,r,g,b]; region 0 = dalam unit kamera (uUnitR), 3 = sorot luar, 4 = PJU (ikut menerangi muka tanah + fasad malam)
 export function setLamps(list) { for (let i = 0; i < 30; i++) { const l = list[i], p = U.uLampP.value[i], c = U.uLampC.value[i]; if (l) { p.set(l[0], l[1], l[2], l[3]); c.setRGB(l[4], l[5], l[6]); } else { p.set(0, -99, 0, 9); c.setRGB(0, 0, 0); } } }
@@ -67,6 +68,9 @@ uniform float uTime,uStage,uWind,uRain; uniform vec4 uClipA,uClipB; varying vec3
 #ifdef K_LEAF
  attribute vec4 aVC; varying vec4 vLeaf;
 #endif
+#ifdef K_LM
+ attribute vec2 aLm; varying vec2 vLm;
+#endif
 #ifdef K_TINT
  attribute vec3 aTint; varying vec3 vTint;
 #endif
@@ -81,6 +85,9 @@ const VMAIN = /* glsl */`
 #endif
 #ifdef K_UV
  vUvM=uv;
+#endif
+#ifdef K_LM
+ vLm=aLm;
 #endif
 #ifdef K_TINT
  vTint=aTint;
@@ -118,7 +125,7 @@ const FPARS = (KO ? '#define KOM\n' : '') + /* glsl */`
 #if (defined(K_GRASS)||defined(K_GROUND))&&!defined(KOM)
  uniform float uStage;
 #endif
-uniform float uTime,uSec,uCapK,uWet,uRain,uDry,uFogD,uCloud,uHiK,uNight,uMaket; uniform vec4 uClipA,uClipB; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun; uniform sampler2D uNoise; varying vec3 vWP;
+uniform float uTime,uSec,uCapK,uDlm,uWet,uRain,uDry,uFogD,uCloud,uHiK,uNight,uMaket; uniform vec4 uClipA,uClipB; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun; uniform sampler2D uNoise; varying vec3 vWP;
 ${KGLSL}
 #ifdef K_ID
  flat varying vec4 vSt; varying vec3 vFn; flat varying float vBase;
@@ -144,6 +151,18 @@ ${KGLSL}
  uniform float uRefl; uniform sampler2D tRefl; uniform mat4 uReflM;
  uniform vec4 uLampP[KL]; uniform vec3 uLampC[KL]; int kRegion(vec3 p){ ${GL.reg} }
 #endif
+#ifdef K_LM
+ varying vec2 vLm; uniform sampler2D tLE,tLA; uniform float uLmK;
+#endif
+#ifdef K_PR
+ uniform samplerCube tPr; uniform float uPrK; uniform vec3 uPrC,uPrA,uPrB;
+#endif
+#ifdef K_LANTAI
+ uniform float uRefl,uReflY; uniform sampler2D tRefl; uniform mat4 uReflM;
+#endif
+#if defined(KOM)&&defined(K_ID)
+ uniform vec3 uDlA,uDlB;
+#endif
 uniform vec4 uCap; // rgb warna potongan, a jenis arsir
 float kAO=1.; float kSkyV=1.; float kPud=0.; float kMask=1.;
 vec3 kNormal(vec3 N,vec3 m,vec2 uvv){ vec3 p0=dFdx(vWP),p1=dFdy(vWP); vec2 t0=dFdx(uvv),t1=dFdy(uvv); vec3 wn=normalize((vec4(N,0.)*viewMatrix).xyz); vec3 a=cross(p1,wn),b=cross(wn,p0); vec3 T=a*t0.x+b*t1.x,Bt=a*t0.y+b*t1.y; float d=max(dot(T,T),dot(Bt,Bt)); float s=d==0.?0.:inversesqrt(d); vec3 r=normalize(T*s*m.x+Bt*s*m.y+wn*m.z); return normalize((viewMatrix*vec4(r,0.)).xyz); }
@@ -167,6 +186,9 @@ const SURF = /* glsl */`
    #endif
   #endif
   float ro=clamp(o.g/max(uSf.w,.05)*uSf.z+(nz.b-.5)*.16*uSg.z,.04,1.); kAO=mix(1.,o.r,.8);
+  #ifdef K_LM
+   kAO=mix(1.,o.r,.5*uSf.y);
+  #endif
   #ifdef K_WALL
    { float spl=exp(-max(vWP.y,0.)*2.2)*(.55+.9*nf.b); float stk=smoothstep(.52,.9,texture2D(uNoise,vec2((vWP.x+vWP.z)*.42,vWP.y*.018)).g)*smoothstep(6.2,3.,vWP.y)*.0+smoothstep(.5,.95,texture2D(uNoise,vec2((vWP.x+vWP.z)*.55,vWP.y*.02+.4)).a)*smoothstep(1.5,6.,vWP.y); float dirt=clamp(spl*.75+stk*.5,0.,1.)*uSg.y; al=mix(al,al*vec3(.52,.46,.38),dirt); ro=mix(ro,.92,dirt*.6); }
   #endif
@@ -282,12 +304,24 @@ const NORM = /* glsl */`
 #endif
 `;
 const LITE = /* glsl */`
- { vec3 wN=normalize((vec4(geometryNormal,0.)*viewMatrix).xyz); vec3 wV=normalize(cameraPosition-vWP); float a2=kAO; float sk=kSkyE(wN); vec3 gE=uSunColor*giSunT(kGT,wN); if(uLampOn>0.) gE+=uLampOn*giLampT(kGT,wN);
+ { vec3 wN=normalize((vec4(geometryNormal,0.)*viewMatrix).xyz); vec3 wV=normalize(cameraPosition-vWP); float a2=kAO; float sk=kSkyE(wN); vec3 gE=uSunColor*giSunT(kGT,wN);
+   #ifdef K_LM
+    { float la=texture2D(tLA,vLm).r; vec3 le=texture2D(tLE,vLm).rgb; la=mix(1.,la,uLmK); a2*=la; gE+=uLampOn*mix(giLampT(kGT,wN),le*le*4./max(la,.12),uLmK); }
+   #else
+    #ifdef K_PR
+    if(uLampOn>0.) gE+=uLampOn*(giLampT(kGT,wN)*.8+giLampT(kGT,vec3(0.,1.,0.))*.09+giLampT(kGT,-wN)*.06);
+    #else
+    if(uLampOn>0.) gE+=uLampOn*giLampT(kGT,wN);
+    #endif
+   #endif
    #ifdef KOM
     if(kUW>.001) gE=mix(gE,kInE(vWP,wN,uLampOn),kUW);
    #endif
    #ifdef KPJU
     if(uNight>.01&&kUW<.5) for(int i=0;i<KL;i++){ vec4 l=uLampP[i]; if(l.w<2.5||l.w>4.5) continue; vec3 L=l.xyz-vWP; float d2=dot(L,L); if(d2>2500.) continue; L*=inversesqrt(d2); gE+=uLampC[i]*(max(dot(wN,L),0.)*max(L.y,0.)*uNight*uLampOn*(l.w>3.5?1.:.5)/(d2+1.)); }
+   #endif
+   #if defined(KOM)&&defined(K_ID)
+    { vec3 b0=step(uDlA,vWP)*step(vWP,uDlB); gE+=uLampOn*vec3(.40,.385,.36)*(.75+.25*wN.y)*b0.x*b0.y*b0.z*smoothstep(-.35,.15,dot(wV,wN)); } // sisi dalam fasad ikut lampu ruangan
    #endif
    iblIrradiance*=sk*a2; irradiance*=sk*a2; irradiance+=gE*a2; vec3 rf=normalize(mix(reflect(-wV,wN),wN,roughnessFactor*roughnessFactor)); float so=kSkyE(rf); so*=mix(smoothstep(0.,.6,so),1.,roughnessFactor);
    #ifdef KOM
@@ -297,6 +331,12 @@ const LITE = /* glsl */`
     #endif
    #endif
    float nv=clamp(dot(geometryNormal,geometryViewDir),0.,1.); float sa=clamp(pow(nv+a2,exp2(-16.*roughnessFactor-1.))-1.+a2,0.,1.); radiance=(radiance*so+gE*RECIPROCAL_PI*.6)*sa;
+  #ifdef K_PR
+   if(uPrK>.001){ vec3 b0=smoothstep(vec3(-.25),vec3(-.02),vWP-uPrA)*smoothstep(vec3(-.25),vec3(-.02),uPrB-vWP); float w=uPrK*b0.x*b0.y*b0.z; if(w>.001){ vec3 iv=1./(rf+vec3(1e-5)); vec3 tm=max((uPrA-vWP)*iv,(uPrB-vWP)*iv); float t=max(min(tm.x,min(tm.y,tm.z)),0.); vec3 d=vWP+rf*t-uPrC; radiance=mix(radiance,min(textureLod(tPr,d,min(roughnessFactor*8.5,6.)).rgb,vec3(40.))*sa,w); } }
+  #endif
+  #ifdef K_LANTAI
+   if(uRefl>.5&&wN.y>.7&&abs(vWP.y-uReflY)<.06){ vec4 rc=uReflM*vec4(vWP,1.); vec2 ru=rc.xy/rc.w+(wN.xz)*vec2(.05,.08); if(abs(ru.x-.5)<.5&&abs(ru.y-.5)<.5) radiance=mix(radiance,min(textureLod(tRefl,ru,clamp(roughnessFactor*13.,0.,5.)).rgb,vec3(30.))*sa,1.-smoothstep(.3,.55,roughnessFactor)); }
+  #endif
   #ifdef K_GROUND
    if(uRefl>.5){ vec4 rc=uReflM*vec4(vWP,1.); vec2 ru=rc.xy/rc.w+wN.xz*vec2(.05,.09)*(1.-kPud*.6); float fk=uWet*kExp*max(kPud*.96,.42*smoothstep(.62,.2,roughnessFactor));
     #ifdef K_FLOOR
@@ -334,14 +374,14 @@ const LFB = ShaderChunk.lights_fragment_begin;
 let _cloudGLSL = `float kCl(){ return 1.-uCloud*smoothstep(.38,.7,texture2D(uNoise,vWP.xz*.0021+uTime*vec2(.0011,.0006)).r); }`;
 export const sharedLampK = { value: 1 };
 export function patch(mat, o = {}) {
-  const defs = mat.defines = Object.assign(mat.defines || {}, {}); if (o.id) defs.K_ID = ''; if (o.uv || o.surf) defs.K_UV = ''; if (o.surf) defs.K_SURF = ''; if (o.leaf) defs.K_LEAF = ''; if (o.tint) defs.K_TINT = ''; if (KO && !LOW) defs.KPJU = ''; for (const f of o.flags || []) defs['K_' + f] = '';
+  const defs = mat.defines = Object.assign(mat.defines || {}, {}); if (o.id) defs.K_ID = ''; if (o.uv || o.surf) defs.K_UV = ''; if (o.surf) defs.K_SURF = ''; if (o.leaf) defs.K_LEAF = ''; if (o.tint) defs.K_TINT = ''; if (KO && !LOW) defs.KPJU = ''; for (const f of o.flags || []) defs['K_' + f] = ''; if (o.lm) defs.K_LM = ''; if (o.pr) defs.K_PR = '';
   const own = Object.assign({ uCap: { value: o.cap || new THREE.Vector4(.12, .12, .13, 0) } }, o.uniforms || {}); mat.userData.k = own;
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, own, GI.uniforms, { uSunColor: U.uSunCol, uLampOn: U.uLampOn });
+    Object.assign(s.uniforms, U, own, GI.uniforms, o.gi || {}, { uSunColor: U.uSunCol, uLampOn: U.uLampOn });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <displacementmap_vertex>', '#include <displacementmap_vertex>\n' + VMAIN).replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>\n#if defined(K_ID)&&defined(USE_SHADOWMAP)&&NUM_SUN_LIGHT_SHADOWS>0\n vSunShadowWorldNormal=normalize(vFn); vSunShadowWorldPosition.xyz+=normalize(vFn)*.035;\n#endif\n');
     let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FPARS.replace('//GI', 'vec4 kGT,kGS; float kFace=1.; float kSurfR=.5; float kWinE=0.; float kExp=1.;\n' + (GI.on ? GI.glsl : giFallback) + '\n' + (KO ? 'float kSkyE(vec3 n){ return mix(giSkyEval(kGS,kGT.w,n),.04,kUW); }' : 'float kSkyE(vec3 n){ return giSkyEval(kGS,kGT.w,n); }') + '\n' + _cloudGLSL));
     f = f.replace('#include <clipping_planes_fragment>', CLIP).replace('#include <color_fragment>', '#include <color_fragment>\n' + SURF).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + ROUGH).replace('#include <clearcoat_normal_fragment_begin>', NORM + '\n#include <clearcoat_normal_fragment_begin>');
-    let L = LFB.replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getSunShadow\([^;]*;)/, '$1').replace(/getSunLightInfo\( sunLight, directLight \);/, 'getSunLightInfo( sunLight, directLight ); directLight.color*=kCl()*smoothstep(-.01,.13,dot(' + (KO ? 'kVN' : 'normalize(vNormal)*kFace') + ',directLight.direction));\n' + (KO ? 'if(kUW>.001) directLight.color*=mix(1.,kDoorHit(vWP,transformDirectionByInverseViewMatrix(directLight.direction,viewMatrix),.05),kUW*(1.-uSec));\n' : '') + '#ifdef K_ID\n directLight.color*=smoothstep(-.06,.05,dot(normalize(vFn),transformDirectionByInverseViewMatrix(directLight.direction,viewMatrix)));\n#endif\n');
+    let L = LFB.replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getSunShadow\([^;]*;)/, '$1').replace(/getSunLightInfo\( sunLight, directLight \);/, 'getSunLightInfo( sunLight, directLight ); directLight.color*=kCl()*smoothstep(-.01,.13,dot(' + (KO ? 'kVN' : 'normalize(vNormal)*kFace') + ',directLight.direction));\n' + (KO ? 'if(kUW>.001) directLight.color*=mix(1.,kDoorHit(vWP,transformDirectionByInverseViewMatrix(directLight.direction,viewMatrix),.05),kUW*(1.-uSec));\n' : '') + '#ifdef K_LM\n directLight.color*=smoothstep(.74,.88,mix(1.,texture2D(tLA,vLm).r,uLmK));\n#endif\n#ifdef K_ID\n directLight.color*=smoothstep(-.06,.05,dot(normalize(vFn),transformDirectionByInverseViewMatrix(directLight.direction,viewMatrix)));\n#endif\n');
     if (o.leaf) L = L.replace(/(getSunShadow[\s\S]*?#endif\s*)(RE_Direct\( directLight, geometryPosition, geometryNormal)/, '$1 reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*RECIPROCAL_PI*uLeafTr*(max(0.,-dot(geometryNormal,directLight.direction))*.8+.35*pow(max(0.,dot(-geometryViewDir,directLight.direction)),4.)+' + (KO ? '.05)*vec3(1.08,1.04,.5)' : '.12)*vec3(1.05,1.12,.55)') + ';\n $2');
     f = f.replace('#include <lights_fragment_begin>', L).replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + LITE).replace('#include <opaque_fragment>', OUT + '\n#include <opaque_fragment>\n' + (o.transparent ? '' : 'gl_FragColor.a=kMask;')).replace('#include <fog_fragment>', '');
     if (o.frag) f = o.frag(f); s.fragmentShader = f;
@@ -389,7 +429,7 @@ export async function loadMats(tier, onp = () => { }) {
     plain('acpK', { color: 0x2b3035, roughness: .34, metalness: .3 }); plain('pvS', { color: 0x0c1730, roughness: .12, metalness: .35 });
     nyala('acpW', { color: 0xd9dad6, roughness: .36, metalness: .05 }, 'outgoingLight+=vec3(1.,.86,.68)*uNight*.075;'); nyala('kayuK', { color: 0x9a6a42, roughness: .55 }, 'outgoingLight+=vec3(1.,.55,.26)*uNight*.10;'); nyala('biruI', { color: 0x0093dd, roughness: .38 }, 'outgoingLight+=vec3(0.,.29,.72)*uNight*1.3;'); nyala('oranyeI', { color: 0xe67817, roughness: .38 }, 'outgoingLight+=vec3(.79,.19,.01)*uNight*1.3;');
     nyala('dalamK', { color: 0x8d887d, roughness: .8 }, 'outgoingLight+=vec3(1.,.74,.45)*uNight*1.15;'); nyala('lampuK', { color: 0xf2efe6, roughness: .4 }, 'outgoingLight+=vec3(1.,.86,.64)*(.10+uNight*2.4);');
-    nyala('kacaK', { color: 0x9db6c1, roughness: .03, metalness: 1, transparent: true, opacity: .62 }, '{ float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.); diffuseColor.a=mix(.62,.97,fr)*(1.-uNight*.3); }'); }
+    nyala('kacaK', { color: 0x9db6c1, roughness: .03, metalness: 1, transparent: true, opacity: .62 }, '{ float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.); diffuseColor.a=mix(mix(.62,.97,fr)*(1.-uNight*.3),mix(.04,.34,fr),uDlm); outgoingLight*=mix(1.,.55,uDlm); }'); }
   const gh = new THREE.MeshStandardMaterial({ color: 0x9fc3dd, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide, roughness: 1 }); M.ghost = patch(gh, { id: 1, transparent: true, key: 'ghost', frag: (f) => f.replace('#include <opaque_fragment>', '{ float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.); outgoingLight=vec3(.5,.75,.95)*uCapK*(.35+fr*.9); diffuseColor.a=.045+fr*.22; }\n#include <opaque_fragment>') });
   M._idx = idx; M._wait = Promise.all(wait); return M;
 }

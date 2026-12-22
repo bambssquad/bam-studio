@@ -32,4 +32,12 @@ if os.path.exists(PF):
     n = len(json.load(open(SJ))['sheets']); mb = os.path.getsize(PF) / 1e6
     sub('8 lembar gambar<br>skala 1:100', f'{n} lembar gambar<br>kertas A1')
     sub('<div id="sheet"><img alt=""><h4></h4>', f'<div id="sheet"><img alt=""><h4></h4><a class="chip pdf" href="assets/dwg/set.pdf" download="Gambar kerja {E(nama)}.pdf">Unduh PDF<span class="pj">({n} lembar, {mb:.0f} MB)</span></a><script>/claude/.test(location.hostname)&&document.querySelector("#sheet a.pdf").remove()</script>')   # penampil artifact tidak mengizinkan unduhan
+# interior: render path tracing (opsional) -> bagian sebelum footer
+IT = os.path.join(pd, 'interior.json')
+if os.path.exists(IT):
+    I = json.load(open(IT)); ada = [q for q in I['gambar'] if os.path.exists(os.path.join(pd, 'assets/gal', q[0]))]
+    if ada:
+        fg = ''.join(f'<figure><img loading="lazy" src="assets/gal/{E(a)}" alt="{E(b)}" width="1440" height="810"><figcaption>{E(b)}</figcaption></figure>' for a, b in ada)
+        css = '<style>#dalam{padding:clamp(56px,9vw,120px) clamp(18px,5vw,72px) clamp(20px,4vw,48px)}#dalam h2{margin:0;font-weight:400;font-size:clamp(28px,5vw,56px);font-stretch:108%;line-height:1.05;letter-spacing:-.01em}#dalam>p{max-width:56ch;margin:14px 0 28px;opacity:.72;font-size:15px;line-height:1.55}.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}.dg figure{margin:0}.dg figure:first-child{grid-column:1/-1}.dg img{display:block;width:100%;height:auto;border-radius:6px}.dg figcaption{margin-top:8px;font-size:13px;opacity:.72}#dalam .btn{margin-top:28px}@media(max-width:640px){.dg{grid-template-columns:1fr}}</style>'
+        s = s.replace('<footer>', f'{css}<section id="dalam"><h2>{E(I["judul"])}</h2><p>{E(I["teks"])}</p><div class="dg">{fg}</div><button class="btn p" data-3d onclick="window.__masuk=1">Pilih ruang, lalu masuk</button></section>\n<footer>', 1)
 open(f, 'w', encoding='utf-8').write(s); print('landing: ok', nama)

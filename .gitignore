@@ -6,3 +6,4 @@ app/src/_project.json
 app/src/kit.js
 tools/gibake
 __pycache__/
+tools/lmbake

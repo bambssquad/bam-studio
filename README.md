@@ -10,3 +10,4 @@ bash tools/bootstrap.sh ~/eng     # sekali per mesin
 ```
 Skema proyek, alur, film, pelajaran: `skill/sap-gudang-3d/SKILL.md`.
 Aset: tekstur & langit CC0 (ambientCG, Poly Haven), karakter Microsoft Rocketbox (MIT), peta © OpenStreetMap contributors.
+- Interior yang bisa dimasuki: `app/src/rumah/` (contoh: mojowiryo). Bake `app/bake_int.sh`. Path tracing: `cycles/`.

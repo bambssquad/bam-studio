@@ -52,19 +52,27 @@ if (KOM && G) {
   G.gateCam = [[168, 5.5, 20], [140, 2.4, 7]];
   G.pins = () => [
     ...KU.map(u => [[ucx(u), 12.4, uz(u, 9)], u.k, u.k === 'A1' || u.k === 'B1' ? 8 : 5, [...uCam(u), `Gudang ${u.k}`, `${u.f}. 23 × ${fmt(uL(u), 0)} m = ${fmt(23 * uL(u), 0)} m²`, uIn(u)]]),
-    [[142.5, 3.6, 9], 'Gerbang', 7, 'gate'], [[118.2, 13.6, -41], 'Kantor', 7, [[158, 17, 4], [119, 5, -40], 'Kantor 3 lantai', '20 × 30 m, 3 lantai', null]], [[126, 3, 40], 'Apron truk', 4, [[160, 26, 74], [124, 0, 40], 'Apron manuver truk', 'Paving K-450, parkir truk T1 sampai T3', null]],
-    ...(KT.bangunan || []).filter(o => o.nama && !/^Kantor/.test(o.nama)).map(o => [[(o.x0 + o.x1) / 2, (o.h ?? 3.4) + .8, (o.z0 + o.z1) / 2], o.nama, 2, null]),
+    [[142.5, 3.6, 9], 'Gerbang', 7, 'gate'], [[118.2, 13.6, -41], 'Kantor', 7, [[158, 17, 4], [119, 5, -40], 'Kantor 3 lantai', '20 × 30 m. Lobi, 14 ruang kerja dan rapat, tangga sampai atap (konsep)', [122.5, -24.9, 0]]], [[126, 3, 40], 'Apron truk', 4, [[160, 26, 74], [124, 0, 40], 'Apron manuver truk', 'Paving K-450, parkir truk T1 sampai T3', null]],
+    ...(KT.bangunan || []).filter(o => o.nama && !/^Kantor/.test(o.nama)).map(o => [[(o.x0 + o.x1) / 2, (o.h ?? 3.4) + .8, (o.z0 + o.z1) / 2], o.nama, 2, [[(o.x0 + o.x1) / 2 - 13, 9, o.z1 + 15], [(o.x0 + o.x1) / 2, 1, (o.z0 + o.z1) / 2], o.nama, `${fmt(o.x1 - o.x0)} × ${fmt(o.z1 - o.z0)} m`, /^Pos/.test(o.nama) ? [o.x0 - 1.6, o.z0 + 4.65, -Math.PI / 2] : (() => { for (const [k, f] of [['s', m => [o.x0 + m, o.z1 + 1.4, 0]], ['n', m => [o.x0 + m, o.z0 - 1.4, Math.PI]], ['w', m => [o.x0 - 1.5, o.z0 + m, -Math.PI / 2]], ['e', m => [o.x1 + 1.5, o.z0 + m, Math.PI / 2]]]) { const d = (o.bukaan?.[k] || []).find(q => q[0] === 'd'); if (d) return f(d[1] + d[2] / 2); } return null; })()]]),
+  ];
+  G.masuk = [
+    ['Kantor, lantai 1', [['Lobi', 'Lobi & resepsionis'], ['Rapat tamu', 'Rapat tamu'], ['Operasional', 'Operasional gudang'], ['HRD', 'HRD & umum'], ['Kendali CCTV', 'Kendali CCTV & server'], ['Pantri', 'Pantri & ruang makan']]],
+    ['Kantor, lantai 2', [['Kantor terbuka', 'Kantor terbuka'], ['Rapat besar', 'Rapat besar'], ['Keuangan', 'Keuangan & pajak'], ['Manajer gudang', 'Manajer gudang'], ['Rapat kecil', 'Rapat kecil']]],
+    ['Kantor, lantai 3', [['Direktur', 'Direktur'], ['Rapat direksi', 'Rapat direksi'], ['Manajemen', 'Manajemen & teknik'], ['Pelatihan', 'Ruang pelatihan'], ['Sekretariat', 'Sekretariat']]],
+    ['Bangunan lain', [['Kantin', 'Kantin'], ['Musholla', 'Musholla'], ['Pos jaga', 'Pos jaga: kendali gerbang'], ['Mess', 'Mess karyawan'], ['Toilet & wudhu', 'Toilet & tempat wudhu'], ['Toilet utara', 'Toilet utara'], ['Genset', 'Ruang genset'], ['Gardu', 'Gardu & panel listrik'], ['Pompa', 'Ruang pompa hydrant'], ['TPS B3', 'TPS limbah B3'], ['TPS', 'TPS']]],
   ];
   G.cams = { closeSec: POSE, build: [[196, 82, -104], [42, 0, 12]], explode: [[150, 40, -34], [92, 12, 44]], tourEnd: POSE, start: POSE };
   G.TOUR = [
     { d: 9, t: ['01', 'Kawasan', 'Mojowiryo, Kemlagi, Mojokerto. 24 gudang di lahan 55.583 m²'], h: [16.3, 16.5], a: [[330, 128, -236], [10, 0, 0]], b: [[222, 70, -124], [52, 0, 4]], fov: 34 },
     { d: 8, t: ['02', 'Gerbang', 'Pagar geser 11,08 m, jalur motor terpisah, pos jaga 2 ruang'], h: [16.5, 16.6], a: [[176, 3.4, 13], [138, 3.4, 5]], b: [[152, 2.4, 9], [112, 4, 8]], fov: 46 },
     { d: 9, t: ['03', 'Jalan akses 16 m', '12 gudang di tiap sisi, pintu geser 5 × 6 m menghadap jalan'], h: [16.6, 16.8], a: [[126, 3.2, 8.6], [60, 4.4, 8]], b: [[84, 2.6, 8.6], [0, 5, 8]], fov: 50 },
-    { d: 8, t: ['04', 'Dispatch B1', 'Jalur staging per rute, muat langsung di pintu'], h: [15.6, 15.8], a: [[93.4, 1.9, 3], [92, 2.6, -40]], b: [[92.6, 2.1, -15], [91, 3.4, -58]], fov: 58 },
-    { d: 8, t: ['05', 'Lini repacking A8', 'Lampu dan PJU: konveyor, meja kerja, QC akhir'], h: [15.8, 15.9], a: [[-88, 1.9, 18.5], [-89, 2.4, 60]], b: [[-85, 3.4, 34], [-91, 1.4, 58]], fov: 58 },
-    { d: 8, t: ['06', 'Struktur', [PR.kolom && `Kolom ${PR.kolom}`, PR.kuda && `kuda-kuda ${PR.kuda}`, PR.gording && `gording ${PR.gording} tiap ${fmt(PR.gordingJarak ?? 1.2)} m`].filter(Boolean).join(', ')], h: [15.4, 15.6], a: [[158, 30, -18], [84, 4, 44]], b: [[138, 17, 2], [86, 5, 44]], fov: 40, spec: 1 },
-    { d: 8, t: ['07', 'Potongan A-A', ST ? `Pondasi plat ${fmt(PL[0], 1)} × ${fmt(PL[1], 1)} m di atas strauss Ø${Math.round((ST.d ?? .3) * 100)} sampai ${pm(ST.bawah)}` : 'Pondasi plat'], h: [15.4, 15.6], a: [[122, 13, -8], [74, 2, 37]], b: [[104, 6, 2], [80, 2, 37]], fov: 44, sec: 37 },
-    { d: 11, t: ['08', 'Siang ke malam', 'Lampu gudang dan PJU surya menyala'], h: [17.0, 18.15], a: [[206, 46, -84], [66, 0, 8]], b: [[170, 13, -26], [84, 4, 8]], fov: 40 },
+    { d: 8, t: ['04', 'Lobi kantor', 'Dua lantai, marmer, meja resepsionis, tangga ke lantai 2 (konsep)'], h: [15.4, 15.6], a: [[122.8, 2.1, -27.9], [121.6, 3.2, -34]], b: [[126.3, 2.0, -29.6], [118.6, 3.0, -33.6]], fov: 62, dalam: 1 },
+    { d: 8, t: ['05', 'Kantor terbuka', 'Lantai 2: 40 meja kerja, sekat kaca, jendela ke jalan raya (konsep)'], h: [15.2, 15.4], a: [[119.2, 5.75, -35.2], [124, 5.1, -47]], b: [[119.4, 5.75, -41.5], [126, 5.0, -52]], fov: 60, dalam: 1 },
+    { d: 8, t: ['06', 'Dispatch B1', 'Jalur staging per rute, muat langsung di pintu'], h: [15.6, 15.8], a: [[93.4, 1.9, 3], [92, 2.6, -40]], b: [[92.6, 2.1, -15], [91, 3.4, -58]], fov: 58 },
+    { d: 8, t: ['07', 'Lini repacking A8', 'Lampu dan PJU: konveyor, meja kerja, QC akhir'], h: [15.8, 15.9], a: [[-88, 1.9, 18.5], [-89, 2.4, 60]], b: [[-85, 3.4, 34], [-91, 1.4, 58]], fov: 58 },
+    { d: 8, t: ['08', 'Struktur', [PR.kolom && `Kolom ${PR.kolom}`, PR.kuda && `kuda-kuda ${PR.kuda}`, PR.gording && `gording ${PR.gording} tiap ${fmt(PR.gordingJarak ?? 1.2)} m`].filter(Boolean).join(', ')], h: [15.4, 15.6], a: [[158, 30, -18], [84, 4, 44]], b: [[138, 17, 2], [86, 5, 44]], fov: 40, spec: 1 },
+    { d: 8, t: ['09', 'Potongan A-A', ST ? `Pondasi plat ${fmt(PL[0], 1)} × ${fmt(PL[1], 1)} m di atas strauss Ø${Math.round((ST.d ?? .3) * 100)} sampai ${pm(ST.bawah)}` : 'Pondasi plat'], h: [15.4, 15.6], a: [[122, 13, -8], [74, 2, 37]], b: [[104, 6, 2], [80, 2, 37]], fov: 44, sec: 37 },
+    { d: 11, t: ['10', 'Siang ke malam', 'Lampu gudang dan PJU surya menyala'], h: [17.0, 18.15], a: [[206, 46, -84], [66, 0, 8]], b: [[170, 13, -26], [84, 4, 8]], fov: 40 },
   ];
 }
 export default G;
