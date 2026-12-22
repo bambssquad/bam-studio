@@ -43,7 +43,8 @@ try:
         if rc==0 and ada(p+'.tmp.png'): os.replace(p+'.tmp.png',p)
         else: tulis('  dilewati, gagal: '+k['n'])
         status(tahap='gambar 4K',selesai=i+1,dari=12,detik_per_bingkai=rata,gagal=None)
-    tulis('TAHAP 3/3: film 60 detik, %d bingkai'%total); t0=time.time(); n0=beres()
+    if not CPU: K[:]=json.load(open(os.path.join(P,'adegan','kerja.json'),encoding='utf-8')); total=sum(k['bingkai'] for k in K) # daftar film dibaca ulang: boleh diperbarui selama tahap gambar
+    tulis('TAHAP 3/3: film %d detik, %d bingkai'%(total//24,total)); t0=time.time(); n0=beres()
     for k in K:
         if os.path.exists(HENTI): break
         def cb(l,k=k):

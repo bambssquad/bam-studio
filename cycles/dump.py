@@ -18,7 +18,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux64/chrome'))[-1],args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); pg=b.new_page(viewport={'width':640,'height':360},accept_downloads=True); pg.set_default_timeout(600000); pg.on('pageerror',lambda e:print('PE',str(e)[:300]))
     pg.goto(f'http://127.0.0.1:{port}/index.html?v=3d&shot=1&q=high'); pg.wait_for_function('window.READY||window.__err'); pg.evaluate('()=>KIG.pause(1)')
     for n,cam,tgt,fov,*ex in P:
-        pg.evaluate("p=>KIG.rig.setPose(p[0],p[1],p[2])",[cam,tgt,fov]); ex and pg.evaluate(ex[0]); pg.evaluate("()=>{for(let i=0;i<4;i++)KIG.step(.05)}"); print(n,pg.evaluate(JS))
+        pg.evaluate("p=>KIG.rig.setPose(p[0],p[1],p[2])",[cam,tgt,fov]); ex and pg.evaluate(ex[0]); pg.evaluate("()=>{for(let i=0;i<4;i++)KIG.step(.05)}"); len(ex)>1 and pg.evaluate(ex[1]); print(n,pg.evaluate(JS))
         with pg.expect_download() as d: pg.evaluate("()=>{const a=document.createElement('a');a.href=URL.createObjectURL(window.__dump);a.download='d.bin';a.click()}")
         d.value.save_as(f'{out}/{n}.bin'); json.dump(pg.evaluate('()=>window.__head'),open(f'{out}/{n}.json','w'))
     import base64,re; os.makedirs(out+'/tx',exist_ok=True)
