@@ -9,7 +9,7 @@ const MISI = (() => {
   };
   const maks = a => a.reduce((p, q) => q > p ? q : p, 0);
   const id = (v, n = 1) => (+v).toFixed(n).replace('.', ',');
-  const ubah = t => t < -.05 ? 'rangka ' + id(-t) + ' ton lebih ringan' : 'tambahan ' + id(Math.abs(t)) + ' ton';
+  const ubah = t => Math.abs(t) < .05 ? 'berat rangka tetap' : t < -.05 ? 'rangka ' + id(-t) + ' ton lebih ringan' : 'tambahan ' + id(Math.abs(t)) + ' ton';
   const persen = v => Math.round(v * 100) + '%';
   const jepit = v => Math.max(0, Math.min(1, v || 0));
   const kali = (list, f) => { let t = { nama: '', rasio: 0 }; for (const [nama, rasio, i] of list) if (rasio > t.rasio) t = { nama, rasio, i }; return t };
@@ -49,9 +49,11 @@ const MISI = (() => {
       if (cut.has(i)) return;
       let L = 0;
       for (const e of d.els[i]) { const a = d.el[e][0] * 3, b = d.el[e][1] * 3; L += Math.hypot(d.P[a] - d.P[b], d.P[a + 1] - d.P[b + 1], d.P[a + 2] - d.P[b + 2]) / 1000 }
-      const o = P.sz && P.sz[m.g];
+      const o = P.sz && P.sz[m.g], kotak = (h, t) => 7.85 * (h * h - (h - 2 * t) ** 2);
       let q;
-      if (o) q = o.k === 'S' ? 7.85 * A_WF(o.n) : 2.4 * o.b * o.h + (o.wf ? 5.45 * A_WF(o.wf) : 0);
+      if (o && o.box) q = kotak(o.h, o.t);
+      else if (!o && m.box) q = kotak(m.h, m.tf);
+      else if (o) q = o.k === 'S' ? 7.85 * A_WF(o.n) : 2.4 * o.b * o.h + (o.wf ? 5.45 * A_WF(o.wf) : 0);
       else if (m.w) q = 2.4 * m.b * m.h + 5.45 * (2 * m.w.b * m.w.tf + (m.w.h - 2 * m.w.tf) * m.w.tw);
       else q = m.k === 'S' ? 7.85 * (2 * m.b * m.tf + (m.h - 2 * m.tf) * m.tw) : 2.4 * m.b * m.h;
       t += q * L;
@@ -89,7 +91,7 @@ const MISI = (() => {
       }
     },
     {
-      id: 'cabut', judul: 'Cabut kolom', singkat: 'Buang kolom lantai 1, rumah tetap di bawah batas maksimal.',
+      id: 'cabut', judul: 'Cabut kolom', singkat: 'Buang dua kolom lantai 1, rumah tetap di bawah batas maksimal.',
       tujuan: 'Cabut minimal satu kolom lantai 1 tanpa ada bagian yang lewat batas maksimal. Makin banyak yang bisa dibuang, makin bagus.',
       petunjuk: 'Kolom di dekat kolom lain biasanya paling aman dibuang. Yang menahan kamar melayang jangan disentuh dulu.',
       ajaran: 'Beban dari kolom yang hilang pindah ke tetangganya, jadi yang menentukan adalah jarak ke penopang berikutnya.',
@@ -130,18 +132,18 @@ const MISI = (() => {
       petunjuk: 'Lihat batang yang warnanya paling dingin. Di situ ada beton yang tidak bekerja.',
       ajaran: 'Struktur yang bagus itu yang hampir semua batangnya bekerja, dan yang paling tebal belum tentu paling aman.',
       alat: ['batang', 'material'], kunci: ['sys', 'qa', 'Ss', 'soil', 'load', 'pts', 'cut', 'angin', 'tangga'],
-      mulai(P) { dasar(P); P.sz = { utama: C(.3, .6), 'utama 300': C(.35, .6), living: C(.3, .55), sekunder: C(.25, .4), balkon: C(.25, .4), atap: C(.3, .5), 'atap sek': C(.25, .4), sloof: C(.3, .5), 'kolom kritis': C(.5, .5), kolom: C(.5, .5), 'kolom lt2': C(.45, .45), 'kolom lt2 kritis': C(.5, .5) } },
+      mulai(P) { dasar(P); P.sz = { utama: C(.3, .6), 'utama 300': C(.35, .6), living: C(.3, .55), sekunder: C(.25, .4), balkon: C(.25, .4), atap: C(.3, .5), 'atap sek': C(.25, .4), sloof: C(.3, .5), kolom: C(.2, .8), 'kolom kritis': C(.2, 1), 'kolom panjang': C(.2, 1.2), 'kolom lt2': C(.2, .8), 'kolom lt2 kritis': C(.2, 1), 'kolom lt2 panjang': C(.2, 1.2) } },
       nilai(P, R, Rv, M) {
         const c = cek(P, R, null, M), t = berat(P, R, M), ok = c.ok && t <= AMB.diet[0];
         return { lulus: ok, bintang: bintang(ok, t, AMB.diet[1], AMB.diet[2], 1), skor: +t.toFixed(1), satuan: 'ton', teks: !c.ok ? id(t) + ' ton. ' + sebab(c) : 'Rangka ' + id(t) + ' ton' + (ok ? ' dan lolos.' : ', targetnya ' + AMB.diet[0] + ' ton.'), maju: c.ok ? jepit(AMB.diet[0] / t) : dekat(c) * .95 };
       }
     },
     {
-      id: 'gempa', judul: 'Gempa besar', singkat: 'Tahan Ss 1,2 dengan tambahan berat sekecil mungkin.',
-      tujuan: 'Percepatan gempa naik dari 0,8 ke 1,2 di tanah sedang. Perkuat rumahnya sampai lolos SNI lagi, beban dan mutu bahannya tetap.',
-      petunjuk: 'Yang menyerah duluan biasanya sloof dan balok utama. Tambah tingginya, dan lihat juga goyangan antar lantai.',
-      ajaran: 'Rumah lebih berat menarik gaya gempa lebih besar, jadi penguatan harus tepat tempat.',
-      alat: ['batang'], kunci: ['sys', 'fc', 'fy', 'bj', 'qa', 'Ss', 'soil', 'load', 'pts', 'cut', 'angin', 'tangga'],
+      id: 'gempa', judul: 'Gempa besar', singkat: 'Tahan Ss 1,2 dengan rangka seringan mungkin.',
+      tujuan: 'Percepatan gempa naik dari 0,8 ke 1,2 di tanah sedang. Buat rumahnya lolos SNI lagi. Dinding dan finishing boleh diganti yang lebih ringan, mutu bahannya tetap.',
+      petunjuk: 'Memperpanjang kolom pipih saja tidak cukup, karena baloknya ikut memikul lebih banyak. Mulai dari yang membuat rumah ini berat.',
+      ajaran: 'Rumah lebih berat menarik gaya gempa lebih besar. Meringankan dinding sering lebih ampuh daripada menambah beton.',
+      alat: ['beban', 'batang'], kunci: ['sys', 'fc', 'fy', 'bj', 'qa', 'Ss', 'soil', 'load.ll', 'load.lr', 'load.tank', 'pts', 'cut', 'angin', 'tangga'],
       mulai(P) { dasar(P); P.Ss = 1.2 },
       nilai(P, R, Rv, M) {
         const c = cek(P, R, null, M), t = R.mech ? 0 : tambah(P, R, M), ok = c.ok;
@@ -150,13 +152,13 @@ const MISI = (() => {
     },
     {
       id: 'taman', judul: 'Taman di atap', singkat: 'Tanah dan rumput di dak, rangka seringan mungkin.',
-      tujuan: 'Beban atap naik dari 0,96 ke 4,79 kN/m² karena dak jadi taman. Buat rumahnya lolos SNI lagi. Dinding dan finishing boleh diganti yang lebih ringan.',
+      tujuan: 'Beban atap naik dari 0,96 ke 3,6 kN/m² karena dak jadi taman: tanah tipis 10 cm dan orang yang merawatnya. Buat rumahnya lolos SNI lagi. Dinding dan finishing boleh diganti yang lebih ringan.',
       petunjuk: 'Balok atap perlu diganti, tapi periksa juga tanahnya. Balok baja jauh lebih ringan daripada beton.',
       ajaran: 'Beban di atap turun sampai ke tanah, jadi menambah di atas sering harus dibayar dengan mengurangi di bawah.',
       alat: ['beban', 'batang', 'material'], kunci: ['sys', 'qa', 'Ss', 'soil', 'load.lr', 'load.ll', 'load.tank', 'pts', 'cut', 'angin', 'tangga'],
-      mulai(P) { dasar(P); P.load.lr = 4.79 },
+      mulai(P) { dasar(P); P.load.lr = 3.6 },
       nilai(P, R, Rv, M) {
-        const c = cek(P, R, null, M), t = berat(P, R, M), ok = c.ok && P.load.lr >= 4.78;
+        const c = cek(P, R, null, M), t = berat(P, R, M), ok = c.ok && P.load.lr >= 3.59;
         return { lulus: ok, bintang: bintang(ok, t, AMB.taman[0], AMB.taman[1], 1), skor: +t.toFixed(1), satuan: 'ton', teks: ok ? 'Taman aman, rangka ' + id(t) + ' ton.' : sebab(c), maju: dekat(c) };
       }
     },
@@ -174,7 +176,7 @@ const MISI = (() => {
     }
   ];
   // [dua bintang, tiga bintang]; diet: [lulus, dua, tiga]
-  const AMB = { pesta: [60, 100], cabut: [2, 3], domino: [3, 2], getar: [0, -1], diet: [135, 122, 113], gempa: [10, 5], taman: [109, 102], lunak: [110, 105] };
+  const AMB = { pesta: [60, 100], cabut: [2, 2], domino: [3, 2], getar: [0, -1], diet: [146, 136, 129], gempa: [-4, -12], taman: [122, 106], lunak: [110, 105] };
   daftar.forEach(m => { m.tujuan = m.tujuan.replace('%A', AMB.diet[0]) });
   return Object.assign(daftar, { lolos, batasMaks, berat, patah, ambang: AMB, diKamar, kNperOrang: ORANG });
 })();

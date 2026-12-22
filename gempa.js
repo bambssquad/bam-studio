@@ -6,9 +6,9 @@
    Q.info()              {atap:[mm,mm], drift:[lt1x,lt1y,lt2x,lt2y] mm, V:[kNx,kNy], diam:bool}; nilai saat ini, bertanda.
    Q.V()                 [kNx,kNy] gaya geser dasar elastis saat ini.
    Q.rasio()             rasio pergeseran sekarang terhadap batas; Q.puncak = {atap,drift,V,rasio} nilai mutlak terbesar sejak reset().
-   Batas pergeseran: 0,020 h / rho 1,3 (SNI 1726, sama dengan solver.js). Batas SNI itu untuk perpindahan inelastis. Di sini gempa dipakai
+   Batas pergeseran: 0,020 h; dibagi rho 1,3 hanya untuk rangka pemikul momen (SNI 1726, sama dengan solver.js). Batas SNI itu untuk perpindahan inelastis. Di sini gempa dipakai
    penuh (tidak dibagi R), jadi perpindahan elastis yang keluar kira-kira sama dengan perpindahan inelastis (equal displacement) dan
-   dibandingkan LANGSUNG dengan batas. Cek statik di solver.js memakai Cd/R x elastis (5,5/8 untuk SRPMK), jadi rasio di sini memang lebih
+   dibandingkan LANGSUNG dengan batas. Cek statik di solver.js memakai Cd/R x elastis (5/5 untuk dinding penumpu, 5,5/8 untuk rangka SRPMK), jadi rasio di sini memang lebih
    besar dari angka solver untuk gempa yang setara; Q.rasioSNI() = rasio() x Cd/R untuk pembanding setara.
    V di sini juga gaya elastis tak tereduksi: jauh di atas Vd (geser rencana = elastis / R) itu wajar, artinya rangka leleh di gempa nyata.
    Batasan: tidak ada leleh, retak bertahap, benturan, atau tanah nonlinear. Kekakuan = penampang retak kondisi kekuatan, pondasi berpegas. */
@@ -22,7 +22,7 @@ class Gempa{
     this.r=[[],[],[],[]];this.ra=[[],[]];
     for(const[a,b]of d.k1)for(const c of[0,1])this.r[c].push(row(a,b,c));
     for(const[a,b]of d.k2)for(const c of[0,1]){this.r[2+c].push(row(a,b,c));this.ra[c].push(row(-1,b,c))}
-    this.lim=[d.h[0],d.h[0],d.h[1],d.h[1]].map(h=>.020/1.3*h*1000);
+    this.lim=[d.h[0],d.h[0],d.h[1],d.h[1]].map(h=>.020/(d.rho||1.3)*h*1000); // rho hanya untuk rangka pemikul momen
     this.q=new Float64Array(K);this.v=new Float64Array(K);this.u=new Float32Array(3*N);this._dt=0;this.reset();
   }
   reset(){this.q.fill(0);this.v.fill(0);this.ax=this.ay=0;this.puncak={atap:[0,0],drift:[0,0,0,0],V:[0,0],rasio:0}}
