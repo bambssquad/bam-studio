@@ -1,7 +1,7 @@
 /* Gerak: sapuan cahaya + teks pecah RGB, blur, ganti isi, menajam (pin b1/b2). Kacanya digambar kaca.js. */
 {const tenang=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RGB=d=>`${-d}px 0 rgba(255,64,64,.75),${d}px 0 rgba(70,130,255,.85)`,NOL='0 0 0 rgba(255,64,64,0),0 0 0 rgba(70,130,255,0)';
-const daun=el=>[...el.querySelectorAll('*')].filter(e=>!e.closest('svg')&&[...e.childNodes].some(n=>n.nodeType==3&&n.data.trim())||e.matches('.ik,.st')).slice(0,40);
+const daun=el=>[...el.querySelectorAll('*')].filter(e=>!e.closest('svg')&&[...e.childNodes].some(n=>n.nodeType==3&&n.data.trim())||e.matches('.ik,.st')).slice(0,14);
 const urut=(el,arah)=>{const r=el.getBoundingClientRect();return daun(el).map(e=>{const q=e.getBoundingClientRect();let p=arah=='naik'?(r.bottom-(q.top+q.height/2))/(r.height||1):(q.left+q.width/2-r.left)/(r.width||1);return[e,Math.min(1,Math.max(0,p))]})};
 /* 0-.52 dtk teks lama pecah lalu blur, .52 isi berganti, .52-1.2 menajam menurut letaknya */
 window.sapuTeks=(el,{jenis='pelangi',arah='naik',ganti}={})=>{
