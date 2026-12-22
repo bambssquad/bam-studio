@@ -440,3 +440,12 @@
 - Mobil diganti model nyata (CC BY, lihat work/film_pt/KREDIT.md), pohon jacaranda scan (CC0), petak sawah prosedural, kabut jauh, genangan, tepi benda dibulatkan.
 - Laptop: "MULAI RENDER 2.bat" menjalankan paket2/antre2.py yang menunggu tugas di paket2/antre.json. Hasil di hasil/final/{web,film,gambar_4k}, status di hasil/status2.json. Blender 4.2.0 kadang crash saat membangun adegan (EXCEPTION_ACCESS_VIOLATION), pekerja mencoba ulang sampai 6 kali.
 - Berikutnya: gradasi (work/film_pt/gradasi.py), gabung, musik, ganti in1-in4 di web dan film di landing.
+
+## 2026-12-23 : referensi POV + barang bekas dipakai di kantor
+- Papan referensi (18 karya, 5 kelompok) dibuat untuk dipelajari, tidak dipublikasikan. Ukuran: area putih penuh referensi 1,6-6,3 %, render kita 0 %.
+- Keputusan Bam (23:31): render film diganti ke versi perbaikan + jendela lebih silau + kantor diberi jaket, buku, kertas.
+- Diterapkan: `eng/cycles/barang.py` menaruh kertas (isi = gambar kerja INScom), gulungan gambar, botol air, mug, helm, jaket di sandaran kursi, ransel, koran; aset di `barang.blend` (`film_pt/barang_lib.py`, kredit di KREDIT.md). Kursi rapat digeser sedikit; kursi dua baris yang saling menembus didorong ke bawah meja (hanya di film, di web masih menembus).
+- Eksposur interior dinaikkan, lampu diredupkan (`adegan.py`, `pov.py`), gradasi interior `putih=.8` (area putih 0,4-3,4 %).
+- Roda kanan Kia hitam: normal cermin dibalik di cyc.py.
+- Antrean laptop: 01_udara, 2 gambar uji (hasil/uji5), 00_pov, lalu adegan lain, terakhir 16 gambar 4K. Keluaran di hasil/final2.
+- Setelah selesai: ambil bingkai, gradasi, besarkan 1080p, rakit (01, 02, 00_pov, 08, 09, 10, 06, 11, 12, 04, 13, 14, 15, 16), musik, kirim, pasang di web.

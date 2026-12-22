@@ -34,10 +34,10 @@ yaw+=np.radians(.35)*amp*np.sin(np.pi*lang+.6)+getar(.9,math.radians(.20)); pit+
 # eksposur otomatis: tujuan per tempat, kamera menyusul pelan
 def ev_t(p,y): 
     if p[2]>-26.6: return -.35
-    if p[1]<3.6 and p[2]>-34.4: return 1.0
-    if p[2]>-34.6: return .9
-    if p[0]<118.1: return 1.7
-    return 1.25
+    if p[1]<3.6 and p[2]>-34.4: return 1.3
+    if p[2]>-34.6: return 1.2
+    if p[0]<118.1: return 2.3
+    return 1.85
 ev=np.zeros(N); e=ev_t(raw[0],0)
 for n in range(N): g=ev_t(raw[n],0); e+=(g-e)*(1-math.exp(-1/FPS/(.55 if g>e else .35))); ev[n]=e
 O=[]; FV=2*math.atan(math.tan(math.radians(66/2)))
