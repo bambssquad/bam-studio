@@ -299,6 +299,9 @@ try: vs.look=os.environ.get('LOOK','None')
 except Exception: pass
 vs.exposure=float(os.environ.get('EV','.75')); r.image_settings.file_format='PNG'; r.filepath=out; r.use_persistent_data=True
 if simpan: bpy.ops.wm.save_as_mainfile(filepath=simpan)
+def aman(p): # paksa ke disk: listrik putus tidak merusak bingkai
+    try: h_=os.open(p,os.O_RDWR|getattr(os,'O_BINARY',0)); os.fsync(h_); os.close(h_)
+    except OSError: pass
 if '--jalur' in opt:
     JL=json.load(open(opt['--jalur'])); f0,f1=(int(x) for x in opt.get('--bingkai',f'0-{len(JL)-1}').split('-')); os.makedirs(out,exist_ok=True)
     MB=float(os.environ.get('KABUR','0')); EV0=vs.exposure
@@ -316,11 +319,12 @@ if '--jalur' in opt:
         p=f'{out}/{f:05d}.png'
         if os.path.exists(p) and os.path.getsize(p)>2000: continue
         if opt.get('--henti') and os.path.exists(opt['--henti']): print('DIHENTIKAN',flush=True); break
+        while os.environ.get('JEDA') and os.path.exists(os.environ['JEDA']): time.sleep(2)
         t=time.time(); q=JL[f]; cm.angle=math.radians(q['fov']); cy.seed=f
         if MB>0: sc.frame_set(f)
         else: co.matrix_world=C@Matrix(np.array(q['m'],dtype=float).reshape(4,4).T.tolist())
         if FS and q.get('fokus'): cm.dof.use_dof=True; cm.dof.aperture_fstop=FS; cm.dof.focus_distance=q['fokus']
         if q.get('ev') is not None: vs.exposure=EV0+q['ev']
-        r.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png',p); print('BINGKAI %d %.1fs'%(f,time.time()-t),flush=True)
+        r.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); aman(p+'.tmp.png'); os.replace(p+'.tmp.png',p); print('BINGKAI %d %.1fs'%(f,time.time()-t),flush=True)
 else:
     t=time.time(); bpy.ops.render.render(write_still=True); print('RENDER %.1fs %dx%d %dspp'%(time.time()-t,W,H,SPP),flush=True)
