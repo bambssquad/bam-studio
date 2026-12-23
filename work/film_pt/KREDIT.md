@@ -6,7 +6,7 @@ Mobil (Sketchfab lewat Objaverse, lisensi CC BY 4.0, warna cat dan kaca diubah, 
 - "Kia Sportage (SL 2011-2014)" oleh farhad.Guli, https://sketchfab.com/3d-models/f15205a444fb42f7a2ebf6765a36026a
 - "Mazda 6 Sport" oleh David_Holiday, https://sketchfab.com/3d-models/c551bd5dbfa84d2eb5bc8ddd60536d2f
 
-Pohon: Jacaranda Tree, Poly Haven, CC0. Langit: Kloofendal 48d Partly Cloudy (Pure Sky) dan Qwantani Dusk 2 (Pure Sky), Poly Haven, CC0.
+Pohon: Jacaranda Tree, Poly Haven, CC0. Langit: Kloofendal 48d Partly Cloudy (Pure Sky) dan Qwantani Dusk 2 (Pure Sky), Kloppenheim 06 (Pure Sky, dipakai untuk pagi, diolah `cycles/langit_senja.py` mode pagi), Poly Haven, CC0.
 
 Barang di kantor (Sketchfab lewat Objaverse, lisensi CC BY 4.0, ukuran dan warna disesuaikan, wajib mencantumkan pembuat):
 - "Jeans Jacket #AgisoftClothesChallenge" oleh Sircher, https://sketchfab.com/3d-models/4348be24475c45dd9a5bdf6e62ba7ebc

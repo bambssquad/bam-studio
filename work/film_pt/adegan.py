@@ -24,3 +24,19 @@ A=[ # durasi 0 = hanya gambar 4K
 ]
 if __name__=='__main__':
     json.dump([[x[0],*(x[5] if x[8]=='a' else x[6]),x[4],"()=>{KIG.setHour(%s)}"%x[3]] for x in A],open('pose.json','w')); print(sum(x[2] for x in A),'dtk',len(A),'adegan')
+
+# ---- tampilan v5 (23-12-2026): acuan menit pertama video Edwin Arbus: matahari rendah hangat, langit biru pucat berawan kecil, bayangan sejuk, bahan berbekas pakai
+PAGI={'HDRI':'pagi.hdr','HDRIAZ':'-38','NYATA':'1','MATAHARI':'19','HDRIK':'1.05','LANGITK':'2.0,1.92,1.85','WARNAM':'1,.62,.32','WARNAL':'1,.74,.44','LAMPU':'1.6'}
+DLM={**PAGI,'HDRIK':'1.5','MATAHARI':'17','LANGITK':'1.35,1.32,1.28','WARNAM':'1,.64,.36','WARNAL':'1,.88,.75','LAMPU':'.24','LAYAR':'.28'}
+# PUTAR 0 = silau matahari di langit searah dengan lampu matahari
+V5={
+'01_udara':{**PAGI,'EV':'-.38','SURYA':'-28,12','PUTAR':'0','KABUT':'5200','KABUTW':'1.35,1.33,1.36','KAKI':'.10','LAMPU':'1'},
+'02_gerbang':{**PAGI,'EV':'-.30','SURYA':'-50,11','PUTAR':'0','BASAH':'.35','GOBO':'155,-29,1.1;164,-24,1.2;148,-33,1.1','DAUN':'126,157,-17,-2,800'},
+'03_luar':{**PAGI,'EV':'.02','SURYA':'-28,10','PUTAR':'66','BASAH':'.35','GOBO':'157,3,1.15;158,30,1.1;150,-1,1.1;163,-6,1.2','DAUN':'108,150,8,25,900;130,150,25,57,400'},
+'04_jalan':{**PAGI,'EV':'-.05','SURYA':'150,14','PUTAR':'-25','BASAH':'.4','DAUN':'60,121,-18,0,600'},
+'05_lobi':{**DLM,'EV':'1.0','SURYA':'16,12'},'06_pantri':{**DLM,'EV':'1.5','SURYA':'14,12'},'07_terbuka':{**DLM,'EV':'1.6','SURYA':'16,13'},'08_rapat':{**DLM,'EV':'1.7','SURYA':'20,13'},'09_direktur':{**DLM,'EV':'1.65','SURYA':'150,14'},'10_direksi':{**DLM,'EV':'1.45','SURYA':'16,13'},
+'11_kantin':{**DLM,'EV':'.9','SURYA':'60,20','LAMPU':'.5'},'12_musholla':{**DLM,'EV':'1.0','SURYA':'140,16','LAMPU':'.5'},
+'13_dispatch':{**DLM,'EV':'.95','SURYA':'150,20','LAMPU':'.4'},'14_repacking':{**DLM,'EV':'1.0','SURYA':'150,20','LAMPU':'.4'},
+'15_malam':{'NYATA':'1','WARNAL':'1,.80,.56'},'16_udara_malam':{'NYATA':'1','WARNAL':'1,.80,.56'}}
+A=[(*x[:7],{**x[7],**V5.get(x[0],{})},*x[8:]) for x in A]
+POV5={**PAGI,'PUSTAKA':'pustaka.blend','KABUR':'.45','EV':'0','SURYA':'-28,10','PUTAR':'66','LAMPU':'.5','HDRIK':'1.15','WARNAL':'1,.84,.68','LAYAR':'.3','BASAH':'.35','GOBO':V5['03_luar']['GOBO'],'DAUN':V5['03_luar']['DAUN']}

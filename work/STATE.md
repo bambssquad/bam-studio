@@ -451,3 +451,11 @@
 - Setelah selesai: ambil bingkai, gradasi, besarkan 1080p, rakit (01, 02, 00_pov, 08, 09, 10, 06, 11, 12, 04, 13, 14, 15, 16), musik, kirim, pasang di web.
 - 01_udara dirender ulang (keluaran 01_udara_v2): di adegan jauh mobil/motor masih versi kotak. `cycles/tukar_lod.py` mengganti dengan versi rinci, sawah jadi petak bata + petak tergenang, kabut dan kaki langit terang, matahari tenggara (Desember). Kabut dulu ikut dihitung sebagai sumber cahaya (memori membengkak), sudah dimatikan.
 - 00_pov memakai `cyc_lama.py` (env LAMA=1) supaya bingkainya sama kalau proses diulang di tengah.
+
+## 2026-12-23 pagi : rupa v5 "pagi" + percepatan render
+- Permintaan Bam: langit dan kualitas minimal seperti x.com/edwinarbus/status/2135116148907888835, cek sendiri sampai tercapai; render dipercepat.
+- Rupa v5: matahari rendah hangat (10-14 derajat), langit biru pucat berawan kecil (Kloppenheim 06, CC0), bayangan pohon dari luar bingkai (GOBO), daun gugur (DAUN), bahan lapuk halus. Ukuran referensi (median): p1 8,5, p50 81, p90 195, p99 233, jenuh 49. Hasil laptop: 03_luar p1 9, p50 94, p90 188, p99 231, jenuh 55.
+- Percepatan: hanya sebagian bingkai dirender (`langkah` di antre.json), sisanya dihitung dari gerak kamera (`sisip.py`). Batas: geser kamera antar bingkai render <= jalur jalan langkah 2 (median 45 px). Uji lawan render asli: jalan langkah 2 = 32-35 dB, rapat langkah 5 = 32,6 dB, mata tidak membedakan. 56 spp.
+- Perbaikan adegan: lantai kantin/pantri/musholla memakai ubin bersih (UBIN, tekstur lama bernoda), KOTOR per adegan, gudang diberi cahaya pagi dari pintu (BERKAS) + lampu lebih terang, pilar biru malam diredupkan (NYALAB).
+- Film: 129,9 dtk, potongan di ketukan lagu (`film_pt/rakit/jadwal.py`), suara `film_pt/audio/suara.py`, rakit `klip.py` lalu `film.py`. Klip dipotong, jadi rentang bingkai di antre dipendekkan (antre_v8).
+- Bingkai film lama (hasil/final2) tidak dipakai: cahaya tangga dan jendela berbeda.

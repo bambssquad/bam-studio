@@ -1,0 +1,47 @@
+# klip.py <folder render_inscom> <adegan|semua> : bingkai render -> sisipan gerak -> gradasi -> klip 1080p24 (crf 8). Aman diulang: potongan yang sudah jadi dilewati.
+import sys,os,json,cv2,numpy as np,subprocess,time
+from multiprocessing import Pool
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sisip,gradasi; cv2.setNumThreads(1)
+R=sys.argv[1]; F=os.path.join(R,'hasil/final3/film'); O=os.path.join(R,'hasil/final3/klip'); os.makedirs(O,exist_ok=True)
+LU=dict(sat=1.05,kon=.36,putih=.12,hitam=.0); IN=dict(sat=1.02,kon=.40,putih=.40,hitam=.030); MA=dict(sat=1.05,kon=.34,putih=.10,hitam=.0)
+G={'00_pov':None,'01_udara':{**LU,'kon':.42,'hitam':.03},'02_gerbang':LU,'04_jalan':LU,'08_rapat':IN,'10_direksi':IN,'09_direktur':IN,'06_pantri':IN,'11_kantin':IN,'12_musholla':IN,'13_dispatch':{**IN,'hitam':.045},'14_repacking':{**IN,'hitam':.045},'15_malam':MA,'16_udara_malam':MA}
+S=lambda x,a,b:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
+def g(n,i):
+    if n!='00_pov': return G[n]
+    w=S(i,300,360); return {k:LU[k]*(1-w)+IN[k]*w for k in LU}
+def baca(n,i):
+    p=f'{F}/{n}/{i:05d}.png'
+    for _ in range(3):
+        a=cv2.imread(p)
+        if a is not None: return a
+        time.sleep(1)
+    raise RuntimeError(p)
+def potong(a):
+    n,ks,akhir,out=a
+    if os.path.exists(out): return out
+    ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','24','-i','-','-c:v','libx264','-preset','fast','-crf','8','-pix_fmt','yuv420p','-g','24','-x264-params','keyint=24:scenecut=0','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-threads','1',out+'.tmp.mp4'],stdin=subprocess.PIPE)
+    A=baca(n,ks[0])
+    for i,j in zip(ks,ks[1:]):
+        B=baca(n,j); T=[(q-i)/(j-i) for q in range(i+1,j)]; X=[A]+(sisip.sisip(A,B,T=tuple(T)) if T else [])
+        for q,f in zip(range(i,j),X): ff.stdin.write(gradasi.gradasi(f,q,**g(n,q)).tobytes())
+        A=B
+    if akhir: ff.stdin.write(gradasi.gradasi(A,ks[-1],**g(n,ks[-1])).tobytes())
+    ff.stdin.close(); ff.wait(); os.replace(out+'.tmp.mp4',out); return out
+def adegan(n,k,a,b,P,sebagian=False):
+    ks=[i for i in range(a,b+1) if (i-a)%k==0 or i==b]; ada=[i for i in ks if os.path.exists(f'{F}/{n}/{i:05d}.png') and os.path.getsize(f'{F}/{n}/{i:05d}.png')>2000]
+    if len(ada)<len(ks) and not sebagian: return None
+    L=8; J=[]
+    for c in range(0,len(ks)-1,L):
+        s=ks[c:c+L+1]
+        if all(i in set(ada) for i in s): J.append((n,s,s[-1]==b,f'{O}/{n}_{s[0]:05d}.mp4'))
+    r=P.map(potong,J,1)
+    if len(ada)==len(ks):
+        open(f'{O}/{n}.txt','w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in r)); subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',f'{O}/{n}.txt','-c','copy',f'{O}/{n}.mp4'],check=True)
+    return len(J)
+if __name__=='__main__':
+    A=[t for t in json.load(open(os.path.join(R,'paket2/antre.json'))) if t['jenis']=='film']; mau=sys.argv[2:]; bg='--sebagian' in mau; mau=[m for m in mau if m[0]!='-']
+    with Pool(int(os.environ.get('INTI','4'))) as P:
+        for t in A:
+            if (mau and t['n'] not in mau) or os.path.exists(f"{O}/{t['n']}.mp4"): continue
+            t0=time.time(); r=adegan(t['n'],t.get('langkah',1),*t['bingkai'],P,bg); print(t['n'],r,'%.0fs'%(time.time()-t0),flush=True)
