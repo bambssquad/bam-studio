@@ -482,3 +482,4 @@ Permintaan Bam: kualitas 3D web seperti film; urutan film gudang dulu baru fasil
 - build.sh sekarang berhenti bila esbuild gagal (sebelumnya diam-diam memakai hasil lama).
 - Belum: P2 dan V1 di model 3D, DWG set Rev.1 terbaru, 4 keputusan pemilik (WF250/WF400, KDB/KDH, asumsi, posisi 8 hidran).
 - 23 Des 18:49 (permintaan Bam): intro dan outro SAP di film, diambil dari film Gudang KIG (`eng/film/intro/sap_l.mp4`, 720p). Digambar ulang 1080p dari vektor logo oleh `work/film_pt/rakit/sap.py` (intro 127 bingkai = 8 ketukan, outro 136 bingkai), teks INScom. `suara.py` sekarang punya T0 (geser 127/24 dtk) dan OUT; isi film tetap 5789 bingkai, total 6052 bingkai = 252,17 dtk. Gabung: sap_in + a + b + c + sap_out.
+- Rilis 19:14: Vercel dpl_3SN9X8pRp1NsAxVAq3AhPzq9dygU (deploy dbadfeb), artifact 1798028034-2ab0, film web 29,6 MB.
