@@ -2,16 +2,25 @@
 import sys,os,json,cv2,numpy as np,subprocess,time
 from multiprocessing import Pool
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import sisip,gradasi; cv2.setNumThreads(1)
+import sisip3,gradasi; cv2.setNumThreads(1)
 R=sys.argv[1]; F=os.path.join(R,'hasil/final3/film'); O=os.path.join(R,'hasil/final3/klip'); os.makedirs(O,exist_ok=True)
 LU=dict(sat=1.05,kon=.36,putih=.12,hitam=.0); IN=dict(sat=1.02,kon=.40,putih=.40,hitam=.030); MA=dict(sat=1.05,kon=.34,putih=.10,hitam=.0)
 G={'00_pov':None,'01_udara':{**LU,'kon':.42,'hitam':.03},'02_gerbang':LU,'04_jalan':LU,'08_rapat':IN,'10_direksi':IN,'09_direktur':IN,'06_pantri':IN,'11_kantin':IN,'12_musholla':IN,'13_dispatch':{**IN,'hitam':.045},'14_repacking':{**IN,'hitam':.045},'15_malam':MA,'16_udara_malam':MA}
+from jadwal import susun
+PJ={n:b-a for n,(a,b) in susun()[0].items()}
 S=lambda x,a,b:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
 def g(n,i):
     if n!='00_pov': return G[n]
     w=S(i,300,360); return {k:LU[k]*(1-w)+IN[k]*w for k in LU}
+_J={}
+def JL(n): # jalur kamera adegan
+    if n not in _J: _J[n]=json.load(open(os.path.join(R,'jalur',n+'_jalur.json')))
+    return _J[n]
+zp=lambda n,i: os.path.join(R,'z',n,'z_%04d.exr'%i)
+def jalur(n,i): # PNG asli, atau JPEG q96 hasil kemas.py
+    p=f'{F}/{n}/{i:05d}'; return p+'.png' if os.path.exists(p+'.png') else p+'.jpg'
 def baca(n,i):
-    p=f'{F}/{n}/{i:05d}.png'
+    p=jalur(n,i)
     for _ in range(3):
         a=cv2.imread(p)
         if a is not None: return a
@@ -23,18 +32,20 @@ def potong(a):
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','24','-i','-','-c:v','libx264','-preset','fast','-crf','8','-pix_fmt','yuv420p','-g','24','-x264-params','keyint=24:scenecut=0','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-threads','1',out+'.tmp.mp4'],stdin=subprocess.PIPE)
     A=baca(n,ks[0])
     for i,j in zip(ks,ks[1:]):
-        B=baca(n,j); T=[(q-i)/(j-i) for q in range(i+1,j)]; X=[A]+(sisip.sisip(A,B,T=tuple(T)) if T else [])
+        B=baca(n,j); X=[A]
+        if j-i>1: zi,zj=sisip3.bacaz(zp(n,i)),sisip3.bacaz(zp(n,j))
+        for q in range(i+1,j): X.append(sisip3.satu(A,B,zi,zj,sisip3.bacaz(zp(n,q)),JL(n)[i],JL(n)[j],JL(n)[q],(q-i)/(j-i),j-i)); open(f'{O}/ragu_{n}.txt','a').write('%d %d %d %.1f\n'%(q,i,j,sisip3.RAGU))
         for q,f in zip(range(i,j),X): ff.stdin.write(gradasi.gradasi(f,q,**g(n,q)).tobytes())
         A=B
     if akhir: ff.stdin.write(gradasi.gradasi(A,ks[-1],**g(n,ks[-1])).tobytes())
     ff.stdin.close(); ff.wait(); os.replace(out+'.tmp.mp4',out); return out
 def adegan(n,k,a,b,P,sebagian=False):
-    ks=[i for i in range(a,b+1) if (i-a)%k==0 or i==b]; ada=[i for i in ks if os.path.exists(f'{F}/{n}/{i:05d}.png') and os.path.getsize(f'{F}/{n}/{i:05d}.png')>2000]
+    ks=[i for i in range(a,b+1) if (i-a)%k==0 or i==b]; pj=PJ[n]; ks=ks[:next((e+1 for e,i in enumerate(ks) if i>=pj-1),len(ks))]; b=ks[-1]; ada=[i for i in ks if os.path.exists(jalur(n,i)) and os.path.getsize(jalur(n,i))>2000]
     if len(ada)<len(ks) and not sebagian: return None
-    L=8; J=[]
+    L=8; J=[]; SA=set(ada)
     for c in range(0,len(ks)-1,L):
         s=ks[c:c+L+1]
-        if all(i in set(ada) for i in s): J.append((n,s,s[-1]==b,f'{O}/{n}_{s[0]:05d}.mp4'))
+        if all(i in SA for i in s) and all(os.path.exists(zp(n,q)) for q in range(s[0],s[-1]+1)): J.append((n,s,s[-1]==b,f'{O}/{n}_{s[0]:05d}.mp4'))
     r=P.map(potong,J,1)
     if len(ada)==len(ks):
         open(f'{O}/{n}.txt','w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in r)); subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',f'{O}/{n}.txt','-c','copy',f'{O}/{n}.mp4'],check=True)
