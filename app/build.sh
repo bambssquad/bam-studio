@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eo pipefail
 # pemakaian: ./build.sh [folder proyek] [txt|bin]
 cd "$(dirname "$0")"; PROJ=$(realpath "${1:-../projects/kig}"); EXT=${2:-txt}; export PROJ
 node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('$PROJ/project.json'));const f='$PROJ/sheets.json';if(fs.existsSync(f)){const s=JSON.parse(fs.readFileSync(f));p.sheets=s.sheets.map(q=>({k:q.k,title:q.title}));p.lembar={...s.lembar,...(p.lembar||{})};}fs.writeFileSync('src/_project.json',JSON.stringify(p))" && node mkkit.mjs || exit 1
