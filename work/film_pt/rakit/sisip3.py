@@ -17,7 +17,11 @@ def _dis():
     global _D
     if _D is None: _D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST); _D.setFinestScale(1); _D.setPatchSize(8); _D.setPatchStride(4); _D.setGradientDescentIterations(16); _D.setVariationalRefinementIterations(3)
     return _D
-def bacaz(p): v=list(OpenEXR.File(p).channels().values())[0].pixels; z=(v[...,0] if v.ndim==3 else v).astype(np.float32); return np.minimum(np.where(np.isfinite(z),z,5000.),5000.)
+def bacaz(p): # EXR 32 bit, atau npz float16 hasil kemas_z.py
+    import os
+    q=p[:-4]+'.npz'
+    if os.path.exists(q): return np.minimum(np.load(q)['z'].astype(np.float32),5000.)
+    v=list(OpenEXR.File(p).channels().values())[0].pixels; z=(v[...,0] if v.ndim==3 else v).astype(np.float32); return np.minimum(np.where(np.isfinite(z),z,5000.),5000.)
 import numba as nb
 @nb.njit(fastmath=True,cache=True)
 def _taruh(z,o,T,fa,ft): # pindahkan tiap titik peta jarak ke kamera tujuan, simpan yang terdekat

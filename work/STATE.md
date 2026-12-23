@@ -464,3 +464,13 @@
 - 23-12 10:55 : FILM v5 SELESAI dan dikirim ke Bam: Film_INScom_1080p.mp4 (129,9 dtk, 1920x1080, 24 fps, 7,5 Mbps, -13,6 LUFS). Induk: cloud /home/claude/film_r/jadi/induk.mp4. Gerbang dirender penuh (jeruji terlalu tipis untuk frame hitungan); udara memakai peta jarak 1920x1080 (sirip tipis).
 - Belum: web/landing/galeri diperbarui (menunggu Bam menonton film), 16 gambar 4K (laptop, hasil/final3/gambar_4k), 4 keputusan lama.
 - 23-12 11:05 : 16 gambar 4K selesai (3840x2160, 128 spp), dikirim sebagai INScom_16_gambar_4K.zip. Gradasi sama dengan film. Pekerja render di laptop sudah dihentikan.
+
+## 23 Des 2026 11:30 - film v6 (4 menit) + web gaya film + foto 360
+Permintaan Bam: kualitas 3D web seperti film; urutan film gudang dulu baru fasilitas; showcase 24 gudang + jalan + jeda api sampai belakang + strip pinggir lahan. Jawaban form: web = gabungan (3D bebas gaya film + titik 360), showcase = drone massing + satu bidikan per gudang, isi 7 gudang, durasi sekitar 4 menit.
+- Jadwal film: `rakit/jadwal.py`, 364 ketukan = 241,2 dtk. Urutan: udara, gerbang, 20_susur (massing menyala tiap 3 ketukan), gA1..gB12 (2 ketukan), 23_jalan, jeda1-4, tepi1-3, isi A1 A2 A3 A8 A11 B3 B1, lalu POV kantor, ruang kantor, kantin, musholla, malam.
+- Adegan baru: `work_film/adegan_g.py` (kamera + cahaya, banyak bidikan dalam satu berkas jalur, `kerja_g.json` = daftar bidikan). Paket geometri `pg` (biasa) dan `pg2` (isi 24 gudang dipaksa tampil: 21, 22, 23).
+- Lapisan informasi: `rakit/lapis.py` (massing, nomor, ukuran, garis ukur, denah kecil) dari peta jarak + jalur kamera, tanpa render tambahan. Bentuk batas lahan = poligon yang sama dengan panel "Pilih gudang" di web.
+- Musik: `audio/suara.py` 91 bar, lagu bawaan disusun ulang + lapisan petikan, pengocok, tepuk buatan sendiri; suara tempat per adegan.
+- cyc.py: env baru `RUMPUT` (rumput kasar), `LAMPUR`/`LAMPUZ` (jangkauan lampu gudang), `PANO=x,y,z,arah` (gambar keliling). antre2.py: tugas `z` (peta jarak di GPU, `final3/zp`), dikemas `rakit/kemas_z.py` jadi float16.
+- Web: langit `pagi` (HDRI film) selama matahari rendah, jam awal 6,95, gradasi film di `post.js` (AgX + kontras + sorotan), lampu gudang lebih terang, mobil film versi ringan (`car_a/b/c.glb`, kredit CC BY di KREDIT.md), kursi kantor tidak lagi saling menembus, `pano.js` + `land/foto360.js` (titik 360 di model dan langsung dari halaman depan).
+- Angka banding web vs film (persentil 1/10/50/90/99): udara 18/38/120/176/220 vs 25/40/117/186/228; lobi 11/38/117/197/223 vs 15/32/117/192/246.

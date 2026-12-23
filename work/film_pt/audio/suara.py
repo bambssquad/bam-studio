@@ -15,27 +15,52 @@ def bar(dst,b,at,n=1,g=1.,ekor=0.): # tempel n bar mulai bar ke-b lagu pada wakt
     e[-k:]*=np.linspace(1,0,k); j=I(max(0,at-x) if a0-x>0 else at-a0); m=min(L_,N-j); dst[j:j+m]+=(s*e[:,None])[:m]
 TB=lambda b:b*BAR # waktu bar film ke-b
 pen=np.zeros((N,2),np.float32); red=np.zeros((N,2),np.float32) # penuh / redam (dalam gedung)
-# 0-4 pembuka (udara, gerbang), 5-10 jatuh pertama (jalan ke kantor)
-bar(pen,0,TB(0),5); bar(pen,5,TB(5),4); bar(pen,7,TB(9),2)
-# 11-18 di dalam: potongan tenang, diredam ; 19-23 naik lagi menuju jatuh kedua
-for i,b in enumerate((1,2,1,2,3,1,2,3)): bar(red,b,TB(11+i))
-bar(pen,0,TB(19),5)
-# 24-31 jatuh kedua penuh ; 32-35 jeda (kantin, musholla) ; 36-43 jatuh ketiga ; 44-48 penutup
-bar(pen,5,TB(24),8); [bar(red,b,TB(32+i),g=1.25) for i,b in enumerate((1,2,1,3))]; bar(pen,5,TB(36),4); bar(pen,7,TB(40),2); bar(pen,9,TB(42),2); [bar(red,b,TB(44+i),g=1.3) for i,b in enumerate((1,2,1,2,3))]
+# susunan 91 bar: 0-4 pembuka, 5-13 massing menyala, 14-25 dua puluh empat gudang, 26-31 jalan (tenang), 32-38 jeda api + pinggir lahan (naik lagi), 39-52 isi gudang, 53-71 jalan masuk kantor, 72-79 ruang kantor, 80-83 kantin + musholla, 84-90 malam
+def urut(dst,at,L,g=1.): [bar(dst,b,TB(at+i),g=g) for i,b in enumerate(L)]
+bar(pen,0,TB(0),5); bar(pen,5,TB(5),8); bar(pen,4,TB(13),1,g=1.1)
+bar(pen,5,TB(14),8); bar(pen,5,TB(22),4)
+urut(red,26,(1,2,3,1,2,3),1.35); bar(pen,9,TB(32),4); bar(pen,9,TB(36),2); bar(pen,4,TB(38),1,g=1.1)
+bar(pen,5,TB(39),8); bar(pen,5,TB(47),4); bar(pen,9,TB(51),2)
+Z0=48 # bagian kantor memakai susunan film pertama, digeser 48 bar
+bar(pen,5,TB(Z0+5),4); bar(pen,7,TB(Z0+9),2); urut(red,Z0+11,(1,2,1,2,3,1,2,3)); bar(pen,0,TB(Z0+19),5)
+bar(pen,5,TB(72),8); urut(red,80,(1,2,1,3),1.25); urut(red,84,(1,2,3,1,2,3,13),1.35)
 red=np.stack([lp(red[:,c],1100,3) for c in (0,1)],1); red*=1.25
-# sapuan: jatuh pertama meredam saat masuk pintu
-t=np.arange(N)/SR; buka=np.interp(t,[TB(10)+BAR*.5,TB(11)],[1,0]); q=np.stack([lp(pen[:,c],650,2) for c in (0,1)],1); mk=(t>TB(10))&(t<TB(11)+.05); k=np.where(mk,buka,1.)[:,None]; pen=pen*k+q*(1-k)*1.1
-buka2=np.interp(t,[TB(19),TB(22.5)],[0,1]); mk=(t>=TB(19)-.02)&(t<TB(22.5)); q=np.stack([lp(pen[:,c],900,2) for c in (0,1)],1); k=np.where(mk,buka2,1.)[:,None]; pen=pen*k+q*(1-k)*1.05
+t=np.arange(N)/SR
+def saring(a,b,c0,c1,fc,g=1.1): # antara bar a-b: campuran suara penuh bergerak dari c0 ke c1 (0 = teredam)
+    global pen
+    i,j=I(TB(a)),I(TB(b)); q=np.stack([lp(pen[max(0,i-SR//4):j,c],fc,2) for c in (0,1)],1)[i-max(0,i-SR//4):]; k=np.linspace(c0,c1,j-i)[:,None]; pen[i:j]=pen[i:j]*k+q*(1-k)*g
+saring(32,36,.0,.75,900); saring(36,38,.75,1.,1400); saring(Z0+10.5,Z0+11,1,0,650); saring(Z0+19,Z0+22.5,0,1,900)
 # pad Bm-G-D-A buatan sendiri mengisi bagian tenang
 f=lambda m:440*2**((m-69)/12); AK=[(47,54,59,62,66),(43,55,59,62,69),(50,57,62,66,69),(45,57,61,64,69)]; pad=np.zeros((N,2))
-for i in range(49):
-    v={**{b:.10 for b in range(0,5)},**{b:.24 for b in range(11,19)},**{b:.17 for b in range(19,23)},**{b:.22 for b in range(32,36)},**{b:.26 for b in range(44,49)}}.get(i,0.)
+for i in range(91):
+    v={**{b:.10 for b in range(0,5)},**{b:.30 for b in range(26,32)},**{b:.18 for b in range(32,38)},**{b:.24 for b in range(59,67)},**{b:.17 for b in range(67,71)},**{b:.12 for b in range(72,80)},**{b:.24 for b in range(80,84)},**{b:.28 for b in range(84,91)}}.get(i,0.)
     if not v: continue
     d=BAR*1.9; n=int(d*SR); tt=np.arange(n)/SR; e=np.minimum(1,tt/1.1)*np.minimum(1,(d-tt)/1.6); s=np.zeros((n,2))
     for j,m in enumerate(AK[(i//2)%4]):
         for c,dt in ((0,-.0016),(1,.0016)): ph=2*np.pi*f(m)*(1+dt)*tt+j; s[:,c]+=(np.sin(ph)+.28*np.sin(2*ph)+.10*np.sin(3*ph))*(1. if j else .9)
     j0=I(TB(i)); n=min(n,N-j0); pad[j0:j0+n]+=s[:n]*e[:n,None]*v*.085
-pad=np.stack([lp(pad[:,c],1800) for c in (0,1)],1); mus=(pen+red)*.92+pad.astype(np.float32); mus=np.stack([hp(mus[:,0],28),hp(mus[:,1],28)],1)
+# petikan (Bm pentatonik), pengocok, tepuk: bikin tiap bagian beda walau lagunya pendek
+PEN=(59,62,64,66,69,71,74,76,78,81); lap=np.zeros((N,2)); ru=np.zeros(N)
+def petik(at,m,g,pan=.5,d=.55,ker=9.,rv=.35,tr=0.):
+    n=int(d*SR); tt=np.arange(n)/SR; f0=f(m); x=(np.sin(2*np.pi*f0*tt)+.45*np.sin(2*np.pi*2*f0*tt)*np.exp(-tt*14)+.22*np.sin(2*np.pi*3.01*f0*tt)*np.exp(-tt*24))*np.exp(-tt*ker)*np.minimum(1,tt/.003)*g; j=I(at); n=min(n,N-j)
+    if n>0: lap[j:j+n,0]+=x[:n]*np.sqrt(1-pan); lap[j:j+n,1]+=x[:n]*np.sqrt(pan); ru[j:j+n]+=x[:n]*rv
+def desis(at,g,d=.05,lo=6500,pan=.5): n=int(d*SR); x=sosfilt(butter(2,lo,'high',fs=SR,output='sos'),rng.standard_normal(n))*np.exp(-np.arange(n)/SR*(4/d))*g; j=I(at); n=min(n,N-j); (n>0) and (lap.__setitem__((slice(j,j+n),0),lap[j:j+n,0]+x[:n]*np.sqrt(1-pan)),lap.__setitem__((slice(j,j+n),1),lap[j:j+n,1]+x[:n]*np.sqrt(pan)))
+def tepuk(at,g):
+    for k,o in enumerate((0,.011,.021)): desis(at+o,g*(.6 if k<2 else 1),.16 if k==2 else .012,1300,.5)
+def pola(b0,b1,isi,kocok=0.,tp=0.,g=.05,rapat=2):
+    for i in range(int(b0*4*rapat),int(b1*4*rapat)):
+        at=i*P/rapat; k=isi[i%len(isi)]
+        if k is not None: petik(at,PEN[k],g*(1.15 if i%rapat==0 else .8),.35+.3*((i*7)%5)/4)
+    if kocok: [desis(i*P/2,kocok*(1.25 if i%2 else .6),.045,7000,.42+.16*(i%2)) for i in range(int(b0*8),int(b1*8))]
+    if tp: [tepuk(i*P,tp) for i in range(int(b0*4),int(b1*4)) if i%2==1]
+for k in range(12): # tiap pasang gudang menyala = satu nada naik
+    at=TB(5)+k*3*P; m=(59,62,64,66,69,71,74,76,78,81,83,86)[k]; petik(at,m,.17,.38,1.6,3.2,.9); petik(at+P/2,m+12,.07,.62,1.2,4.,.9); petik(at,m-12,.10,.5,1.4,3.,.5)
+pola(14,18,(5,None,7,8,None,7,5,None),.030,.0,.045); pola(18,26,(5,8,7,9,8,7,5,3,4,7,5,8,7,5,4,3),.036,.050,.040,4)
+pola(26,31,(0,None,3,None,5,None,3,None,1,None,4,None,3,None,None,None),0,0,.050); pola(32,38,(3,None,5,None,7,None,5,None),.018,0,.035)
+pola(39,47,(5,None,None,7,None,None,8,None),.030,.040,.055); pola(47,53,(5,8,None,7,8,None,9,7),.034,.050,.050)
+pola(72,80,(3,5,7,5,8,7,5,None),.030,.045,.045); pola(80,84,(1,None,3,None,5,None,4,None),0,0,.035); pola(84,90,(0,None,3,None,5,None,7,None,5,None,3,None,1,None,None,None),0,0,.040)
+ir_=rng.standard_normal(int(2.2*SR))*np.exp(-np.arange(int(2.2*SR))/SR*2.8); ir_=lp(ir_,5200); ir_/=np.sqrt((ir_**2).sum()); ek=fftconvolve(ru,ir_)[:N]*.8; lap[:,0]+=ek; lap[:,1]+=np.roll(ek,557)
+pad=np.stack([lp(pad[:,c],1800) for c in (0,1)],1); mus=(pen+red)*.92+pad.astype(np.float32)+lap.astype(np.float32)*1.15; mus=np.stack([hp(mus[:,0],28),hp(mus[:,1],28)],1)
 J={}; exec(open('sfx.py').read())
 def langkah(at,jenis,g=1.):
     n=int(.22*SR); tt=np.arange(n)/SR; ga=.85+.3*rng.random(); pn=.44+.12*rng.random()
@@ -65,13 +90,27 @@ ketik(p0+37.5,p1-p0-38,.075,.62); ketik(p0+40,p1-p0-40.5,.05,.35)
 for nm in ('08_rapat','10_direksi','09_direktur','06_pantri'): a,b=M[nm]; room(a,b-a,.05)
 a,b=M['06_pantri']; tone_bed(a,b-a,98,.05,.2,harm=(1,.4,.2),noi=.1); clank(a+2.1,.05,.6,.5,3.1)
 a,b=M['11_kantin']; room(a,b-a,.08); [clank(a+.7+k*1.3,.045,.3+.2*k,.5,2.9+.25*k) for k in range(3)]; a,b=M['12_musholla']; room(a,b-a,.06); birds(a,b-a,.03,.8)
-a,b=M['04_jalan']; wind(a,b-a,.07); engine(a,b-a,26,.11,.3); birds(a,b-a,.03,.7)
-a,b=M['13_dispatch']; room(a,b-a,.10); roll(a+.6,3.6,.16,.35,.4); beeps(a+1.4,2.4,.035,.68,.6); clank(a+4.1,.10,.4,.6,.8)
+a,b=M['20_susur']; wind(a,b-a,.085,420); birds(a,b-a,.02,.5)
+for k in range(12): whoosh(a+k*3*P+.10,.62,.085,pan=.35 if k%2 else .65)
+GD=[f'g{q}{i}' for i in range(1,13) for q in 'AB']; a=M['gA1'][0]; b=M['gB12'][1]; wind(a,b-a,.05); birds(a,b-a,.02,.6); engine(a,5.,25,.06,.35); engine(a+16,6.,23,.05,.7)
+for k,n in enumerate(GD): at=M[n][0]; whoosh(at,.30,.10,pan=.25 if k%2 else .75); desis(at,.17,.03,3500,.3 if k%2 else .7); impact(at,.10,70,.5)
+a,b=M['23_jalan']; wind(a,b-a,.085); engine(a+.2,b-a-1.5,26,.13,.45); birds(a+2,b-a-2,.045,1.0); beeps(a+7,2.2,.018,.75,.3); clank(a+5.2,.05,.3,.6,.9)
+for k in range(1,5): a,b=M[f'jeda{k}']; wind(a,b-a,.05,520); birds(a,b-a,.055,1.6); desis(a+P*.55,.10,.05,2500,.4); clank(a+P*1.0,.045,.6,.5,2.4)
+for k in range(1,4):
+    a,b=M[f'tepi{k}']; wind(a,b-a,.05,520); birds(a,b-a,.06,1.7); clank(a+P*1.0,.045,.4,.5,2.4)
+    if k==1: n=int((b-a)*SR); x=bp(noise(b-a),500,2600)[:n]*(.6+.4*np.sin(2*np.pi*3.1*np.arange(n)/SR)*np.sin(2*np.pi*.7*np.arange(n)/SR)); add(x*env(n,.2,.3)*.10,a,.35,.35) # air di saluran
+a,b=M['31_a1']; room(a,b-a,.10); roll(a+.5,3.,.13,.3,.4); clank(a+3.7,.08,.62,.7,.7); beeps(a+2.2,1.8,.025,.7,.6)
+a,b=M['32_a2']; room(a,b-a,.08); [clank(a+.6+k*.92,.030,.3+.1*k,.5,3.1+.3*(k%3)) for k in range(5)]; tone_bed(a,b-a,120,.035,.6,harm=(1,.4,.2),noi=.1); ketik(a+.4,b-a-.8,.035,.35)
+a,b=M['33_a3']; room(a,b-a,.10); roll(a+.4,3.8,.15,.6,.4); clank(a+4.2,.09,.4,.7,.75); beeps(a+.8,2.6,.028,.35,.6)
 a,b=M['14_repacking']; room(a,b-a,.10); rattle(a+.9,.5,.10,.35); rattle(a+2.7,.45,.10,.66); rattle(a+4.0,.5,.08,.5)
+a,b=M['34_a11']; room(a,b-a,.09); rattle(a+.7,.6,.08,.4); rattle(a+2.4,.5,.08,.6); tone_bed(a,b-a,86,.04,.5,harm=(1,.5,.25),noi=.12); clank(a+3.9,.05,.35,.6,1.5)
+a,b=M['35_b3']; room(a,b-a,.10); roll(a+.6,3.4,.14,.4,.4); clank(a+4.3,.08,.6,.7,.8)
+a,b=M['13_dispatch']; room(a,b-a,.10); roll(a+.6,3.6,.16,.35,.4); beeps(a+1.4,2.4,.035,.68,.6); clank(a+4.1,.10,.4,.6,.8); engine(a+1.,b-a-1,26,.07,.6)
 a,b=M['15_malam']; wind(a,b-a,.05); crickets(a+.6,b-a,.055); a,b=M['16_udara_malam']; wind(a,b-a+.5,.09); crickets(a,b-a-1,.035)
-impact(TB(5),.42,54,1.7); impact(TB(24),.55,54,1.8); impact(TB(36),.42,56,1.6); impact(M['15_malam'][0],.18,60,1.8); riser(TB(4),BAR,.16); riser(TB(22),2*BAR,.24); riser(TB(35),BAR,.13); whoosh(TB(5),.6,.16); whoosh(TB(24)-.1,.7,.2)
+impact(TB(5),.46,54,1.8); impact(TB(14),.55,54,1.8); impact(TB(39),.50,54,1.7); impact(TB(53),.32,56,1.6); impact(TB(72),.50,54,1.7); impact(M['15_malam'][0],.18,60,1.8)
+riser(TB(4),BAR,.17); riser(TB(12.5),1.5*BAR,.24); riser(TB(31),BAR,.09); riser(TB(37),2*BAR,.22); riser(TB(70),2*BAR,.24); whoosh(TB(5),.6,.16); whoosh(TB(14)-.1,.7,.2); whoosh(TB(39)-.1,.7,.2); whoosh(TB(72)-.1,.7,.18)
 for nm,(a,b) in M.items():
-    if nm not in ('01_udara','00_pov','08_rapat','12_musholla','15_malam'): whoosh(a,.45,.07)
+    if nm[0]!='g' and nm not in ('01_udara','20_susur','00_pov','08_rapat','12_musholla','15_malam'): whoosh(a,.45,.07)
 ir=rng.standard_normal(int(1.6*SR))*np.exp(-np.arange(int(1.6*SR))/SR*3.8); ir=lp(ir,4800); ir/=np.sqrt((ir**2).sum()); rv=fftconvolve(RV,ir)[:N]*.7; L+=rv; R+=np.roll(rv,431)
 sfx=np.stack([hp(L,30),hp(R,30)],1).astype(np.float32); tg=np.full(N,2.6); tg[I(p0+15.8):I(p1-.4)]=4.2; tg=lp(lp(tg,1.5),1.5); sfx*=tg[:,None].astype(np.float32)
 e=np.sqrt(np.convolve((sfx**2).mean(1),np.ones(int(.05*SR))/int(.05*SR),'same')); e=lp(e,4); ref=np.percentile(e[e>1e-5],95); gr=1-.35*np.clip(e/ref,0,1); mus*=lp(gr,3)[:,None].astype(np.float32)
