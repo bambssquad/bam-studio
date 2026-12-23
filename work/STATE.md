@@ -463,3 +463,4 @@
 - Bingkai antara: sisip.py (aliran optik saja) GAGAL di belokan cepat, benda dekat, dan kisi kayu. Diganti sisip3.py: peta jarak tiap bingkai (cyc.py ZSAJA=1, 960x540, CPU cloud 2 dtk/bingkai) + jalur kamera, lalu rapikan sisa. Uji lawan render asli 36,6-39,3 dB (dulu 26-35). Langkah boleh 2 di jalan, 4-6 interior, 8-10 udara/malam.
 - 23-12 10:55 : FILM v5 SELESAI dan dikirim ke Bam: Film_INScom_1080p.mp4 (129,9 dtk, 1920x1080, 24 fps, 7,5 Mbps, -13,6 LUFS). Induk: cloud /home/claude/film_r/jadi/induk.mp4. Gerbang dirender penuh (jeruji terlalu tipis untuk frame hitungan); udara memakai peta jarak 1920x1080 (sirip tipis).
 - Belum: web/landing/galeri diperbarui (menunggu Bam menonton film), 16 gambar 4K (laptop, hasil/final3/gambar_4k), 4 keputusan lama.
+- 23-12 11:05 : 16 gambar 4K selesai (3840x2160, 128 spp), dikirim sebagai INScom_16_gambar_4K.zip. Gradasi sama dengan film. Pekerja render di laptop sudah dihentikan.
