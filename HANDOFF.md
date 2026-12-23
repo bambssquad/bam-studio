@@ -49,3 +49,9 @@ Log keputusan lengkap: `work/STATE.md` (Rev-1 … Rev-79).
 
 ## Rev-79b
 Lihat work/STATE.md bagian Rev-79b: paket render path tracing di laptop MSI, menunggu hasil.
+
+## Film v6 dan web gaya film (23-12-2026)
+- Film 4 menit 1 detik (5789 bingkai, 364 ketukan): udara, gerbang, 24 gudang (massing menyala, lalu satu per satu), jalan 16 m, 4 jeda api, strip pinggir lahan, isi A1 A2 A3 A8 A11 B3 B1, kantor + fasilitas, malam. Jadwal di `work/film_pt/rakit/jadwal.py`, kamera di `work/film_pt/adegan_g.py`.
+- Alur: `adegan_g.py` → paket `pg`/`pg2` → laptop (`MULAI RENDER 2.bat`, antrean `paket2/antre.json`, warna + peta jarak `zp`) → `klip.py` → `lapis.py` (massing, kartu, garis ukur, denah kecil utara di atas) → `film.py` (env `HANYA=a-b` untuk sebagian) → gabung + `audio/film.wav`.
+- Web: langit dan gradasi film, mobil film, tombol "Foto 360" (25 titik, `assets/pano`, sumber `pano.py` + `pano_olah.py`), bagian Foto 360 di halaman depan, tautan langsung `#360=<kode titik>`.
+- Aturan denah: utara di atas, Jalan Raya di kanan (sama dengan ARS-01).

@@ -476,3 +476,8 @@ Permintaan Bam: kualitas 3D web seperti film; urutan film gudang dulu baru fasil
 - Angka banding web vs film (persentil 1/10/50/90/99): udara 18/38/120/176/220 vs 25/40/117/186/228; lobi 11/38/117/197/223 vs 15/32/117/192/246.
 - 23 Des 13:34 (permintaan Bam): denah kecil di video tercermin kiri-kanan. Aturan tetap: semua denah = siteplan ARS-01, utara di atas (z negatif = utara = atas), timur/Jalan Raya di kanan (x besar = kanan), A1/B1 kanan, A12/B12 kiri, ada panah U. Dibetulkan di lapis.py `denah()` dan app/src/pano.js; denah "Pilih gudang" sudah benar sejak awal, hanya ditambah panah U.
 - Lapisan ukuran: angka 10 m di jeda api berdiri (terbaca dari mata manusia), 2,5 m strip dilihat dari luar pagar = garis biru di atas pagar + angka di rumput. Isi gudang diangkat terangnya menurut jarak supaya ujung gudang terbaca.
+- 23 Des 15:36 RILIS: film v6 4:01 (1080p 204 MB dikirim, web 720p 29 MB), 25 foto 360, web gaya film. Vercel dpl_3XFyxdJSRiM79Tcbkzep3ga8daLa (commit deploy 73da7f7), artifact versi 1798014931-987e. Hash app.js live = lokal f721b54862ad.
+- Bidikan A12 (kamera menembus pohon) dan A8 (nomor tertutup tiang PJU) dirender ulang dari sisi timur. `adegan_g.muka()` sudah memakai sisi timur untuk keduanya.
+- Lampu motor dan mobil parkir dimatikan pada malam hari di web; malam sedikit lebih terang.
+- build.sh sekarang berhenti bila esbuild gagal (sebelumnya diam-diam memakai hasil lama).
+- Belum: P2 dan V1 di model 3D, DWG set Rev.1 terbaru, 4 keputusan pemilik (WF250/WF400, KDB/KDH, asumsi, posisi 8 hidran).

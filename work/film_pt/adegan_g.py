@@ -32,11 +32,12 @@ def ujung(O,n,n2,f): # pastikan bingkai sampai n2+3 tersedia
 cx=lambda k:(UN[k]['x0']+UN[k]['x1'])/2
 A12=['A%d'%i for i in range(1,13)]; B12=['B%d'%i for i in range(1,13)]
 def muka(k,i,n): # bidikan satu gudang ; i menentukan gaya
+    gaya=0 if k in ('A8','A12') else i%4 # A8 tertutup tiang PJU, A12 menembus pohon -> dari sisi timur
     x=cx(k); a=k[0]=='A'; s=1 if a else -1; z=16. if a else 0.; W=lambda q:(x+q[0],q[1],z-s*q[2]) # q = (geser x, tinggi, jarak di depan muka)
     G=[((( 13.5,2.3,12.6),(-1.5,4.7,0)),((11.2,2.5,11.8),(-1.8,4.8,0)),50),
        (((  .8,1.5,14.6),(0,4.6,0)),((.3,1.7,12.6),(0,4.9,0)),60),
        ((( 17.,15.5,20.),(0,3.0,-26)),((13.5,17.,17.),(0,3.0,-28)),48),
-       (((-13.2,2.0,12.8),(1.2,4.6,0)),((-10.8,2.3,12.0),(1.6,4.8,0)),50)][i%4]
+       (((-13.2,2.0,12.8),(1.2,4.6,0)),((-10.8,2.3,12.0),(1.6,4.8,0)),50)][gaya]
     return lurus((W(G[0][0]),W(G[0][1])),(W(G[1][0]),W(G[1][1])),n,G[2],ph=i*1.7),n
 def bangun():
     R={}

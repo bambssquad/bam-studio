@@ -1,0 +1,327 @@
+[
+ {
+  "k": "gerbang",
+  "n": "Gerbang utama",
+  "g": "Luar",
+  "p": [
+   153.5,
+   1.75,
+   8.6
+  ],
+  "r": 90,
+  "a": 90,
+  "b": -2
+ },
+ {
+  "k": "halaman",
+  "n": "Halaman depan kantor",
+  "g": "Luar",
+  "p": [
+   136.5,
+   1.75,
+   -15.0
+  ],
+  "r": 55,
+  "a": 55,
+  "b": -2
+ },
+ {
+  "k": "jalan_depan",
+  "n": "Jalan 16 m, sisi depan",
+  "g": "Luar",
+  "p": [
+   112.5,
+   1.75,
+   8.2
+  ],
+  "r": 90,
+  "a": 90,
+  "b": -2
+ },
+ {
+  "k": "jalan_tengah",
+  "n": "Jalan 16 m, tengah tapak",
+  "g": "Luar",
+  "p": [
+   -32.0,
+   1.75,
+   8.0
+  ],
+  "r": 90,
+  "a": 90,
+  "b": -2
+ },
+ {
+  "k": "jalan_belakang",
+  "n": "Jalan 16 m, ujung belakang",
+  "g": "Luar",
+  "p": [
+   -176.0,
+   1.75,
+   8.0
+  ],
+  "r": 270,
+  "a": 270,
+  "b": -2
+ },
+ {
+  "k": "jeda_a",
+  "n": "Jeda api blok A, 10 m",
+  "g": "Luar",
+  "p": [
+   7.24,
+   1.75,
+   30.0
+  ],
+  "r": 180,
+  "a": 180,
+  "b": -4
+ },
+ {
+  "k": "jeda_b",
+  "n": "Jeda api blok B, 10 m",
+  "g": "Luar",
+  "p": [
+   -94.76,
+   1.75,
+   -16.0
+  ],
+  "r": 0,
+  "a": 0,
+  "b": -4
+ },
+ {
+  "k": "tepi",
+  "n": "Strip pinggir lahan 2,5 m",
+  "g": "Luar",
+  "p": [
+   72.0,
+   1.75,
+   82.75
+  ],
+  "r": 90,
+  "a": 90,
+  "b": -2
+ },
+ {
+  "k": "udara",
+  "n": "Dari udara, 60 m",
+  "g": "Luar",
+  "p": [
+   118.0,
+   60.0,
+   -30.0
+  ],
+  "r": 70,
+  "a": 97,
+  "b": -24
+ },
+ {
+  "k": "a1",
+  "n": "A1, receiving dan inspeksi",
+  "g": "Gudang",
+  "p": [
+   92.0,
+   1.75,
+   27.0
+  ],
+  "r": 180,
+  "a": 180,
+  "b": -2
+ },
+ {
+  "k": "a2",
+  "n": "A2, QC lab dan uji fungsi",
+  "g": "Gudang",
+  "p": [
+   69.0,
+   1.75,
+   27.0
+  ],
+  "r": 180,
+  "a": 180,
+  "b": -2
+ },
+ {
+  "k": "a3",
+  "n": "A3, bahan impor",
+  "g": "Gudang",
+  "p": [
+   46.0,
+   1.75,
+   29.0
+  ],
+  "r": 180,
+  "a": 180,
+  "b": -2
+ },
+ {
+  "k": "a8",
+  "n": "A8, lini repacking",
+  "g": "Gudang",
+  "p": [
+   -88.6,
+   1.75,
+   28.0
+  ],
+  "r": 180,
+  "a": 180,
+  "b": -2
+ },
+ {
+  "k": "a11",
+  "n": "A11, kemasan dan label",
+  "g": "Gudang",
+  "p": [
+   -157.6,
+   1.75,
+   27.0
+  ],
+  "r": 180,
+  "a": 180,
+  "b": -2
+ },
+ {
+  "k": "b1",
+  "n": "B1, dispatch dan staging",
+  "g": "Gudang",
+  "p": [
+   92.6,
+   1.75,
+   -12.0
+  ],
+  "r": 0,
+  "a": 0,
+  "b": -2
+ },
+ {
+  "k": "b3",
+  "n": "B3, barang jadi",
+  "g": "Gudang",
+  "p": [
+   46.4,
+   1.75,
+   -13.0
+  ],
+  "r": 0,
+  "a": 0,
+  "b": -2
+ },
+ {
+  "k": "lobi",
+  "n": "Lobi kantor",
+  "g": "Kantor",
+  "p": [
+   123.6,
+   1.7,
+   -30.4
+  ],
+  "r": 12,
+  "a": 12,
+  "b": -2
+ },
+ {
+  "k": "terbuka",
+  "n": "Ruang kerja terbuka, lantai 2",
+  "g": "Kantor",
+  "p": [
+   119.4,
+   5.5,
+   -40.5
+  ],
+  "r": 320,
+  "a": 320,
+  "b": -2
+ },
+ {
+  "k": "rapat",
+  "n": "Ruang rapat besar, lantai 2",
+  "g": "Kantor",
+  "p": [
+   110.5,
+   5.45,
+   -28.0
+  ],
+  "r": 330,
+  "a": 330,
+  "b": -2
+ },
+ {
+  "k": "direktur",
+  "n": "Ruang direktur, lantai 3",
+  "g": "Kantor",
+  "p": [
+   110.8,
+   9.1,
+   -28.6
+  ],
+  "r": 330,
+  "a": 330,
+  "b": -2
+ },
+ {
+  "k": "direksi",
+  "n": "Ruang rapat direksi, lantai 3",
+  "g": "Kantor",
+  "p": [
+   124.6,
+   9.1,
+   -50.6
+  ],
+  "r": 50,
+  "a": 50,
+  "b": -2
+ },
+ {
+  "k": "pantri",
+  "n": "Pantri",
+  "g": "Kantor",
+  "p": [
+   124.2,
+   1.7,
+   -49.8
+  ],
+  "r": 50,
+  "a": 50,
+  "b": -2
+ },
+ {
+  "k": "kantin",
+  "n": "Kantin",
+  "g": "Fasilitas",
+  "p": [
+   109.2,
+   1.65,
+   80.9
+  ],
+  "r": 294,
+  "a": 294,
+  "b": -2
+ },
+ {
+  "k": "musholla",
+  "n": "Musholla",
+  "g": "Fasilitas",
+  "p": [
+   127.6,
+   1.6,
+   79.4
+  ],
+  "r": 45,
+  "a": 75,
+  "b": -3
+ },
+ {
+  "k": "malam",
+  "n": "Halaman depan kantor, malam",
+  "g": "Luar",
+  "p": [
+   137.5,
+   1.75,
+   -14.5
+  ],
+  "r": 55,
+  "a": 55,
+  "b": -2
+ }
+]

@@ -26,7 +26,9 @@ for n,(a,b) in O.items():
     while pos<o: c.grab(); pos+=1
     pos+=b-a
     for q in range(a,b):
-        ok,x=c.read(); assert ok,(n,q); hi=x
+        ok,x=c.read()
+        if not ok and q>=b-1: x=hi.copy(); ok=True # selisih pembulatan satu bingkai di akhir potongan
+        assert ok,(n,q); hi=x.copy() if q>=b-3 else None
         for t0,t1,(m,bb,y0,x0) in T:
             if t0<=q<t1:
                 k=S((q-t0)/14)*S((t1-q)/14); h,w=m.shape[:2]; r=x[y0:y0+h,x0:x0+w].astype(np.float32); r=r*(1-bb*k*.85); r=r*(1-m*k)+250*m*k; x[y0:y0+h,x0:x0+w]=np.clip(r+.5,0,255).astype(np.uint8)

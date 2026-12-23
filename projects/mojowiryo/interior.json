@@ -1,5 +1,5 @@
 {
- "judul": "Interior kantor",
+ "judul": "Interior kantor dan fasilitas",
  "teks": "Lobi dua lantai, kantor terbuka, ruang rapat, sampai ruang direktur bisa dimasuki di model 3D, begitu juga kantin, musholla, mess, pos jaga, dan ruang utilitas. Tata ruang interior masih konsep.",
  "gambar": [
   [
@@ -17,6 +17,26 @@
   [
    "in4.webp",
    "Ruang rapat besar menghadap lobi"
+  ],
+  [
+   "in5.webp",
+   "Ruang direktur, lantai 3"
+  ],
+  [
+   "in6.webp",
+   "Ruang rapat direksi, lantai 3"
+  ],
+  [
+   "in7.webp",
+   "Pantri dan ruang makan"
+  ],
+  [
+   "in8.webp",
+   "Kantin"
+  ],
+  [
+   "in9.webp",
+   "Musholla"
   ]
  ]
 }

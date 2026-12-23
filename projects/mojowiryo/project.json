@@ -23878,6 +23878,9 @@
   "dn": 3
  },
  "kompleks": {
+  "jam": 6.95,
+  "pano": true,
+  "mobilFilm": true,
   "fokus": "A1",
   "firewall": true,
   "parapet": 1.0,
