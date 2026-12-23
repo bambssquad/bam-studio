@@ -140,5 +140,28 @@
   "license": "CC0",
   "note": "overcast; sunAz/sunEl = brightest cloud break, no real sun",
   "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "pagi": {
+  "range": 4.0,
+  "sunAz": 0.60767,
+  "sunEl": 7.64648,
+  "avg": [
+   0.32303,
+   0.36564,
+   0.43775
+  ],
+  "horizon": [
+   0.31641,
+   0.26758,
+   0.21484
+  ],
+  "zenith": [
+   0.08601,
+   0.13368,
+   0.22379
+  ],
+  "src": "Poly Haven kloppenheim_06_puresky (HDR), nada warna disamakan dengan film",
+  "license": "CC0",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1))"
  }
 }

@@ -99,7 +99,10 @@ def bahan_(u,m):
                 n5=N.new('ShaderNodeTexNoise'); n5.inputs['Scale'].default_value=.35; n5.inputs['Detail'].default_value=6; L.new(po,n5.inputs[0]); pm=mix(rng_(n5.outputs[0],.42,.6,0.,1.),(.17,.135,.085),(.085,.13,.035)); x4_=mix(br.outputs[1],h4.outputs[0],pm); x4=type('S',(),{'outputs':[None,None,x4_]})()
                 kr=nd('Math',operation='MULTIPLY',i0=air,i1=nd('Math',operation='SUBTRACT',i0=1.,i1=br.outputs[1]).outputs[0]).outputs[0]; AIRP=nd('Math',operation='MULTIPLY',i0=kr,i1=rng_(n4.outputs[0],.36,.56,1.,.55)).outputs[0]
                 sx=N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'],sx.inputs[0]); dl=lambda so,lo,hi: (lambda a_,b_,m_: (a_.__setattr__('operation','GREATER_THAN'),b_.__setattr__('operation','LESS_THAN'),m_.__setattr__('operation','MULTIPLY'),L.new(so,a_.inputs[0]),a_.inputs[1].__setattr__('default_value',lo),L.new(so,b_.inputs[0]),b_.inputs[1].__setattr__('default_value',hi),L.new(a_.outputs[0],m_.inputs[0]),L.new(b_.outputs[0],m_.inputs[1]),m_.outputs[0])[-1])(N.new('ShaderNodeMath'),N.new('ShaderNodeMath'),N.new('ShaderNodeMath'))
-                mm4=N.new('ShaderNodeMath'); mm4.operation='MULTIPLY'; L.new(dl(sx.outputs[0],-202,176),mm4.inputs[0]); L.new(dl(sx.outputs[1],-87,60),mm4.inputs[1]); y4=N.new('ShaderNodeMix'); y4.data_type='RGBA'; L.new(mm4.outputs[0],y4.inputs[0]); L.new(x4.outputs[2],y4.inputs[6]); L.new(hs.outputs[0],y4.inputs[7]); L.new(y4.outputs[2],P.inputs['Base Color']); SAWAH=(AIRP,mm4.outputs[0])
+                mm4=N.new('ShaderNodeMath'); mm4.operation='MULTIPLY'; L.new(dl(sx.outputs[0],-202,176),mm4.inputs[0]); L.new(dl(sx.outputs[1],-87,60),mm4.inputs[1]); y4=N.new('ShaderNodeMix'); y4.data_type='RGBA'; L.new(mm4.outputs[0],y4.inputs[0]); L.new(x4.outputs[2],y4.inputs[6]); L.new(hs.outputs[0],y4.inputs[7]); L.new(y4.outputs[2],P.inputs['Base Color']); SAWAH=(AIRP,mm4.outputs[0]); RB=None
+                if os.environ.get('RUMPUT'): # rumput dekat kamera: helai kasar, petak kering, tidak rata
+                    n6=nd('TexNoise'); n6.inputs['Scale'].default_value=6.5; n6.inputs['Detail'].default_value=9; n6.inputs['Roughness'].default_value=.78; L.new(po,n6.inputs[0]); n7=nd('TexNoise'); n7.inputs['Scale'].default_value=.75; n7.inputs['Detail'].default_value=6; n7.inputs['Roughness'].default_value=.62; L.new(po,n7.inputs[0])
+                    kg=mix(rng_(n7.outputs[0],.50,.68,0.,.62),y4.outputs[2],(.175,.150,.070)); v6=nd('Math',operation='MULTIPLY',i0=rng_(n6.outputs[0],.34,.66,.34,1.62),i1=rng_(n7.outputs[0],.32,.68,1.22,.74)).outputs[0]; h6=N.new('ShaderNodeHueSaturation'); h6.inputs['Saturation'].default_value=.86; L.new(kg,h6.inputs['Color']); L.new(v6,h6.inputs['Value']); L.new(h6.outputs[0],P.inputs['Base Color']); RB=N.new('ShaderNodeBump'); RB.inputs['Strength'].default_value=.85; RB.inputs['Distance'].default_value=.07; L.new(n6.outputs[0],RB.inputs['Height'])
             if name in ('zincW','zinc','roofCtx'): # seng: garis debu searah kemiringan
                 ms=N.new('ShaderNodeMapping'); ms.inputs['Scale'].default_value=(.9,.05,.3); L.new(geo.outputs['Position'],ms.inputs[0]); L.new(ms.outputs[0],nz.inputs[0]); nz.inputs['Scale'].default_value=1; nz.inputs['Detail'].default_value=7; rg.inputs[1].default_value=.3; rg.inputs[2].default_value=.7; rg.inputs[3].default_value=.70; rg.inputs[4].default_value=1.08
             op=slot(s,'orm')
@@ -117,6 +120,7 @@ def bahan_(u,m):
             if np_: nt=N.new('ShaderNodeTexImage'); nt.image=img(np_); L.new(mp.outputs[0],nt.inputs[0]); nm=N.new('ShaderNodeNormalMap'); nm.inputs[0].default_value=.8; L.new(nt.outputs[0],nm.inputs[1]); tepi(N,L,P,nm.outputs[0])
             if np_ and gen is not None: k3=N.new('ShaderNodeMapRange'); k3.inputs[3].default_value=.8; k3.inputs[4].default_value=.04; L.new(gen,k3.inputs[0]); L.new(k3.outputs[0],nm.inputs[0])
             if np_ and name=='grass': k3=N.new('ShaderNodeMapRange'); k3.inputs[3].default_value=.8; k3.inputs[4].default_value=.02; L.new(kr2,k3.inputs[0]); L.new(k3.outputs[0],nm.inputs[0])
+            if name=='grass' and RB is not None: (np_ and L.new(nm.outputs[0],RB.inputs['Normal'])); k9=N.new('ShaderNodeMapRange'); k9.inputs[3].default_value=.85; k9.inputs[4].default_value=.02; L.new(kr2,k9.inputs[0]); L.new(k9.outputs[0],RB.inputs['Strength']); L.new(RB.outputs[0],P.inputs['Normal'])
             if not np_ and name not in ('catP','catA','catB','catH','gipsum'): tepi(N,L,P)
         else: P.inputs['Base Color'].default_value=(*m['tint'],1); tepi(N,L,P)
         return M
@@ -171,7 +175,7 @@ def mesh(g,mu):
     me.materials.append(MA[mu]); me.update(calc_edges=True)
     if q['nr']>=0: nr=arr(q['nr'],nv*3,np.int16).reshape(-1,3).astype(np.float32)/32767; (me.attributes.new('custom_normal','FLOAT_VECTOR','POINT').data.foreach_set('vector',nr.ravel()) if bpy.app.version>=(4,5,0) else NRM.append((me,nr)))
     ME[k]=me; return me
-ko=J['cam']['m'][12:15]; UNIT=next((u for u in J.get('unit') or [] if u[0]<ko[0]<u[1] and u[2]<ko[2]<u[3]),None) # kamera di dalam gudang: buang tajuk pohon yang menembus dinding
+ko=[float(v_) for v_ in os.environ['PANO'].split(',')[:3]] if os.environ.get('PANO') else J['cam']['m'][12:15]; UNIT=next((u for u in J.get('unit') or [] if u[0]<ko[0]<u[1] and u[2]<ko[2]<u[3]),None) # kamera di dalam gudang: buang tajuk pohon yang menembus dinding
 PUS=os.environ.get('PUSTAKA',''); LIB={}; MOB=set(); CATM=[(.62,.63,.64),(.80,.80,.79),(.03,.03,.034),(.16,.17,.18),(.80,.80,.79),(.25,.025,.03),(.03,.07,.2),(.33,.34,.35)]
 if PUS and os.path.exists(PUS):
     with bpy.data.libraries.load(PUS,link=False) as (a_,b_): b_.objects=[x for x in a_.objects if x.startswith(('mobil_','pohon_'))]
@@ -264,13 +268,14 @@ if os.environ.get('DAUN'): # daun gugur: x0,x1,y0,y1,jumlah (koordinat Blender) 
         for _ in range(int(j_)):
             c_=rn.choice(pus); X_,Y_=(c_[0]+rn.gauss(0,.9),c_[1]+rn.gauss(0,.9)) if rn.random()<.65 else (rn.uniform(x0,x1),rn.uniform(y0,y1)); ob=bpy.data.objects.new('daun',rn.choice(DM)); ob.matrix_world=Matrix.Translation((X_,Y_,float(os.environ.get('DAUNZ','.02'))))@Matrix.Rotation(rn.uniform(0,6.28),4,'Z')@Matrix.Rotation(rn.gauss(0,.18),4,'X')@Matrix.Scale(rn.uniform(.045,.10),4); col.objects.link(ob)
 # lampu gudang (highbay), lampu sorot, dan tiang jalan: dari posisi mesh lampu, hanya yang dekat kamera
-kp=Vector(J['cam']['m'][12:15]); LG=float(os.environ.get('GUDANG','1')); nl=0
+PANO=[float(v_) for v_ in os.environ['PANO'].split(',')] if os.environ.get('PANO') else None # x,y,z (koordinat web), arah derajat: gambar keliling 360
+kp=Vector(PANO[:3] if PANO else J['cam']['m'][12:15]); LG=float(os.environ.get('GUDANG','1')); nl=0
 for o in J['obj']:
     if J['mat'][o['m']]['name']!='lamp_em': continue
     q=J['geo'][o['g']]; pc=arr(q['p'],q['n']*3,np.float32).reshape(-1,3); pc=(pc.min(0)+pc.max(0))/2
     for r in arr(o['o'],o['k']*19,np.float32).reshape(-1,19):
         w=Matrix(r[:16].reshape(4,4).T.tolist())@Vector(pc.tolist())
-        if (w-kp).length>110: continue
+        if (w-kp).length>float(os.environ.get('LAMPUR','110')) or (os.environ.get('LAMPUZ') and abs(w.z-8)>float(os.environ['LAMPUZ'])): continue # LAMPUR: jangkauan lampu, LAMPUZ: hanya lampu dekat jalan tengah
         dalam=any(u[0]+.6<w.x<u[1]-.6 and u[2]+.6<w.z<u[3]-.6 for u in J.get('unit') or [])
         if not dalam and J['night']<.3: continue
         ld=bpy.data.lights.new('hb','SPOT'); ld.spot_size=math.radians(float(os.environ.get('SUDUTG','150')) if dalam else 150); ld.spot_blend=.8; ld.shadow_soft_size=.22; ld.energy=(900 if dalam else 260)*LG; ld.color=(1,.975,.93) if dalam else (1,.86,.66); ob=bpy.data.objects.new('hb',ld); ob.location=C@(w-Vector((0,.12,0))); ob.visible_camera=False; col.objects.link(ob); nl+=1
@@ -282,6 +287,7 @@ for t_ in filter(None,os.environ.get('BERKAS','').split(';')): # x,y,z,arah(dera
     ar_,tu_=math.radians(ar_),math.radians(tu_); dv=Vector((math.cos(ar_)*math.cos(tu_),math.sin(ar_)*math.cos(tu_),-math.sin(tu_))); ob=bpy.data.objects.new('berkas',ld); ob.location=(x_,y_,z_); ob.rotation_euler=(-dv).to_track_quat('Z','Y').to_euler(); ob.visible_camera=False; ob.visible_glossy=False; col.objects.link(ob)
 print('lampu gudang',nl,flush=True)
 cm=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cm); co.matrix_world=C@Matrix(np.array(J['cam']['m'],dtype=float).reshape(4,4).T.tolist()); cm.sensor_fit='VERTICAL'; cm.angle=math.radians(J['cam']['fov']); cm.clip_start=.05; cm.clip_end=6000; col.objects.link(co); sc.camera=co
+if PANO: cm.type='PANO'; pc_=cm.cycles if hasattr(cm,'cycles') else cm; pc_.panorama_type='EQUIRECTANGULAR'; pc_.latitude_min=-math.pi/2; pc_.latitude_max=math.pi/2; pc_.longitude_min=-math.pi; pc_.longitude_max=math.pi; co.matrix_world=Matrix.Translation(C@Vector(PANO[:3]))@Matrix.Rotation(math.radians(PANO[3] if len(PANO)>3 else 0),4,'Z')@Matrix.Rotation(math.pi/2,4,'X')
 FS=float(os.environ.get('FSTOP','0')); FK=J['cam'].get('fokus')
 if FS and FK: cm.dof.use_dof=True; cm.dof.aperture_fstop=FS; cm.dof.focus_distance=FK
 r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=H; r.film_transparent=False; cy=sc.cycles; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.02; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=8; cy.diffuse_bounces=5; cy.glossy_bounces=4; cy.transmission_bounces=8; cy.transparent_max_bounces=24; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=6; cy.use_light_tree=True
@@ -314,7 +320,7 @@ if os.environ.get('ZSAJA'): # hanya peta jarak (untuk sisip3.py): satu sampel, t
         if tb_ and not kc_: continue
         e_=N_.new('ShaderNodeBsdfTransparent' if kc_ else 'ShaderNodeBsdfDiffuse'); M_.node_tree.links.new(e_.outputs[0],ot.inputs[0])
         for l_ in list(ot.inputs[1].links)+list(ot.inputs[2].links): M_.node_tree.links.remove(l_)
-    sc.use_nodes=True; T_=sc.node_tree; T_.nodes.clear(); rl=T_.nodes.new('CompositorNodeRLayers'); fo=T_.nodes.new('CompositorNodeOutputFile'); fo.base_path=out; fo.format.file_format='OPEN_EXR'; fo.format.color_mode='BW' if 0 else 'RGB'; fo.format.color_depth='32'; fo.format.exr_codec='ZIP'; fo.file_slots[0].path='z_'; T_.links.new(rl.outputs['Depth'],fo.inputs[0]); cp_=T_.nodes.new('CompositorNodeComposite'); T_.links.new(rl.outputs[0],cp_.inputs[0])
+    sc.use_nodes=True; T_=sc.node_tree; T_.nodes.clear(); rl=T_.nodes.new('CompositorNodeRLayers'); fo=T_.nodes.new('CompositorNodeOutputFile'); fo.base_path=out; fo.format.file_format='OPEN_EXR'; fo.format.color_mode='RGB'; fo.format.color_depth='32'; fo.format.exr_codec='ZIP'; fo.file_slots[0].path='z_'; T_.links.new(rl.outputs['Depth'],fo.inputs[0]); cp_=T_.nodes.new('CompositorNodeComposite'); T_.links.new(rl.outputs[0],cp_.inputs[0])
 if '--jalur' in opt:
     JL=json.load(open(opt['--jalur'])); f0,f1=(int(x) for x in opt.get('--bingkai',f'0-{len(JL)-1}').split('-')); os.makedirs(out,exist_ok=True)
     MB=float(os.environ.get('KABUR','0')); EV0=vs.exposure

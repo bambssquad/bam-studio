@@ -17,7 +17,7 @@ export function parkir(A, ctx) {
   const full = (ctx.tier === 'low') ? 22 : 40;
   for (const [n, list, prox] of [['motorbike', P.motor || [], ['i_motoB', 'i_motoD']], ['car', P.mobil || [], ['i_carB', 'i_carD']]]) {
     const cell = new Map(); for (const it of list) { const k = Math.floor(it[0] / 18) + ',' + Math.floor(it[2] / 18); (cell.get(k) || cell.set(k, []).get(k)).push(it); }
-    for (const L of cell.values()) { const hi = new THREE.Group(), lo = new THREE.Group(); A.out.add(hi, lo); A.many(n, L, hi); hi.visible = false;
+    for (const L of cell.values()) { const hi = new THREE.Group(), lo = new THREE.Group(); A.out.add(hi, lo); const VR = n === 'car' && A.lib.car_a ? ['car_a', 'car_b', 'car_c'] : null; if (VR) VR.forEach((v, vi) => A.many(v, L.filter((_, i) => (i * 7 + Math.floor(Math.abs(L[0][0]))) % 3 === vi), hi)); else A.many(n, L, hi); hi.visible = false;
       const T = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
       prox.forEach((p, pi) => { const src = A.lib[p].children[0]; const im = new THREE.InstancedMesh(src.geometry, src.material, L.length); L.forEach(([x, y, z, r = 0, s = 1, col = 0x888888], i) => { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, r), new THREE.Vector3(s, s, s)); im.setMatrixAt(i, T); if (pi === 0) im.setColorAt(i, c.setHex(col)); }); im.receiveShadow = true; im.castShadow = ctx.tier === 'high'; im.computeBoundingSphere(); lo.add(im); });
       const b = new THREE.Box3(); for (const [x, , z] of L) b.expandByPoint(new THREE.Vector3(x, .8, z)); PK.push({ hi, lo, b, full }); } }
