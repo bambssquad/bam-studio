@@ -302,6 +302,19 @@ if simpan: bpy.ops.wm.save_as_mainfile(filepath=simpan)
 def aman(p): # paksa ke disk: listrik putus tidak merusak bingkai
     try: h_=os.open(p,os.O_RDWR|getattr(os,'O_BINARY',0)); os.fsync(h_); os.close(h_)
     except OSError: pass
+if os.environ.get('ZSAJA'): # hanya peta jarak (untuk sisip3.py): satu sampel, tanpa cahaya
+    vl=sc.view_layers[0]; vl.use_pass_z=True; vl.pass_alpha_threshold=.5; cy.samples=1; cy.use_denoising=False; cy.use_adaptive_sampling=False; cy.max_bounces=0; cy.diffuse_bounces=0; cy.glossy_bounces=0; cy.transmission_bounces=0; cy.filter_width=.01; cm.dof.use_dof=False; FS=0; os.environ['KABUR']='0'
+    for o_ in list(bpy.data.objects):
+        if o_.type=='LIGHT': bpy.data.objects.remove(o_)
+    for M_ in bpy.data.materials: # bahan padat jadi polos supaya cepat; kaca dan daun (tembus) tetap
+        if not M_.use_nodes: continue
+        N_=M_.node_tree.nodes; ot=next((n_ for n_ in N_ if n_.type=='OUTPUT_MATERIAL'),None)
+        if ot is None: continue
+        tb_=any(n_.type=='BSDF_TRANSPARENT' for n_ in N_); kc_=tb_ and any(n_.type=='BSDF_GLOSSY' for n_ in N_) # kaca: tembus penuh, jarak yang dicatat adalah benda di baliknya
+        if tb_ and not kc_: continue
+        e_=N_.new('ShaderNodeBsdfTransparent' if kc_ else 'ShaderNodeBsdfDiffuse'); M_.node_tree.links.new(e_.outputs[0],ot.inputs[0])
+        for l_ in list(ot.inputs[1].links)+list(ot.inputs[2].links): M_.node_tree.links.remove(l_)
+    sc.use_nodes=True; T_=sc.node_tree; T_.nodes.clear(); rl=T_.nodes.new('CompositorNodeRLayers'); fo=T_.nodes.new('CompositorNodeOutputFile'); fo.base_path=out; fo.format.file_format='OPEN_EXR'; fo.format.color_mode='BW' if 0 else 'RGB'; fo.format.color_depth='32'; fo.format.exr_codec='ZIP'; fo.file_slots[0].path='z_'; T_.links.new(rl.outputs['Depth'],fo.inputs[0]); cp_=T_.nodes.new('CompositorNodeComposite'); T_.links.new(rl.outputs[0],cp_.inputs[0])
 if '--jalur' in opt:
     JL=json.load(open(opt['--jalur'])); f0,f1=(int(x) for x in opt.get('--bingkai',f'0-{len(JL)-1}').split('-')); os.makedirs(out,exist_ok=True)
     MB=float(os.environ.get('KABUR','0')); EV0=vs.exposure
@@ -317,12 +330,14 @@ if '--jalur' in opt:
     for f in range(f0,f1+1):
         if (f-f0)%LGK and f!=f1: continue
         p=f'{out}/{f:05d}.png'
+        ZS=os.environ.get('ZSAJA'); p=f'{out}/z_{f:04d}.exr' if ZS else p
         if os.path.exists(p) and os.path.getsize(p)>2000: continue
         if opt.get('--henti') and os.path.exists(opt['--henti']): print('DIHENTIKAN',flush=True); break
         while os.environ.get('JEDA') and os.path.exists(os.environ['JEDA']): time.sleep(2)
         t=time.time(); q=JL[f]; cm.angle=math.radians(q['fov']); cy.seed=f
         if MB>0: sc.frame_set(f)
         else: co.matrix_world=C@Matrix(np.array(q['m'],dtype=float).reshape(4,4).T.tolist())
+        if ZS: sc.frame_set(f); co.matrix_world=C@Matrix(np.array(q['m'],dtype=float).reshape(4,4).T.tolist()); bpy.ops.render.render(); print('BINGKAI %d %.1fs'%(f,time.time()-t),flush=True); continue
         if FS and q.get('fokus'): cm.dof.use_dof=True; cm.dof.aperture_fstop=FS; cm.dof.focus_distance=q['fokus']
         if q.get('ev') is not None: vs.exposure=EV0+q['ev']
         r.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); aman(p+'.tmp.png'); os.replace(p+'.tmp.png',p); print('BINGKAI %d %.1fs'%(f,time.time()-t),flush=True)
