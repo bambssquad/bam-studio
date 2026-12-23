@@ -14,8 +14,11 @@ T=[(20,150,teks([(118,820,'Pabrik INScom',f('ar_m.ttf',92),-1),(122,934,'Mojowir
 a,b=O['20_susur']; T.append((a+4,a+104,teks([(116,84,'24 gudang',f('ar_m.ttf',72),-.6),(120,172,'Dua blok, 38.364 m², satu jalan 16 m',f('ar_r.ttf',32),.3)])))
 a,b=O['16_udara_malam']; T.append((a+40,b-8,teks([(118,838,'Pabrik INScom Mojowiryo',f('ar_m.ttf',64),-.5),(121,922,'PT Selaras Adhi Perkasa',f('ar_r.ttf',32),.6)])))
 for n,s in LB.items(): a,b=O[n]; T.append((a+(10 if b-a>70 else 5),min(b-(8 if b-a>70 else 4),a+92),teks([(118,952,s,f('ar_r.ttf',32),.3)])))
+if os.environ.get('HANYA'): # cuplikan: dari potongan a sampai b
+    a_,b_=os.environ['HANYA'].split('-'); L_=list(O); O={n:O[n] for n in L_[L_.index(a_):L_.index(b_)+1]}
+MU=min(a for a,b in O.values())/24; SL=max(b for a,b in O.values())/24-MU
 S=lambda u:(lambda v:v*v*(3-2*v))(min(1,max(0,u)))
-ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','24','-i','-','-i',WAV,'-c:v','libx264','-preset',os.environ.get('PRE','medium'),'-crf',CRF,'-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
+ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','24','-i','-','-ss','%.4f'%MU,'-t','%.4f'%SL,'-i',WAV,'-c:v','libx264','-preset',os.environ.get('PRE','medium'),'-crf',CRF,'-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 buka=None
 for n,(a,b) in O.items():
     sm,o=sumber(n); p=next(q for q in (f'{K}2/{sm}.mp4',f'{K}/{sm}.mp4') if os.path.exists(q)) # klip2 = sudah berlapis informasi

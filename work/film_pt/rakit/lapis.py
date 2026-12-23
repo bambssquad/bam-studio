@@ -74,12 +74,12 @@ def bidang(im,K,m,Q,al,warna=(255,255,255),z=None,tol=.5): # tempel gambar alfa 
         n=np.cross(Q[1]-Q[0],Q[3]-Q[0]); n/=np.linalg.norm(n); C=K.M[:3,3]; X,Y=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5); d=np.stack([(X-W/2)/K.f,-(Y-H/2)/K.f,-np.ones_like(X)],-1)@K.M[:3,:3].T; t=((Q[0]-C)@n)/(d@n); a=a*np.clip(1-(t-z[y0:y1,x0:x1]*1.012-tol)/.3,0,1)
     a=a[...,None]; r=im[y0:y1,x0:x1].astype(np.float32); b=cv2.GaussianBlur(a,(0,0),5)[...,None]*.38 if min(a.shape[:2])>6 else 0; r=r*(1-b)*(1-a)+np.array(warna,np.float32)*a; im[y0:y1,x0:x1]=np.clip(r+.5,0,255).astype(np.uint8); return im
 # ---- denah kecil di kanan bawah: 24 petak, yang sedang dilihat terisi
-DX,DY,DK=1472,84,1.0 # skala seragam, u ke kanan, v ke atas (sama dengan denah gambar kerja)
+DX,DY,DK=1472,84,1.0 # skala seragam, utara di atas dan timur di kanan (sama dengan siteplan gambar kerja)
 TAPAK=[(-202,84.5),(-194,-103),(-120,-97),(-117,-81),(146.4,-58),(146.4,84.5)] # batas lahan
 def denah(L,isi,al,jalan=0.,jeda=(),tepi=0.,kam=None):
     if al<=.004: return
-    c=L.c; L.ada=True; pt=lambda x,z:(DX+(146.5-x)*DK,DY+(z+104)*DK)
-    def kt(x0,x1,z0,z1): a=pt(x1,z0); b=pt(x0,z1); return a[0],a[1],b[0]-a[0],b[1]-a[1]
+    c=L.c; L.ada=True; pt=lambda x,z:(DX+(x+202)*DK,DY+(z+104)*DK)
+    def kt(x0,x1,z0,z1): a=pt(x0,z0); b=pt(x1,z1); return a[0],a[1],b[0]-a[0],b[1]-a[1]
     def batas():
         for k,(x,z) in enumerate(TAPAK): (c.line_to if k else c.move_to)(*pt(x,z))
         c.close_path()
@@ -93,6 +93,8 @@ def denah(L,isi,al,jalan=0.,jeda=(),tepi=0.,kam=None):
         c.set_source_rgba(1,1,1,.60*al); c.set_line_width(1.); c.rectangle(*q); c.stroke()
     for g,v in jeda: c.set_source_rgba(*BIRU,al*v); c.rectangle(*kt(*g)); c.fill()
     if tepi>0: c.set_source_rgba(*BIRU,al*tepi); c.set_line_width(3.2); batas(); c.stroke()
+    ux,uy=DX+334*DK,DY+4*DK; c.set_source_rgba(1,1,1,.9*al); c.move_to(ux,uy); c.line_to(ux+6,uy+19); c.line_to(ux,uy+14.5); c.line_to(ux-6,uy+19); c.close_path(); c.fill() # panah utara
+    c.set_line_width(1.7); c.set_line_cap(cairo.LINE_CAP_ROUND); c.move_to(ux-3.6,uy+24.5); c.line_to(ux-3.6,uy+30.4); c.arc_negative(ux,uy+30.4,3.6,math.pi,0); c.line_to(ux+3.6,uy+24.5); c.stroke(); c.set_line_cap(cairo.LINE_CAP_BUTT) # huruf U
     if kam is not None: x,y=pt(kam[0],kam[2]); c.set_source_rgba(1,1,1,al); c.arc(x,y,3.6,0,6.3); c.fill()
 def layar(im,m,x,y,al): # teks layar + bayangan lembut
     if al<=.004: return im
@@ -130,13 +132,15 @@ def satuan(ks): # adegan 21/22: garis massing menyapu lalu memudar, kartu nomor
         u=UN[b[1:]]; q=i-b_(b); t=q/KT; L.bersih(); dk,pj,bl=prisma(u,-.02); a=1-S((t-.75)/.7); [L.garis(K,z,p,r,a,3.2,sd=E3((t+.25)/.55),sembunyi=.0) for p,r in dk]; [L.garis(K,z,p,r,a*.8,2.4,sd=E3((t+.1)/.8),sembunyi=.0) for p,r in pj]
         denah(L,{u['k']:1.},1.); im=L.tempel(im); return layar(redup(im),kartu(u),64,748,S((t+.18)/.22))
     return f
-def ukur(L,im,K,z,a,b,teks,al,arah,tinggi=1.5,sd=1.,lw=3.): # garis ukur di lantai antara a-b + tulisan rebah; arah = vektor "atas" tulisan
+def ukur(L,im,K,z,a,b,teks,al,arah,tinggi=1.5,sd=1.,lw=3.,tegak=False): # garis ukur di lantai antara a-b + tulisan rebah; arah = vektor "atas" tulisan
     a,b=np.array(a,float),np.array(b,float); v=(b-a)/np.linalg.norm(b-a); n=np.array(arah,float); m_=(a+b)/2; w_=cap('u'+teks,[('ar_m.ttf',150,20,6,teks)],int(150*.60*len(teks))+40,190); hh=tinggi*190/150; ww=hh*w_.shape[1]/190; ce=ww/2+.12*tinggi; Lb=np.linalg.norm(b-a); pen=Lb/2-ce>.1*Lb
     if pen: L.garis(K,z,m_-v*ce,m_-v*(ce+(Lb/2-ce)*sd),al,lw,sembunyi=0,n=30); L.garis(K,z,m_+v*ce,m_+v*(ce+(Lb/2-ce)*sd),al,lw,sembunyi=0,n=30)
     else: L.garis(K,z,m_-v*Lb/2*sd,m_+v*Lb/2*sd,al,lw,sembunyi=0,n=40)
     g=.30*tinggi
     for e in (a,b): L.garis(K,z,e-n*g,e+n*g,al*S((sd-.8)/.2),lw,sembunyi=0,n=6); L.garis(K,z,e-(n+v)*g*.55,e+(n+v)*g*.55,al*S((sd-.8)/.2),lw*1.3,sembunyi=0,n=6)
-    o=m_ if pen else m_+n*tinggi*.95; Q=np.array([o-v*ww/2+n*hh/2,o+v*ww/2+n*hh/2,o+v*ww/2-n*hh/2,o-v*ww/2-n*hh/2]); return lambda im:bidang(im,K,w_,Q,al*S(sd*2-1),z=z,tol=.35)
+    o=m_ if pen else m_+n*tinggi*.95
+    if tegak: n=np.array([0.,1.,0.]); o=m_+n*(hh/2-.12*tinggi)
+    Q=np.array([o-v*ww/2+n*hh/2,o+v*ww/2+n*hh/2,o+v*ww/2-n*hh/2,o-v*ww/2-n*hh/2]); return lambda im:bidang(im,K,w_,Q,al*S(sd*2-1),z=z,tol=.35)
 def jalan(im,i,K,z,L): # adegan 23
     L.bersih(); X=K.M[0,3]; J=[]
     for x in (74,16,-46,-104,-158):
@@ -153,7 +157,7 @@ def jeda(im,i,K,z,L,b,n): # adegan 24
     if b=='jeda3': zc=36.
     if b=='jeda4': zc=-13.
     if b=='jeda2': zc=-15.
-    ar=(0,0,s); k1=(x0,.09,zc) if s<0 else (x1,.09,zc); k2=(x1,.09,zc) if s<0 else (x0,.09,zc); J=[ukur(L,im,K,z,k1,k2,'10 m',a,ar,1.35 if b!='jeda3' else 2.0,sd)]
+    ar=(0,0,s); k1=(x0,.09,zc) if s<0 else (x1,.09,zc); k2=(x1,.09,zc) if s<0 else (x0,.09,zc); J=[ukur(L,im,K,z,k1,k2,'10 m',a,ar,1.05 if b!='jeda3' else 2.0,sd,tegak=b!='jeda3')]
     [L.garis(K,z,(x,.1,z0),(x,.1,z1),.85*a,2.6,warna=BIRU,sembunyi=.0,sd=E3(t/1.6),n=120) for x in (x0,x1)]
     denah(L,{},1.,jeda=[(q,1. if k==b else .35) for k,q in JD.items()]); im=L.tempel(im)
     for f in J: im=f(im)
@@ -161,13 +165,20 @@ def jeda(im,i,K,z,L,b,n): # adegan 24
 def tepi(im,i,K,z,L,b,n): # adegan 25
     t=(i-b_(b))/KT; L.bersih(); a=S((t-.2)/.4); sd=E3((t-.25)/1.); J=[]; x={'tepi1':80.,'tepi2':78.,'tepi3':-166.}[b]; ar=(-1,0,0) if b!='tepi3' else (1,0,0); k1,k2=(x,.12,84.5),(x,.12,82.0)
     if b=='tepi3': k1,k2=k2,k1
-    J=[ukur(L,im,K,z,k1,k2,'2,5 m',a,ar,{'tepi1':.55,'tepi2':2.2,'tepi3':2.2}[b],sd)]
+    if b=='tepi1': J=[ukur(L,im,K,z,k1,k2,'2,5 m',a,ar,.42,sd,tegak=True)]
+    else: # dilihat dari luar pagar: garis biru di atas pagar sampai dinding, angka rebah di rumput supaya terbaca
+        y=2.78; [L.garis(K,z,p,q,a,lw,warna=w,sembunyi=0,n=16,sd=sd) for p,q,lw,w in (((x,y,84.62),(x,y,82.02),4.6,BIRU),((x-.7,y,84.62),(x+.7,y,84.62),4.6,BIRU),((x-.7,y,82.06),(x+.7,y,82.06),4.6,BIRU),((x,.14,84.8),(x,.14,85.9),3.2,(1,1,1)))]
+        m=cap('u2,5 m',[('ar_m.ttf',150,20,6,'2,5 m')],490,190); hh=2.0*190/150; ww=hh*m.shape[1]/190; A,B=(86.1+ww,86.1) if b=='tepi2' else (86.1,86.1+ww); u=ar[0]*hh/2
+        Q=np.array([[x+u,.14,A],[x+u,.14,B],[x-u,.14,B],[x-u,.14,A]]); J=[lambda im:bidang(im,K,m,Q,a*S(sd*2-1),z=z,tol=.35)]
     [L.garis(K,z,(146,2.6 if w==84.5 else .15,w),(-203,2.6 if w==84.5 else .15,w),.85*a,2.6,warna=BIRU,sembunyi=0,n=400,sd=1) for w in (84.45,)]
     denah(L,{},1.,tepi=1.); im=L.tempel(im)
     for f in J: im=f(im)
     return im
 def dalam(k):
-    def f(im,i,K,z,L): L.bersih(); denah(L,{k:1.},S(i/10)*S((126-i)/10)); return L.tempel(im)
+    def f(im,i,K,z,L):
+        if z is None: g=1.22 # lampu gudang: bagian dalam yang jauh diangkat halus supaya sampai ujung tetap terbaca
+        else: t=np.clip((cv2.resize(z,(480,270),interpolation=cv2.INTER_AREA)-14)/40,0,1); g=cv2.resize(cv2.GaussianBlur((1.2+1.25*t*t*(3-2*t)).astype(np.float32),(0,0),3),(W,H))[...,None]
+        im=np.clip(255*(1-(1-im.astype(np.float32)/255)**g)+.5,0,255).astype(np.uint8); L.bersih(); denah(L,{k:1.},S(i/10)*S((126-i)/10)); return L.tempel(im)
     return f
 AW={}
 def b_(b): return AW[b]
