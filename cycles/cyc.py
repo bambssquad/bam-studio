@@ -16,7 +16,7 @@ def img(p,srgb=False):
     i=bpy.data.images.load(p); i.colorspace_settings.name='sRGB' if srgb else 'Non-Color'; imgs[p]=i; return i
 def slot(s,k): return next((f'{d}/{s}_{k}.webp' for d in TD if os.path.exists(f'{d}/{s}_{k}.webp')),None)
 KACA={'kacaK':(.62,.74,.78,.05),'glass':(.35,.42,.44,.05),'kacaI':(.93,.98,.97,.02),'buram':(.9,.95,.95,.45),'pintu_kaca':(.93,.98,.97,.02)}
-NYATA=os.environ.get('NYATA','0')!='0'; BEV=float(os.environ.get('BEVEL','.0035')); BASAH=float(os.environ.get('BASAH','0')); JALANAN=('asphalt','paving','road','floor','concrete')
+NYATA=os.environ.get('NYATA','0')!='0'; KOTOR=float(os.environ.get('KOTOR','1')); BEV=float(os.environ.get('BEVEL','.0035')); BASAH=float(os.environ.get('BASAH','0')); JALANAN=('asphalt','paving','road','floor','concrete')
 def tepi(N,L,P,nrm=None): # tepi benda dibulatkan sedikit supaya menangkap cahaya
     if BEV<=0: 
         if nrm is not None: L.new(nrm,P.inputs['Normal'])
@@ -53,6 +53,7 @@ def halus_nyata(M,name): # ketidaksempurnaan bahan: serat kain, bekas usap, kaca
             oli=mr(ns((1,1,1),.55,6,.62),.56,.74,0.,.62); hal=mr(ns((1,1,1),7,8,.7),.45,.75,0.,.28); vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=.22; nn=N.new('ShaderNodeTexNoise'); nn.inputs['Scale'].default_value=1.7; nn.inputs['Detail'].default_value=6; L.new(po,nn.inputs[0]); va=N.new('ShaderNodeVectorMath'); va.operation='MULTIPLY_ADD'; L.new(nn.outputs[1],va.inputs[0]); va.inputs[1].default_value=(1.3,1.3,0); L.new(po,va.inputs[2]); L.new(va.outputs[0],vo.inputs[0]); rt=mt('MULTIPLY',mr(vo.outputs[0],.0,.0045,1.,0.),mr(ns((1,1,1),.11,2),.50,.60,0.,.9)) if name in ('asphalt','concrete','road') else 0.
             kotor=mt('ADD',mt('ADD',mt('ADD',kotor,oli),hal),rt); warna=(.30,.28,.26,1)
         x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; L.new(mt('MINIMUM',kotor,.92),x.inputs[0]); x.inputs[7].default_value=warna
+        if KOTOR!=1: x.inputs[7].default_value=(*[1-(1-w_)*KOTOR for w_ in warna[:3]],1)
         if asal: L.new(asal,x.inputs[6])
         else: x.inputs[6].default_value=P.inputs['Base Color'].default_value
         L.new(x.outputs[2],P.inputs['Base Color'])
@@ -70,9 +71,11 @@ def bahan_(u,m):
         else: L.new(T.outputs[0],X.inputs[1])
         L.new(G.outputs[0],X.inputs[2]); L.new(X.outputs[0],o.inputs[0]); return M
     if name in ('led','ledH','lampuK','lamp_em') or name.startswith('lamp_em'):
-        E=N.new('ShaderNodeEmission'); wl=[float(v) for v in os.environ.get('WARNAL','1,1,1').split(',')]; E.inputs[0].default_value=(wl[0],.95*wl[1],.86*wl[2],1) if name!='ledH' else (wl[0],.84*wl[1],.62*wl[2],1); E.inputs[1].default_value=(5 if name!='lampuK' else 2.5)*float(os.environ.get('LAMPU','1')); L.new(E.outputs[0],o.inputs[0]); return M
+        E=N.new('ShaderNodeEmission'); wl=[float(v) for v in os.environ.get('WARNAL','1,1,1').split(',')]; E.inputs[0].default_value=(wl[0],.95*wl[1],.86*wl[2],1) if name!='ledH' else (wl[0],.84*wl[1],.62*wl[2],1); E.inputs[1].default_value=(5 if name!='lampuK' else 2.5)*float((os.environ.get('NYALA') if name.startswith('lamp_em') else None) or os.environ.get('LAMPU','1')); L.new(E.outputs[0],o.inputs[0]); return M
+    if name=='keramik' and os.environ.get('UBIN') and m['tint']: # lantai keramik bersih (tekstur ubin putih, warna abu hangat) pengganti tekstur bernoda
+        m={**m,'sf':[m['sf'][0],.95,.16,.10],'avg':[.7961,.7954,.7943],'tint':[float(v) for v in os.environ['UBIN'].split(',')],'rough':.18}
     if m['tint'] and (m.get('sf')):
-        s=IM.get(name,m['slot']); 
+        s=IM.get(name if not (name=='keramik' and os.environ.get('UBIN')) else 'ubinP',m['slot']); 
         cp=slot(s,'c') if s else None
         if cp:
             uv=N.new('ShaderNodeUVMap'); mp=N.new('ShaderNodeMapping'); k=m['sf'][0]; mp.inputs['Scale'].default_value=(k,k,k); L.new(uv.outputs[0],mp.inputs[0]); t=N.new('ShaderNodeTexImage'); t.image=img(cp,True); L.new(mp.outputs[0],t.inputs[0]); av=m['avg']; ct=m['sf'][1]; ti=m['tint']
@@ -117,7 +120,7 @@ def bahan_(u,m):
             if not np_ and name not in ('catP','catA','catB','catH','gipsum'): tepi(N,L,P)
         else: P.inputs['Base Color'].default_value=(*m['tint'],1); tepi(N,L,P)
         return M
-    if J['night']>.3 and name in ('biruI','oranyeI') and '-sudut' not in name: P.inputs['Emission Color'].default_value=(*c,1); P.inputs['Emission Strength'].default_value=.7
+    if J['night']>.3 and name in ('biruI','oranyeI') and '-sudut' not in name: P.inputs['Emission Color'].default_value=(*c,1); P.inputs['Emission Strength'].default_value=float(os.environ.get('NYALAB','.7'))
     base=None
     if not m['map'] and not m['nmap'] and not m['leaf']: tepi(N,L,P)
     if m['map']:
@@ -270,10 +273,13 @@ for o in J['obj']:
         if (w-kp).length>110: continue
         dalam=any(u[0]+.6<w.x<u[1]-.6 and u[2]+.6<w.z<u[3]-.6 for u in J.get('unit') or [])
         if not dalam and J['night']<.3: continue
-        ld=bpy.data.lights.new('hb','SPOT'); ld.spot_size=math.radians(150); ld.spot_blend=.8; ld.shadow_soft_size=.22; ld.energy=(900 if dalam else 260)*LG; ld.color=(1,.975,.93) if dalam else (1,.86,.66); ob=bpy.data.objects.new('hb',ld); ob.location=C@(w-Vector((0,.12,0))); ob.visible_camera=False; col.objects.link(ob); nl+=1
+        ld=bpy.data.lights.new('hb','SPOT'); ld.spot_size=math.radians(float(os.environ.get('SUDUTG','150')) if dalam else 150); ld.spot_blend=.8; ld.shadow_soft_size=.22; ld.energy=(900 if dalam else 260)*LG; ld.color=(1,.975,.93) if dalam else (1,.86,.66); ob=bpy.data.objects.new('hb',ld); ob.location=C@(w-Vector((0,.12,0))); ob.visible_camera=False; col.objects.link(ob); nl+=1
 for x,y,z in (J.get('pju') or []):
     if J['night']<.3 or (Vector((x,y,z))-kp).length>130: continue
     ld=bpy.data.lights.new('pju','SPOT'); ld.spot_size=math.radians(140); ld.spot_blend=.7; ld.shadow_soft_size=.15; ld.energy=700; ld.color=(1,.93,.82); ob=bpy.data.objects.new('pju',ld); ob.location=C@Vector((x,y-.1,z)); ob.visible_camera=False; col.objects.link(ob); nl+=1
+for t_ in filter(None,os.environ.get('BERKAS','').split(';')): # x,y,z,arah(derajat, 0=+x),turun(derajat),lebar,tinggi,watt : cahaya rendah yang masuk lewat bukaan (koordinat Blender)
+    x_,y_,z_,ar_,tu_,lb_,tg_,wt_=(float(v_) for v_ in t_.split(',')); ld=bpy.data.lights.new('berkas','AREA'); ld.shape='RECTANGLE'; ld.size=lb_; ld.size_y=tg_; ld.spread=math.radians(float(os.environ.get('BERKASS','5'))); ld.energy=wt_; ld.color=[float(v_) for v_ in os.environ.get('WARNAM','1,.7,.44').split(',')]
+    ar_,tu_=math.radians(ar_),math.radians(tu_); dv=Vector((math.cos(ar_)*math.cos(tu_),math.sin(ar_)*math.cos(tu_),-math.sin(tu_))); ob=bpy.data.objects.new('berkas',ld); ob.location=(x_,y_,z_); ob.rotation_euler=(-dv).to_track_quat('Z','Y').to_euler(); ob.visible_camera=False; ob.visible_glossy=False; col.objects.link(ob)
 print('lampu gudang',nl,flush=True)
 cm=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cm); co.matrix_world=C@Matrix(np.array(J['cam']['m'],dtype=float).reshape(4,4).T.tolist()); cm.sensor_fit='VERTICAL'; cm.angle=math.radians(J['cam']['fov']); cm.clip_start=.05; cm.clip_end=6000; col.objects.link(co); sc.camera=co
 FS=float(os.environ.get('FSTOP','0')); FK=J['cam'].get('fokus')
@@ -304,7 +310,9 @@ if '--jalur' in opt:
             ql=q; co.keyframe_insert('location',frame=f); co.keyframe_insert('rotation_quaternion',frame=f)
         for fc in co.animation_data.action.fcurves:
             for k in fc.keyframe_points: k.interpolation='LINEAR'
+    LGK=int(os.environ.get('LANGKAH','1')) # >1: hanya tiap n bingkai, sisanya dihitung sisip.py
     for f in range(f0,f1+1):
+        if (f-f0)%LGK and f!=f1: continue
         p=f'{out}/{f:05d}.png'
         if os.path.exists(p) and os.path.getsize(p)>2000: continue
         if opt.get('--henti') and os.path.exists(opt['--henti']): print('DIHENTIKAN',flush=True); break
