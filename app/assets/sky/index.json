@@ -1,0 +1,167 @@
+{
+ "dawn": {
+  "range": 7.22785,
+  "sunAz": 0.60718,
+  "sunEl": 7.82227,
+  "avg": [
+   0.76315,
+   0.91908,
+   1.16221
+  ],
+  "horizon": [
+   0.73466,
+   0.71153,
+   0.71283
+  ],
+  "zenith": [
+   0.21346,
+   0.3393,
+   0.58163
+  ],
+  "src": "Poly Haven kloppenheim_06_puresky (2k HDR)",
+  "license": "CC0",
+  "note": "sunAz/sunEl = brightest cloud-lit ray region; real sun just at/below horizon behind cloud bank",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "noon": {
+  "range": 3.18827,
+  "sunAz": 0.59497,
+  "sunEl": 47.90039,
+  "avg": [
+   0.33333,
+   0.39824,
+   0.59343
+  ],
+  "horizon": [
+   0.43668,
+   0.46883,
+   0.56803
+  ],
+  "zenith": [
+   0.43863,
+   0.48148,
+   0.62649
+  ],
+  "src": "Poly Haven kloofendal_48d_partly_cloudy_puresky (2k HDR)",
+  "license": "CC0",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "golden": {
+  "range": 9.99495,
+  "sunAz": 0.59985,
+  "sunEl": 7.64648,
+  "avg": [
+   0.97118,
+   1.30932,
+   1.47465
+  ],
+  "horizon": [
+   1.02933,
+   1.13707,
+   1.03725
+  ],
+  "zenith": [
+   0.33139,
+   0.63514,
+   0.93045
+  ],
+  "src": "Poly Haven wasteland_clouds_puresky (2k HDR)",
+  "license": "CC0",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "dusk": {
+  "range": 9.30265,
+  "sunAz": 0.60474,
+  "sunEl": 11.33789,
+  "avg": [
+   1.28306,
+   1.08924,
+   1.53775
+  ],
+  "horizon": [
+   0.6526,
+   0.53259,
+   0.72271
+  ],
+  "zenith": [
+   0.54306,
+   0.63772,
+   1.13655
+  ],
+  "src": "Poly Haven qwantani_dusk_2_puresky (2k HDR)",
+  "license": "CC0",
+  "note": "sun is below horizon; sunEl/sunAz = brightest glow of afterglow band, not a disc",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "night": {
+  "range": 1.60605,
+  "sunAz": 0.59888,
+  "sunEl": 16.96289,
+  "avg": [
+   0.163,
+   0.20446,
+   0.27525
+  ],
+  "horizon": [
+   0.24518,
+   0.29655,
+   0.35727
+  ],
+  "zenith": [
+   0.06834,
+   0.09303,
+   0.13607
+  ],
+  "src": "Poly Haven kloppenheim_02_puresky (2k HDR)",
+  "license": "CC0",
+  "note": "sunAz/sunEl = moon; stars in upper hemisphere",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "rain": {
+  "range": 9.94062,
+  "sunAz": 0.46851,
+  "sunEl": 34.54102,
+  "avg": [
+   1.25539,
+   1.23925,
+   1.23781
+  ],
+  "horizon": [
+   0.7248,
+   0.69549,
+   0.66468
+  ],
+  "zenith": [
+   1.9152,
+   1.90487,
+   1.92123
+  ],
+  "src": "Poly Haven overcast_soil_puresky (2k HDR)",
+  "license": "CC0",
+  "note": "overcast; sunAz/sunEl = brightest cloud break, no real sun",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1)); equirect 2048x1024, v=0.5 is horizon, lower half = flat horizon haze"
+ },
+ "pagi": {
+  "range": 4.0,
+  "sunAz": 0.60767,
+  "sunEl": 7.64648,
+  "avg": [
+   0.32303,
+   0.36564,
+   0.43775
+  ],
+  "horizon": [
+   0.31641,
+   0.26758,
+   0.21484
+  ],
+  "zenith": [
+   0.08601,
+   0.13368,
+   0.22379
+  ],
+  "src": "Poly Haven kloppenheim_06_puresky (HDR), nada warna disamakan dengan film",
+  "license": "CC0",
+  "encoding": "byte=255*sqrt(clamp(linear/range,0,1))"
+ }
+}
