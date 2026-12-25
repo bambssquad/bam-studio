@@ -1,0 +1,15 @@
+Allaun Peneleh
+Rancangan, kolase, sketsa, dan gambar: adighanii
+
+Model 3D dijejak dari denah, tampak, dan potongan di PDF. Ukuran di situs ini adalah hasil jejak, bukan dimensi tertulis.
+
+Peta sekitar      OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+Mesin 3D          three.js, MIT
+Kompresi mesh     meshoptimizer, MIT
+Tekstur, langit, pohon, perabot   Poly Haven dan ambientCG, CC0
+Pengunjung        Microsoft Rocketbox, MIT
+Mobil (CC BY 4.0, warna diubah)
+  2015 Hyundai Tucson         razor24, Sketchfab
+  Kia Sportage (SL 2011-2014) farhad.Guli, Sketchfab
+  Mazda 6 Sport               David_Holiday, Sketchfab
+Huruf             TeX Gyre Heros, GUST Font License
